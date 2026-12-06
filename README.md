@@ -48,8 +48,8 @@ Python module exporting `PDESpec` to analyze your own equations. See the
 | Symbolic classification, quotient and first integrals | `lie-reduce --model M --strata --smooth-check --output build/M.json` |
 | Reproduce the current paper's symbolic claims | `bash delivery/reproduce_all.sh` |
 | Build dissertation and slides | `bash delivery/build_pdfs.sh` |
-| Re-run the supplementary planar ML comparison | `bash delivery/reproduce_ml.sh` (opt-in, install `delivery/requirements-ml.txt` first) |
-| Historical comparisons | [`bin/`](bin/README.md) (not part of the default replay) |
+| Re-run the planar ODE, figure macro & discovery benchmarks | `bash delivery/reproduce_ml.sh` (opt-in, install `delivery/requirements-ml.txt` first) |
+| Historical comparisons | [`bin/`](bin/README.md) (`verify_klausen.py`; superseded legacy scripts preserved at `dc9a445`) |
 | Cited papers and DOI access | [`ref/`](ref/README.md), [DOI inventory](ref/doi_inventory.json) |
 
 The reducer accepts exact SymPy PDE specifications on a declared chart and

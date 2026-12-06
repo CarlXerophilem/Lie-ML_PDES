@@ -1,0 +1,65 @@
+\begin{tikzpicture}[
+  core/.style={draw=ink, fill=ink!7, rounded corners=2.5pt, align=center, inner sep=4pt, font=\scriptsize, line width=0.8pt},
+  fwd/.style={draw=teal!90!ink, fill=teal!7, rounded corners=2.5pt, align=center, inner sep=3.8pt, font=\scriptsize, line width=0.7pt},
+  bwd/.style={draw=warm!90!ink, fill=warm!7, rounded corners=2.5pt, align=center, inner sep=3.8pt, font=\scriptsize, line width=0.7pt},
+  gate/.style={draw=keyred!85!ink, fill=keyred!5, rounded corners=2.5pt, align=center, inner sep=3.5pt, font=\scriptsize, line width=0.7pt, densely dashed},
+  farr/.style={-{Latex[length=1.7mm]}, thick, teal!85!ink},
+  barr/.style={-{Latex[length=1.7mm]}, thick, warm!90!ink},
+  carr/.style={-{Latex[length=1.7mm]}, thick, ink},
+  lbl/.style={font=\tiny, inner sep=1.4pt, align=center}
+]
+  % Band labels on far left
+  \node[font=\scriptsize\bfseries, text=teal!85!ink, rotate=90] at (-0.85, 2.70) {FORWARD};
+  \node[font=\scriptsize\bfseries, text=ink, rotate=90] at (-0.85, -0.05) {BACKBONE};
+  \node[font=\scriptsize\bfseries, text=warm!90!ink, rotate=90] at (-0.85, -3.15) {BACKWARD};
+
+  % Generously padded horizontal band backgrounds so subtitles never collide with boxes
+  \fill[teal!4, rounded corners=3pt] (-0.52, 1.50) rectangle (13.35, 3.92);
+  \fill[ink!4, rounded corners=3pt] (-0.52, -1.20) rectangle (13.35, 1.18);
+  \fill[warm!4, rounded corners=3pt] (-0.52, -4.55) rectangle (13.35, -1.60);
+
+  % Band subtitles in clean open top margin of each band
+  \node[font=\tiny\bfseries, text=teal!85!ink, anchor=north west] at (-0.38, 3.84)
+    {Normal-science forward channel: known PDE $\to$ verified baseline \& equivariance audit};
+  \node[font=\tiny\bfseries, text=ink, anchor=north west] at (-0.38, 1.10)
+    {Exact Lie-symmetry backbone (symbolic \texttt{SymPy} core, hard symmetry \& conservation constraints)};
+  \node[font=\tiny\bfseries, text=warm!90!ink, anchor=north west] at (-0.38, -1.68)
+    {Discovery backward channel: noisy physical observations $\to$ interpretable closure \& formalization};
+
+  % === CENTRAL SPINE: LIE-SYMMETRY BACKBONE ===
+  \node[core, text width=3.25cm] (pde) at (1.42, -0.22)
+    {\textbf{Compatible PDE} $\Delta_\mu=0$\\chart, $m\ge 1$, $\mathcal E_1/\mathcal E_L/\mathcal E_2$};
+  \node[core, text width=3.45cm] (sym) at (6.40, -0.22)
+    {\textbf{Determining kernel} $\mathfrak g_\mu=\ker\mathscr D_\mu$\\rank--nullity strata ($m=1,3$),\\quotient $\mathcal R_{\mathfrak h}[F]=0$};
+  \node[core, text width=3.45cm] (int) at (11.35, -0.22)
+    {\textbf{Exact invariants \& crossing}\\$rHV{=}C_1$, $rq_r{+}\frac{cr^2}{2}{=}C_3$,\\$\Delta_c H'{=}N$, $H{=}1{+}\ell_+\rho{+}\rho^2 w$};
+
+  \draw[carr] (pde) -- (sym);
+  \draw[carr] (sym) -- (int);
+
+  % === TOP CHANNEL: FORWARD SOLVERS & EQUIVARIANCE ===
+  \node[fwd, text width=3.25cm] (f_base) at (1.42, 2.52)
+    {\textbf{Classical baseline}\\Taylor germ + \texttt{DOP853}\\+ 1D Chebyshev ($10^{-11}$ err)};
+  \node[fwd, text width=3.45cm] (f_ml) at (6.40, 2.52)
+    {\textbf{Supplementary ML surrogate}\\crossing-exact \texttt{LNN-PINN}\\(physics-only AST defect; fast query)};
+  \node[fwd, text width=3.45cm] (f_aud) at (11.35, 2.52)
+    {\textbf{Equivariance \& PDE audit}\\$SO(2)$ / $X_5$ equivariance error,\\tail bounds, lift $(h,\mathbf w,B)$};
+
+  \draw[farr] ([xshift=-0.4cm]int.north) -- ++(0,0.68) -| (f_base.south);
+  \draw[farr] (f_base) -- node[above, lbl, text=teal!85!ink]{benchmark} (f_ml);
+  \draw[farr] (f_ml) -- node[above, lbl, text=teal!85!ink]{verify} (f_aud);
+  \draw[farr, densely dashed] ([xshift=0.4cm]int.north) -- ([xshift=0.4cm]f_aud.south);
+
+  % === BOTTOM CHANNEL: BACKWARD DISCOVERY FROM NOISY PHYSICAL DATA ===
+  \node[bwd, text width=3.45cm] (b_obs) at (11.35, -3.32)
+    {\textbf{Noisy physical observations}\\gauges $(H_j^{\mathrm{obs}}, Z_j^{\mathrm{obs}}) = (H,Z)+\varepsilon$\\($0\%$--$5\%$ measurement noise)};
+  \node[bwd, text width=3.45cm] (b_inv) at (6.40, -3.32)
+    {\textbf{Lie-backbone inverse ML}\\coarse \texttt{LNN-PINN} warm-start $\hat\nu_0$\\$\to$ Chebyshev ODE refinement\\[-1pt]{\tiny (avoids noisy $\widehat H',\widehat Z'$ diffs)}};
+  \node[gate, text width=3.25cm] (b_form) at (1.42, -3.32)
+    {\textbf{Interpret \& formalize}\\recovered $(\hat m,\hat k,\hat\delta)$ \& denoised $Z$,\\identifiability \& stratum check\\$\to$ update PDE closure};
+
+  \draw[barr] (b_obs) -- node[above, lbl, text=warm!90!ink]{assimilate} (b_inv);
+  \draw[barr] (b_inv) -- node[above, lbl, text=warm!90!ink]{Step II--IV} (b_form);
+  \draw[barr] (b_form.north) -- node[pos=0.62, right, lbl, text=keyred!85!ink]{re-verify\\symmetries} (pde.south);
+  \draw[carr, densely dotted] (int.south) -- ++(0,-0.45) -| node[pos=0.25, above, lbl, text=ink]{hard constraints} (b_inv.north);
+\end{tikzpicture}

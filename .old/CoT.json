@@ -105,6 +105,12 @@
       "topic": "Public release (conversation summary)",
       "decision_summary": "User requests compact history, portable rendering, literature acquisition, a standard installable reducer, and moving historical experiments outside the main workflow; this public release uses authorized literature sources.",
       "source": "Selected visible project conversation / delivery research path"
+    },
+    {
+      "date": "2026-12-05",
+      "topic": "Deep script cleanup and thesis-basis-v1 freeze",
+      "decision_summary": "Pruned 51 redundant/legacy Python scripts (79 -> 28 total, retaining bin/verify_klausen.py and consolidating figure_data.py + data_discovery_benchmark.py into delivery/planar_ode_experiments.py), removed duplicate theorem-evidence scripts/archives already pinned at commit dc9a445, flattened ref/ per AGENTS.md, aligned notation/figures/citations (including Otto et al. 2025), and froze thesis-basis-v1.",
+      "source": "Repository cleanup & Phase 0 freeze (anchored to dc9a445 and badd273)"
     }
   ],
   "commit_index": [

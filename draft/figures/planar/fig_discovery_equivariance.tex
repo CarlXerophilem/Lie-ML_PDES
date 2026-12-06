@@ -1,0 +1,101 @@
+\begin{tikzpicture}
+  % Panel (a): Backward discovery channel — denoised mobile bed error vs. observation noise (0–5%)
+  \begin{axis}[
+    name=discax,
+    scale only axis,
+    width=5.30cm,
+    height=3.75cm,
+    ymode=log,
+    xmin=-0.2, xmax=5.2,
+    ymin=1e-8, ymax=1.2,
+    xtick={0, 1, 2, 3, 4, 5},
+    ytick={1e-8, 1e-6, 1e-4, 1e-2, 1e0},
+    tick label style={font=\scriptsize},
+    label style={font=\footnotesize},
+    xlabel={relative gauge noise $\sigma$ (\%)},
+    ylabel={median $\max_r\lvert\widehat Z - Z_{\mathrm{true}}\rvert$},
+    ylabel style={yshift=-2pt},
+    xlabel style={yshift=2pt},
+    axis line style={ink!75},
+    tick style={ink!75},
+    ymajorgrids=true,
+    grid style={black!7},
+    title style={font=\footnotesize, yshift=-3pt},
+    title={(a) Backward discovery: bed error},
+    legend pos=south east,
+    legend style={font=\tiny, draw=ink!25, fill=white, fill opacity=0.92,
+      inner sep=1.5pt, row sep=-1pt},
+    legend cell align=left,
+  ]
+    \addplot[keyred, mark=triangle*, mark size=1.8pt, line width=0.9pt, densely dotted]
+      table[x=noise_pct, y=nn_Z] {figures/planar/ch4_discovery_noise.dat};
+    \addlegendentry{Data-only NN + raw ODE}
+
+    \addplot[warm, mark=*, mark size=1.7pt, line width=0.95pt]
+      table[x=noise_pct, y=lnn_Z] {figures/planar/ch4_discovery_noise.dat};
+    \addlegendentry{Lie-backbone \texttt{LNN-PINN}}
+
+    \addplot[teal, mark=square*, mark size=1.6pt, line width=0.95pt, densely dashed]
+      table[x=noise_pct, y=cheb_Z] {figures/planar/ch4_discovery_noise.dat};
+    \addlegendentry{Lie-backbone Chebyshev}
+  \end{axis}
+
+  % Panel (b): Forward Lie-equivariance error (Brandstetter et al. analogue)
+  \begin{axis}[
+    name=eqax,
+    at={($(discax.south east)+(1.72cm,0)$)},
+    anchor=south west,
+    scale only axis,
+    width=5.30cm,
+    height=3.75cm,
+    ymode=log,
+    xmin=-1.05, xmax=1.05,
+    ymin=3e-17, ymax=1e0,
+    xtick={-1.0, -0.5, 0.0, 0.5, 1.0},
+    ytick={1e-16, 1e-12, 1e-8, 1e-4, 1e0},
+    tick label style={font=\scriptsize},
+    label style={font=\footnotesize},
+    xlabel={scaling group parameter $\varepsilon$ (and $SO(2)$ ref.)},
+    ylabel={relative equivariance error},
+    ylabel style={yshift=-2pt},
+    xlabel style={yshift=2pt},
+    axis line style={ink!75},
+    tick style={ink!75},
+    ymajorgrids=true,
+    grid style={black!7},
+    title style={font=\footnotesize, yshift=-3pt},
+    title={(b) Solver \& architecture equivariance},
+    legend style={font=\tiny, draw=ink!25, fill=white, fill opacity=0.92,
+      at={(0.98,0.58)}, anchor=east, inner sep=1.4pt, row sep=-1pt},
+    legend cell align=left,
+  ]
+    % Unreduced Cartesian MLP SO(2) max equivariance error reference band
+    \draw[keyred, densely dashdotted, line width=0.9pt]
+      (axis cs:-1.0, 4.244e-2) -- (axis cs:1.0, 4.244e-2);
+    \node[font=\tiny, text=keyred, anchor=south west, inner sep=1.2pt]
+      at (axis cs:-1.02, 5.2e-2) {Cartesian MLP $SO(2)$ max ($4.24\times 10^{-2}$)};
+
+    % Exact Lie-backbone quotient SO(2) floor (~3.31e-16), compact 2-line label cleanly right of V-dip
+    \draw[teal, line width=1.05pt]
+      (axis cs:-1.0, 3.306e-16) -- (axis cs:1.0, 3.306e-16);
+    \node[font=\tiny, text=teal!90!black, anchor=south east, align=right, fill=white, fill opacity=0.88, text opacity=1, inner sep=1.0pt]
+      at (axis cs:0.99, 5.0e-16) {Lie $SO(2)$ quotient\\[-1pt]($3.31{\times}10^{-16}$)};
+
+    % Classical RK45 m=3 scaling equivariance error across tolerances
+    \addplot[warm, line width=0.95pt]
+      table[x=eps, y=err_1e4] {figures/planar/ch4_equivariance_scaling.dat};
+    \addlegendentry{\texttt{RK45} $\mathrm{tol}{=}10^{-4}$}
+
+    \addplot[ink, densely dashed, line width=0.9pt]
+      table[x=eps, y=err_1e6] {figures/planar/ch4_equivariance_scaling.dat};
+    \addlegendentry{\texttt{RK45} $\mathrm{tol}{=}10^{-6}$}
+
+    \addplot[teal!85!ink, densely dotted, line width=0.95pt]
+      table[x=eps, y=err_1e8] {figures/planar/ch4_equivariance_scaling.dat};
+    \addlegendentry{\texttt{RK45} $\mathrm{tol}{=}10^{-8}$}
+
+    \addplot[authorblue, line width=0.85pt]
+      table[x=eps, y=err_1e10] {figures/planar/ch4_equivariance_scaling.dat};
+    \addlegendentry{\texttt{RK45} $\mathrm{tol}{=}10^{-10}$}
+  \end{axis}
+\end{tikzpicture}

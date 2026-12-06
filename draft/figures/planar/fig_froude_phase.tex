@@ -1,0 +1,152 @@
+\begin{tikzpicture}
+  % Panel (a): Physical hydraulics of the unit-Froude crossing (Fr_r = |V|/sqrt(gH) = 1)
+  \begin{scope}[shift={(0,0)}]
+    \draw[ink!75, line width=0.55pt] (0,0) rectangle (5.65,4.05);
+    \node[font=\footnotesize, anchor=south] at (2.825,4.12)
+      {(a) Hydraulics of $\mathrm{Fr}_r = |V|/\sqrt{gH} = 1$};
+
+    % Top schematic zone (y in [1.88, 4.01])
+    \fill[warm!8] (0.04,1.88) rectangle (2.35,4.01);
+    \fill[teal!7] (2.35,1.88) rectangle (5.61,4.01);
+    \draw[keyred, densely dashed, line width=0.75pt] (2.35,1.88) -- (2.35,4.01);
+
+    % Mobile sediment bed profile Z(r)
+    \fill[warm!18] (0.04,1.88) -- (0.04,2.42) .. controls (1.2,2.46) and (2.0,2.40) .. (2.35,2.32)
+      .. controls (3.35,2.10) and (4.45,2.02) .. (5.61,1.98) -- (5.61,1.88) -- cycle;
+    \draw[ink, line width=0.95pt] (0.04,2.42) .. controls (1.2,2.46) and (2.0,2.40) .. (2.35,2.32)
+      .. controls (3.35,2.10) and (4.45,2.02) .. (5.61,1.98);
+
+    % Free water surface H(r)+Z(r)
+    \fill[teal!14] (0.04,2.42) .. controls (1.2,2.46) and (2.0,2.40) .. (2.35,2.32)
+      .. controls (3.35,2.10) and (4.45,2.02) .. (5.61,1.98)
+      -- (5.61,3.38) .. controls (4.25,3.28) and (3.15,3.16) .. (2.35,2.98)
+      .. controls (1.5,2.80) and (0.8,2.74) .. (0.04,2.70) -- cycle;
+    \draw[teal!90!black, line width=1.1pt] (0.04,2.70) .. controls (0.8,2.74) and (1.5,2.80) .. (2.35,2.98)
+      .. controls (3.15,3.16) and (4.25,3.28) .. (5.61,3.38);
+
+    % Wave-speed arrows: supercritical (both swept outward) vs subcritical (both ways)
+    \draw[-{Latex[length=1.35mm]}, warm!90!black, line width=0.75pt] (0.35,3.04) -- (1.35,3.04);
+    \draw[-{Latex[length=1.15mm]}, warm!75!black, line width=0.6pt] (0.35,2.87) -- (0.95,2.87);
+    \draw[-{Latex[length=1.35mm]}, teal!90!black, line width=0.75pt] (4.15,2.78) -- (4.95,2.78);
+    \draw[-{Latex[length=1.35mm]}, teal!90!black, line width=0.75pt] (4.15,2.78) -- (3.35,2.78);
+
+    % Clean non-overlapping regime labels
+    \node[font=\tiny, text=warm!90!black, align=left, anchor=north west, inner sep=1.2pt] at (0.06,3.97)
+      {\textbf{Supercritical}\\$\mathrm{Fr}_r{>}1,\ \Delta_c{<}0$\\$|V|>\sqrt{gH}$};
+    \node[font=\tiny, text=keyred, fill=white, fill opacity=0.94, text opacity=1,
+      rounded corners=1.5pt, draw=keyred!40, align=center, anchor=north, inner sep=1.4pt]
+      at (2.92,3.96) {\textbf{Control} $r_*{=}1$\\$V{-}\sqrt{gH}{=}0$};
+    \node[font=\tiny, text=teal!90!black, align=right, anchor=north east, inner sep=1.2pt] at (5.59,3.97)
+      {\textbf{Subcritical}\\$\mathrm{Fr}_r{<}1,\ \Delta_c{>}0$\\$|V|<\sqrt{gH}$};
+
+    % Critical marker and bed labels
+    \fill[keyred] (2.35,2.98) circle (1.6pt);
+    \node[font=\tiny, text=ink!90, align=center, anchor=north, inner sep=1pt] at (2.15,2.30)
+      {bed slope $P_Z$ sets $N{=}0$};
+    \node[font=\tiny, text=ink!85, anchor=south east, inner sep=1pt] at (5.55,1.89) {bed $Z(r)$};
+
+    % Divider line to embedded computed Fr_r(r) mini-plot
+    \draw[ink!35, line width=0.45pt] (0,1.88) -- (5.65,1.88);
+
+    % Embedded computed Froude number curve along H_+(r)
+    \begin{axis}[
+      at={(0.70cm,0.38cm)},
+      scale only axis,
+      width=4.62cm,
+      height=1.24cm,
+      xmin=0.72, xmax=1.40,
+      ymin=0.15, ymax=2.25,
+      xtick={0.8, 1.0, 1.2, 1.4},
+      ytick={0.5, 1.0, 2.0},
+      tick label style={font=\tiny},
+      label style={font=\tiny},
+      xlabel={$r$},
+      ylabel={$\mathrm{Fr}_r(r)$},
+      xlabel style={yshift=3pt},
+      ylabel style={yshift=-4pt},
+      axis line style={ink!70},
+      tick style={ink!70},
+      clip=true,
+    ]
+      \draw[keyred!75, densely dashed, line width=0.55pt] (axis cs:0.72,1.0) -- (axis cs:1.40,1.0);
+      \draw[keyred!55, densely dotted, line width=0.55pt] (axis cs:1.0,0.15) -- (axis cs:1.0,2.25);
+      \addplot[teal!90!black, line width=1.05pt]
+        table[x=r, y=Fr_plus] {figures/planar/ch3_phase_sep_plus.dat};
+      \fill[keyred] (axis cs:1.0,1.0) circle (1.3pt);
+      \node[font=\tiny, text=teal!90!black, anchor=north east, inner sep=1pt]
+        at (axis cs:1.38,1.98) {smooth crossing on $H_+$};
+    \end{axis}
+  \end{scope}
+
+  % Panel (b): Computed (r, H) phase portrait of desingularized system (Delta_c, N)
+  \begin{axis}[
+    name=phaseax,
+    at={(7.18cm,0cm)},
+    anchor=south west,
+    scale only axis,
+    width=5.45cm,
+    height=4.05cm,
+    xmin=0.72, xmax=1.38,
+    ymin=0.68, ymax=1.45,
+    xtick={0.8, 1.0, 1.2, 1.35},
+    ytick={0.7, 0.85, 1.0, 1.15, 1.3, 1.45},
+    tick label style={font=\scriptsize},
+    label style={font=\footnotesize},
+    xlabel={radius $r$},
+    ylabel={water depth $H(r)$},
+    ylabel style={yshift=-2pt},
+    xlabel style={yshift=2pt},
+    axis line style={ink!75},
+    tick style={ink!75},
+    title style={font=\footnotesize, yshift=-3pt},
+    title={(b) Desingularized $(\Delta_c,N)$ phase plane},
+    legend pos=north east,
+    legend style={font=\tiny, draw=ink!25, fill=white, fill opacity=0.92,
+      inner sep=1.4pt, row sep=-1pt},
+    legend cell align=left,
+    clip=true,
+  ]
+    \path[name path=ptop] (axis cs:0.72,1.45) -- (axis cs:1.38,1.45);
+    \path[name path=pbot] (axis cs:0.72,0.68) -- (axis cs:1.38,0.68);
+    \addplot[keyred, densely dashed, line width=0.9pt, name path=sonic]
+      table[x=r, y=H_sonic] {figures/planar/ch3_phase_curves.dat};
+    \addlegendentry{Sonic $\Delta_c{=}0$}
+
+    \addplot[teal!6, forget plot] fill between[of=sonic and ptop];
+    \addplot[warm!7, forget plot] fill between[of=sonic and pbot];
+
+    \addplot[ink!65, densely dotted, line width=0.85pt]
+      table[x=r, y=H_null] {figures/planar/ch3_phase_curves.dat};
+    \addlegendentry{Nullcline $N{=}0$}
+
+    \addplot[ink!40, line width=0.65pt, forget plot]
+      table[x=r, y=H] {figures/planar/ch3_orbit_0.dat};
+    \addplot[ink!40, line width=0.65pt, forget plot]
+      table[x=r, y=H] {figures/planar/ch3_orbit_1.dat};
+    \addplot[ink!40, line width=0.65pt, forget plot]
+      table[x=r, y=H] {figures/planar/ch3_orbit_2.dat};
+    \addplot[ink!40, line width=0.65pt, forget plot]
+      table[x=r, y=H] {figures/planar/ch3_orbit_3.dat};
+
+    \addplot[keyred, densely dashed, line width=0.9pt, forget plot]
+      table[x=r, y=H_sonic] {figures/planar/ch3_phase_curves.dat};
+
+    \addplot[teal, line width=1.35pt]
+      table[x=r, y=H_plus] {figures/planar/ch3_phase_sep_plus.dat};
+    \addlegendentry{Branch $H_+$ ($\ell_+$)}
+
+    \addplot[warm, line width=1.25pt]
+      table[x=r, y=H_minus] {figures/planar/ch3_phase_sep_minus.dat};
+    \addlegendentry{Branch $H_-$ ($\ell_-$)}
+
+    \filldraw[fill=keyred, draw=white, line width=0.5pt] (axis cs:1.0,1.0) circle (2.1pt);
+
+    \node[font=\tiny, text=teal!85!black, anchor=north west, inner sep=1.5pt]
+      at (axis cs:0.73,1.43) {$\Delta_c{>}0$ ($\mathrm{Fr}_r{<}1$)};
+    \node[font=\tiny, text=warm!90!black, anchor=south west, inner sep=1.5pt]
+      at (axis cs:0.73,0.69) {$\Delta_c{<}0$ ($\mathrm{Fr}_r{>}1$)};
+    \node[font=\tiny, text=ink!85, fill=white, fill opacity=0.88, text opacity=1,
+      rounded corners=1.2pt, anchor=east, align=right, inner sep=1.6pt]
+      at (axis cs:1.36,1.03) {non-separatrix orbits\\[-1pt]fold at $\Delta_c{=}0$};
+  \end{axis}
+\end{tikzpicture}

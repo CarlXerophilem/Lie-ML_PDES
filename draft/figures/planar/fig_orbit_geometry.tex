@@ -1,0 +1,93 @@
+\begin{tikzpicture}[x=1cm,y=1cm]
+  % === Panel (a): Pure geometric global orbit foliation & invariant surface lift (NO boxes) ===
+  \begin{scope}[shift={(0,0)}]
+    \node[font=\footnotesize\bfseries, text=ink, anchor=west] at (0.0, 3.68)
+      {(a) Orbit foliation \& lift ($Q_X=0$)};
+
+    % Base domain Omega (parallelogram in perspective)
+    \fill[ink!4] (0.2,0.45) -- (4.8,0.45) -- (5.7,1.55) -- (1.1,1.55) -- cycle;
+    \draw[ink!65, line width=0.6pt] (0.2,0.45) -- (4.8,0.45) -- (5.7,1.55) -- (1.1,1.55) -- cycle;
+    \node[font=\scriptsize, text=ink!80, anchor=south east] at (5.55,0.50) {base $\Omega$};
+
+    % Group orbits foliating Omega (curved teal lines with flow arrows)
+    \foreach \dy/\sh in {0.22/0.18, 0.54/0.44, 0.86/0.70}{
+      \draw[teal, line width=0.8pt]
+        ({0.55+\sh},{0.45+\dy}) .. controls ({1.9+\sh},{0.58+\dy}) and ({3.3+\sh},{0.58+\dy}) .. ({4.55+\sh},{0.45+\dy});
+      \draw[-{Latex[length=1.4mm]}, teal, line width=0.8pt]
+        ({2.65+\sh},{0.55+\dy}) -- ({2.95+\sh},{0.54+\dy});
+    }
+    % Transverse section Sigma slicing across all base orbits
+    \draw[authorblue, line width=1.2pt, densely dashed]
+      (1.35,0.52) -- (2.15,1.48);
+    \node[font=\scriptsize, text=authorblue, anchor=north] at (1.50,0.38) {section $\Sigma:\ x_\Sigma(z)$};
+    \node[font=\tiny, text=teal!85!black, anchor=west] at (4.85,1.12) {orbits $\mathcal O_z$};
+
+    % Lifted invariant surface U = ell[F] hovering above Omega
+    \fill[teal!11, opacity=0.88]
+      (0.55,1.98) .. controls (1.9,2.25) and (3.3,2.20) .. (4.55,2.02)
+      -- (5.25,2.88) .. controls (3.95,3.05) and (2.6,3.12) .. (1.25,2.84) -- cycle;
+    \draw[teal!80!ink, line width=0.75pt]
+      (0.55,1.98) .. controls (1.9,2.25) and (3.3,2.20) .. (4.55,2.02)
+      -- (5.25,2.88) .. controls (3.95,3.05) and (2.6,3.12) .. (1.25,2.84) -- cycle;
+    % Lifted orbit flow lines on the invariant sheet
+    \draw[teal!85!black, line width=0.7pt]
+      (0.90,2.41) .. controls (2.25,2.68) and (3.60,2.64) .. (4.90,2.45);
+    \draw[-{Latex[length=1.35mm]}, teal!85!black, line width=0.75pt]
+      (2.75,2.64) -- (3.10,2.63);
+
+    % Profile curve F(z) directly over section Sigma (thick keyred curve)
+    \draw[keyred, line width=1.45pt]
+      (1.35,2.11) .. controls (1.62,2.50) and (1.90,2.72) .. (2.15,2.97);
+    % Vertical projection ticks from F(z) down to Sigma
+    \draw[ink!45, densely dotted, line width=0.6pt] (1.35,0.52) -- (1.35,2.11);
+    \draw[ink!45, densely dotted, line width=0.6pt] (1.75,1.00) -- (1.75,2.59);
+    \draw[ink!45, densely dotted, line width=0.6pt] (2.15,1.48) -- (2.15,2.97);
+    \fill[keyred] (1.75,2.59) circle (1.5pt);
+    \fill[authorblue] (1.75,1.00) circle (1.5pt);
+
+    \node[font=\scriptsize, text=keyred, anchor=east] at (1.52,2.64) {profile $F(z)$};
+    \node[font=\scriptsize, text=teal!85!black, anchor=west] at (3.35,3.22) {invariant sheet $U=\ell[F]$};
+    \draw[-{Latex[length=1.2mm]}, teal!80!ink, line width=0.55pt] (3.32,3.15) -- (3.08,2.90);
+  \end{scope}
+
+  % Subtle vertical divider
+  \draw[ink!20, line width=0.5pt] (6.65,0.12) -- (6.65,3.78);
+
+  % === Panel (b): Pure geometric equation-locus tangency in jet space J^n(E) ===
+  \begin{scope}[shift={(7.10,0)}]
+    \node[font=\footnotesize\bfseries, text=ink, anchor=west] at (0.0, 3.68)
+      {(b) Equation-locus tangency in $J^n(E)$};
+
+    % Curved hypersurface S_{Delta_mu}
+    \fill[ink!7]
+      (0.25,0.85) .. controls (1.5,1.45) and (3.3,1.35) .. (4.85,0.75)
+      -- (5.45,2.10) .. controls (4.0,2.65) and (2.1,2.75) .. (0.85,2.15) -- cycle;
+    \draw[ink, line width=0.95pt]
+      (0.25,0.85) .. controls (1.5,1.45) and (3.3,1.35) .. (4.85,0.75)
+      -- (5.45,2.10) .. controls (4.0,2.65) and (2.1,2.75) .. (0.85,2.15) -- cycle;
+    \node[font=\scriptsize, text=ink, anchor=north east] at (5.35,0.72)
+      {equation locus $\mathcal S_{\Delta_\mu}$};
+
+    % Tangent plane patch T_q S at point q
+    \coordinate (Q) at (2.75,1.82);
+    \fill[teal!14, opacity=0.85]
+      (1.65,1.52) -- (3.75,1.46) -- (4.12,2.18) -- (2.02,2.24) -- cycle;
+    \draw[teal!85!ink, densely dashed, line width=0.65pt]
+      (1.65,1.52) -- (3.75,1.46) -- (4.12,2.18) -- (2.02,2.24) -- cycle;
+    \node[font=\scriptsize, text=teal!85!ink, anchor=west] at (4.02,2.30) {$T_q\mathcal S_{\Delta_\mu}$};
+
+    % Integral curve staying inside S_{Delta_mu} (global symmetry flow Phi_eps)
+    \draw[teal, line width=1.05pt]
+      (1.05,1.62) .. controls (1.95,1.86) and (3.25,1.88) .. (4.55,1.58);
+    % Prolonged tangent vector pr^(n)X(q) lying IN the tangent plane
+    \draw[-{Latex[length=1.8mm]}, keyred, line width=1.25pt]
+      (Q) -- (3.85,1.76) node[below, font=\scriptsize, text=keyred, inner sep=2pt] {$\operatorname{pr}^{(n)}X(q)$};
+
+    % Non-symmetry vector pointing OFF the equation locus
+    \draw[-{Latex[length=1.5mm]}, warm, densely dashed, line width=0.9pt]
+      (Q) -- (2.42,2.92) node[right, font=\tiny, text=warm, align=left, inner sep=2pt]
+      {non-symmetry\\[-1pt](leaves $\mathcal S_{\Delta_\mu}$)};
+
+    \fill[ink] (Q) circle (1.8pt) node[below left, font=\scriptsize, text=ink, inner sep=1.5pt] {$q$};
+  \end{scope}
+\end{tikzpicture}

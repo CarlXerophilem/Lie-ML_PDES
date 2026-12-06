@@ -26,8 +26,6 @@ Klausen replay are in [bin](../bin/README.md). Their existing logs are retained,
 not used to silently substitute for current symbolic verification.
 
 ```sh
-# Optional: independently replay the historical controls
-# bash bin/reproduce_legacy.sh
 # Build the published manuscripts
 bash delivery/build_pdfs.sh
 ```
@@ -40,7 +38,7 @@ The [annular proof and native replay package](annular-transcritical-theorem-2026
 
 | Model or check | Result and hypotheses |
 |---|---|
-| 2022 Eulerian $E_1$ | Unrestricted local smooth point generators for all real $m\ge1$ on $h,u,g,K>0$. Dimension $4$ at $m=1,2$ and all other $m\ne3$; dimension $5$ at $m=3$. One-dimensional classes use the connected inner group and arbitrary nonzero line scaling. |
+| 2022 Eulerian $E_1$ | Unrestricted local smooth point generators for all real $m\ge1$ on $h,u,g,\kappa>0$. Dimension $4$ at $m=1,2$ and all other $m\ne3$; dimension $5$ at $m=3$. One-dimensional classes use the connected inner group and arbitrary nonzero line scaling. |
 | 2026 printed $P$ and compatible $M$ | Unrestricted local smooth point generators on $\phi_t,\phi_s,g,\kappa>0$. At $m=1$ the dimensions are $5$ and $4$, respectively. At $m=3$ both have dimension $5$; all remaining $m\ge1$ cases have dimension $4$. Connected adjoint orbit representatives use each actual algebra. |
 | 2026 §3 reproduction | Nine entries, eleven displayed equation audits and 23 regular Taylor jets, including two mixed-scaling representatives. The stationary identity, undefined gradient chart, impossible vertical graph and arbitrary-profile identity have separate statuses. |
 | Singular profiles | The material first integral, cubic critical profiles and the convergent material Laurent branch are checked in their individual models. Exhaustive classification of degenerate jets and singular solution germs remains open. |
@@ -49,7 +47,7 @@ The [annular proof and native replay package](annular-transcritical-theorem-2026
 
 ### Derivation and range
 
-For $E_1$, the smooth determining proof (`lie_reduce.determining.smooth_symmetries`) starts with unrestricted smooth coefficient functions on the complete jet space, proves vanishing Hessians by prolongation, and splits the free-jet terms. The $m>1$ argument uses $q_u=(m-1)q/u>0$, $q=mKu^{m-1}$, and exact stratum specialization handles $m=1$ on the open velocity interval. The remaining exceptional factor is $m-3$. The argument requires no upper bound on $m$.
+For $E_1$, the smooth determining proof (`lie_reduce.determining.smooth_symmetries`) starts with unrestricted smooth coefficient functions on the complete jet space, proves vanishing Hessians by prolongation, and splits the free-jet terms. The $m>1$ argument uses $q_u=(m-1)q/u>0$, $q=m\kappa u^{m-1}$, and exact stratum specialization handles $m=1$ on the open velocity interval. The remaining exceptional factor is $m-3$. The argument requires no upper bound on $m$.
 
 Write $T,X,Z$ for translations and $D,S$ for the common and cubic relative scaling. The weights of the cubic scaling $aD+bS$ are $(-a-b,-a,2b)$. Translation conjugations remove components with nonzero weight. A zero weight leaves one coefficient with connected normal forms $0,1,-1$ after fixing the scaled direction. In the translation-only cubic case the two scaling actions and overall line scaling have rank three on the logarithms of magnitudes. Their orbits are therefore determined by supports and relative signs. In the generic algebra $Z$ is central, so $D+cZ$ retains $c\in\mathbb R$. With $Z$ normalized to one, the other two coefficients are either zero or an oriented unit vector. When the $Z$ component vanishes, the lines form $\mathbb{RP}^1$.
 
@@ -117,8 +115,7 @@ From this repository run `python bin/verify_klausen.py heat /path/to/local/heat/
 
 | Script | Receipt | Content |
 |---|---|---|
-| [planar_ode_experiments.py](planar_ode_experiments.py) | `planar_ode_results.json`, `planar_ode_grids.json`, `weights_lnn_pinn.npz` | Compiles `discover_planar_e2()` `ReducedODE` AST directly in memory ([planar/model.py](planar/model.py), [planar/classical.py](planar/classical.py), [planar/bench.py](planar/bench.py)); checks solvability gates; runs parameter box $m\in[1.5,3.5]$, $k=K/G\in[2,10]$, $\delta=\gamma_*-\gamma\in[1,3]$ (48 train seed 27, 8 held-out test seed 29); evaluates $K=16$ Taylor germs, `Taylor + DOP853` references with sonic/dry-bed event probes down to $r=0.50$, 1D Chebyshev collocation ($N_{\mathrm{in}}=16,N_{\mathrm{out}}=28$), supplementary crossing-exact `LNN-PINN` remainder learning on $r\in[0.85,2.0]$, Cauchy Briot–Bouquet majorant check, convex bowl ($f>0$), and non-power $C^2$ bed-drift control |
-| [figure_data.py](figure_data.py) | `draft/figures/planar/*.dat`, `numbers.tex` | Figure tables (`annulus_solvers.dat`, `annulus_sonic.dat`, `annulus_branch_minus.dat`, `annulus_errors.dat`) and one LaTeX macro per number quoted in the dissertation and defense slides |
+| [planar_ode_experiments.py](planar_ode_experiments.py) | `planar_ode_results.json`, `discovery_results.json`, `weights_lnn_pinn.npz`, `draft/figures/planar/*.dat`, `numbers*.tex` | Unified CPU runner (`--mode {all,forward,figures,discovery}`): compiles `discover_planar_e2()` `ReducedODE` AST directly in memory ([planar/model.py](planar/model.py), [planar/classical.py](planar/classical.py), [planar/bench.py](planar/bench.py)); checks solvability gates; runs parameter box $m\in[1.5,3.5]$, $k=K/G\in[2,10]$, $\delta=\gamma_*-\gamma\in[1,3]$ (48 train seed 27, 8 held-out test seed 29); evaluates $K=16$ Taylor germs, `Taylor + DOP853` references, 1D Chebyshev vs. `LNN-PINN`, Cauchy majorant & $f>0$ bowl controls, exports LaTeX macros (`numbers.tex`, `numbers_discovery.tex`) and PGFPlots `.dat` tables (Ch. 2–4), and executes the Chapter 4 noisy synthetic backward discovery ($\sigma\in\{0..5\}\%$) and forward Lie-equivariance (`RK45` scaling & $SO(2)$ rotation) benchmarks |
 
 Every numerical quantity in Chapter 4 of the compact dissertation and Slide 8 of the Madrid defense is read directly from `numbers.tex`. Analytical local error control uses Cauchy majorants and Picard / Briot–Bouquet / Laurent contraction theorems in Sections 4.1–4.2 together with `DOP853` reference continuation and parent-PDE radial momentum residual verification on $r\in[0.85,2.0]$. Earlier outward-rounded `float64` interval-barrier and 5-route continuation scripts (`parameter_experiments.py`, `parameter_bounds.py`, `verify_parameter_neighborhoods.py`, `compare_continuation.py`, `planar/certify.py`) are preserved intact in [`../.old/2026-11-27-interval-and-multiroute-archive/`](https://github.com/CarlXerophilem/Lie-ML_PDES/tree/dc9a44517a85312fe09945d94b9a7a5e0aba4ef7/.old/2026-11-27-interval-and-multiroute-archive).
 
@@ -130,8 +127,4 @@ The $P$–$M$ comparison and continuation are deferred. The [audit archive](http
 
 The [symbolic Lie reducer](lie_reduce/README.md) discovers point symmetries directly on complete jet spaces (`JetSpace`), enumerates rank $d-1$ subalgebras from combinations of basis generators, constructs matrix-exponential orbit charts, eliminates variational first integrals while preserving all symbolic parameters, and hands live SymPy `ReducedODE` ASTs directly in-memory to [`_profile_learning.py`](_profile_learning.py) and [`planar/bench.py`](planar/bench.py) without string parsing or hardcoded ODE profiles.
 
-`OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 python3 bin/legacy/check_multid.py` (historical replay in `bin/reproduce_legacy.sh`) writes `logs/check_multid.json` and exits nonzero on any mismatch:
-
-- [`hidden.py`](lie_reduce/hidden.py): general degree-1 generator with symbolic exponent `m`; powers `b**(m+k)` and composite bases `(u**2+v**2)**((m-1)/2)` split over positive base symbols. Candidate strata are the roots of one pivot minor of the determining matrix plus power resonances; each is decided by exact specialization. Expected jumps: $E_1$ `{0,3}`, $P$ `{0,1,3}`, $M$ `{0,3}`.
-- [`multid.py`](lie_reduce/multid.py) and [`reduce.py`](lie_reduce/reduce.py): rank `d-1` affine subalgebra, orbit chart from matrix-exponential flows, jets by the inverse Jacobian, and constructive Euler-operator first-integral elimination. Accepted only if `Q_X=0`, the chart Jacobian is not identically zero, and `Delta(z,v) = M(z,v) E(z)` with `M` profile-free and `det M` not identically zero. Polar $E_2$ and Cartesian planar $E_2$ under rotation and `d_t + c d_B` both reduce to the identical scalar ODE with all 9 parameters preserved.
-- Seeded random scalar and coupled models in $1+1$, $2+1$, and $3+1$ dimensions: hidden strata are decided, symmetries and subalgebra combinations are enumerated deterministically, symbolic parameters are preserved through reduction, and the resulting `ReducedODE` ASTs pass directly in-memory to `_profile_learning.compare`.
+Legacy scripts previously in `bin/legacy/` (including `check_multid.py` and per-model verifiers) remain preserved in the pinned Git snapshot at commit `dc9a445` and indexed in [`.old/CoT.json`](../.old/CoT.json).

@@ -114,10 +114,7 @@ lie-reduce --model my_model.py --output build/my_model.json
 # Current exact symbolic and source-paper verification (no training)
 bash delivery/reproduce_all.sh
 
-# Optional retired experiments (fresh logs under build/legacy-reproduction/)
-# bash bin/reproduce_legacy.sh
-
-# Run the planar river-bend Briot-Bouquet ODE, 1D Chebyshev & supplementary LNN-PINN benchmark suite (requires requirements-ml.txt)
+# Run the planar river-bend Briot-Bouquet ODE, 1D Chebyshev, LNN-PINN, figure macros, and backward discovery suite
 bash delivery/reproduce_ml.sh
 
 # Build vector workflow figures, compact dissertation PDF, and Madrid defense slides PDF
@@ -134,12 +131,12 @@ These are recorded research receipts. Earlier per-model ML and multi-dimensional
 |---|---|---|
 | [`logs/reduce_E1.json`](logs/reduce_E1.json) | `python delivery/reduce_pde.py --model delivery/lie_reduce/models.py:euler_spec --strata --smooth-check --ml --output delivery/logs/reduce_E1.json` | Full CLI run on $E_1$: smooth-to-affine proof, $m\in\{0,3\}$ jump strata, 9 subalgebra evaluations, 3 scalar ODEs, and in-memory ML comparison |
 | [`logs/reduce_E2.json`](logs/reduce_E2.json) | `python delivery/reduce_pde.py --model delivery/lie_reduce/models.py:planar_e2_spec --subalgebra "X5 ; X1 + alpha_1*X4" --output delivery/logs/reduce_E2.json` | Cartesian $E_2$ rank-2 reduction preserving all 9 symbolic parameters $(C_1,C_2,C_3,G,K,c,f,g,m)$ |
-| [`logs/check_multid.json`](logs/check_multid.json) | `python bin/legacy/check_multid.py` | Symbolic $m$-strata on $(E_1,P,M)$, polar vs. Cartesian $E_2$ quotient equality (`0` difference), non-diagonal rotational quotient, and `8/8` seeded $(1\text{--}3)+1\text{D}$ random PDEs passed in-memory to ML |
-| [`logs/experiment_lie_E1.json`](logs/experiment_lie_E1.json), [`P`](logs/experiment_lie_P.json), [`M`](logs/experiment_lie_M.json), [`E2`](logs/experiment_lie_E2.json) | `python -B bin/legacy/experiment_lie_<MODEL>.py` | Written symbolic verifiers for each manuscript PDE family on `JetSpace` |
-| [`logs/experiment_ml_E1.json`](logs/experiment_ml_E1.json), [`P`](logs/experiment_ml_P.json), [`M`](logs/experiment_ml_M.json), [`Eexch`](logs/experiment_ml_Eexch.json) | `python -B bin/legacy/experiment_ml_<MODEL>.py` | Held-out field errors, parent-balance residuals, trace errors, and solver selection across `Taylor`, `Chebyshev`, and `LNN-PINN` |
+| [`logs/check_multid.json`](logs/check_multid.json) | Historical receipt (pinned at commit `dc9a445` / `badd273`) | Symbolic $m$-strata on $(E_1,P,M)$, polar vs. Cartesian $E_2$ quotient equality (`0` difference), non-diagonal rotational quotient, and `8/8` seeded $(1\text{--}3)+1\text{D}$ random PDEs passed in-memory to ML |
+| [`logs/experiment_lie_E1.json`](logs/experiment_lie_E1.json), [`P`](logs/experiment_lie_P.json), [`M`](logs/experiment_lie_M.json), [`E2`](logs/experiment_lie_E2.json) | Historical receipts (superseded by `delivery/reproduce_all.sh`) | Written symbolic verifiers for each manuscript PDE family on `JetSpace` |
+| [`logs/experiment_ml_E1.json`](logs/experiment_ml_E1.json), [`P`](logs/experiment_ml_P.json), [`M`](logs/experiment_ml_M.json), [`Eexch`](logs/experiment_ml_Eexch.json) | Historical receipts (pinned at commit `dc9a445`) | Held-out field errors, parent-balance residuals, trace errors, and solver selection across `Taylor`, `Chebyshev`, and `LNN-PINN` |
 | [`logs/bed_kappa_u__3_.json`](logs/bed_kappa_u__3_.json), [`logs/bed_Q_u__.json`](logs/bed_Q_u__.json) | `python -m lie_reduce.bed --flux '<law>'` | Bed-drift reduction of $E_1[Q]$ for power-law and arbitrary symbolic $C^2$ bedload flux $Q(u)$ |
 | [`logs/verify_planar.json`](logs/verify_planar.json) | `python delivery/verify_planar.py` | 42 exact SymPy identities for potential lift, general-$f$ saddle determinant, critical drift $c_*$, convex bowl, and drift lower bound |
-| [`logs/planar_ml/planar_ode_results.json`](logs/planar_ml/planar_ode_results.json), [`planar_ode_grids.json`](logs/planar_ml/planar_ode_grids.json), [`weights_lnn_pinn.npz`](logs/planar_ml/weights_lnn_pinn.npz) | `bash delivery/reproduce_ml.sh` | Live SymPy-AST `ReducedODE` solvability gates, Briot–Bouquet $K=16$ Taylor germs, `DOP853` references with sonic/dry-bed event probes, classical 1D Chebyshev collocation, supplementary joint-parameter `LNN-PINN` remainder fits on $r\in[0.85,2.0]$, Cauchy majorant check, and non-power $C^2$ flux / convex-bowl controls |
+| [`logs/planar_ml/planar_ode_results.json`](logs/planar_ml/planar_ode_results.json), [`discovery_results.json`](logs/data_discovery/discovery_results.json) | `bash delivery/reproduce_ml.sh` (`planar_ode_experiments.py --mode all`) | Live SymPy-AST `ReducedODE` solvability gates, Briot–Bouquet $K=16$ Taylor germs, `DOP853` references, 1D Chebyshev vs. `LNN-PINN`, Chapter 2–4 `.dat` & macro export (`numbers.tex`, `numbers_discovery.tex`), noisy backward discovery, and forward Lie-equivariance benchmarks |
 
 ---
 

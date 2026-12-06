@@ -76,3 +76,4 @@ draft/dissertation_wku.pdf binary
 # Active bibliography uses real Git PDF blobs. Archived pointer paths retain LFS.
 ref/*.pdf -filter -diff -merge -text
 delivery/annular-transcritical-theorem-20261101/*.zip filter=lfs diff=lfs merge=lfs -text
+*.sh text eol=lf
