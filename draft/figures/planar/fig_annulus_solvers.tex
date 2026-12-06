@@ -44,8 +44,10 @@
     % Critical anchor (1, 1) and inward sonic stop marker
     \fill[ink] (axis cs:1.0,1.0) circle (1.5pt);
     \fill[keyred] (axis cs:0.6361,1.352) circle (1.6pt);
-    \node[font=\tiny, text=keyred, anchor=north west, align=left, inner sep=1.5pt]
-      at (axis cs:0.59,1.31) {sonic stop\\[-1pt]$\Delta_c\to 0$ ($r\approx 0.636$)};
+    \node[font=\tiny, text=keyred, anchor=west, align=left, inner sep=1.2pt]
+      (soniclbl) at (axis cs:0.592,0.81) {sonic stop\\[-1pt]$\Delta_c\to 0$ ($r\approx 0.636$)};
+    \draw[-{Latex[length=1.1mm]}, keyred!80, line width=0.5pt]
+      (axis cs:0.6361,0.88) -- (axis cs:0.6361,1.325);
     \node[font=\scriptsize, text=teal!90!black, anchor=south east, inner sep=1.5pt]
       at (axis cs:1.33,1.25) {$\ell_+$};
     \node[font=\scriptsize, text=ink!75, anchor=north east, inner sep=1.5pt]

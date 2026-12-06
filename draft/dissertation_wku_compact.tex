@@ -1023,8 +1023,8 @@ Because $C_1\ne0$ requires radial water and sediment flux across concentric circ
     \fill[keyred] (\Rmid,0) circle (1.7pt);
     \fill[ink] (0,0) circle (1.3pt) node[below left, font=\scriptsize, inner sep=1.5pt] {$O$};
 
-    \node[font=\scriptsize, text=warm, anchor=north, inner sep=1.5pt]
-      at ({0.5*(\Rin+\Rout)}, -0.10) {section $\theta{=}0$};
+    \node[font=\scriptsize, text=warm, anchor=north, fill=white, fill opacity=0.88, text opacity=1, inner sep=1pt]
+      at ({0.5*(\Rin+\Rout)}, -0.11) {section $\theta{=}0$};
     \node[font=\tiny, text=ink!85, anchor=north] at (0.0, {-\Rout-0.36})
       {full annulus $r_{\rm in}<r<r_{\rm out}$ (orbits $R$, fluxes $V,q_r$)};
     \node[font=\tiny, text=keyred, fill=white, fill opacity=0.88, text opacity=1, inner sep=1pt]
@@ -1168,7 +1168,7 @@ Because $C_1\ne0$ requires radial water and sediment flux across concentric circ
     \addlegendentry{Free surf.\ $H{+}Z$}
     \fill[keyred] (axis cs:1.0,1.0) circle (1.5pt);
     \node[font=\tiny, text=keyred, anchor=south west, inner sep=1pt] at (axis cs:1.02, 2.1) {$r_*{=}1$};
-    \node[font=\tiny, text=ink!80, anchor=south west, inner sep=1pt]
+    \node[font=\tiny, text=ink!80, anchor=south west, fill=white, fill opacity=0.90, text opacity=1, inner sep=1.2pt]
       at (axis cs:0.86, -4.35) {$\Delta Q_s = -\frac{\Theta c}{2}(r_{\rm out}^2{-}r_{\rm in}^2)$};
   \end{axis}
 
@@ -1700,8 +1700,10 @@ Specifically:
     % Critical anchor (1, 1) and inward sonic stop marker
     \fill[ink] (axis cs:1.0,1.0) circle (1.5pt);
     \fill[keyred] (axis cs:0.6361,1.352) circle (1.6pt);
-    \node[font=\tiny, text=keyred, anchor=north west, align=left, inner sep=1.5pt]
-      at (axis cs:0.59,1.31) {sonic stop\\[-1pt]$\Delta_c\to 0$ ($r\approx 0.636$)};
+    \node[font=\tiny, text=keyred, anchor=west, align=left, inner sep=1.2pt]
+      (soniclbl) at (axis cs:0.592,0.81) {sonic stop\\[-1pt]$\Delta_c\to 0$ ($r\approx 0.636$)};
+    \draw[-{Latex[length=1.1mm]}, keyred!80, line width=0.5pt]
+      (axis cs:0.6361,0.88) -- (axis cs:0.6361,1.325);
     \node[font=\scriptsize, text=teal!90!black, anchor=south east, inner sep=1.5pt]
       at (axis cs:1.33,1.25) {$\ell_+$};
     \node[font=\scriptsize, text=ink!75, anchor=north east, inner sep=1.5pt]
@@ -2466,7 +2468,7 @@ Recent neural-PDE work pairs forward rollouts with symmetry equivariance~\cite{b
   \node[font=\tiny\bfseries, text=teal!85!ink, anchor=north west] at (-0.38, 3.84)
     {Normal-science forward channel: known PDE $\to$ verified baseline \& equivariance audit};
   \node[font=\tiny\bfseries, text=ink, anchor=north west] at (-0.38, 1.10)
-    {Exact Lie-symmetry backbone (symbolic \texttt{SymPy} core, hard symmetry \& conservation constraints)};
+    {Exact Lie-symmetry backbone (\texttt{SymPy} core \& conservation constraints)};
   \node[font=\tiny\bfseries, text=warm!90!ink, anchor=north west] at (-0.38, -1.68)
     {Discovery backward channel: noisy gauges};
 

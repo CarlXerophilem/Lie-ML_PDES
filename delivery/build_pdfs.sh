@@ -17,7 +17,7 @@ for name in contribution_workflow ml_workflow; do
 done
 
 cd "$root/draft"
-for pass in 1 2 3; do
+for pass in 1 2 3 4; do
     pdflatex -halt-on-error -interaction=nonstopmode -output-directory="$build/draft" "dissertation_wku_compact.tex" > "$build/draft/dissertation_wku_compact-$pass.txt"
 done
 cp "$build/draft/dissertation_wku_compact.pdf" "dissertation_wku_compact.pdf"
