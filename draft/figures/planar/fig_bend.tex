@@ -1,78 +1,63 @@
 \begin{tikzpicture}
-  % Left: plan view of open annular sediment-throughflow sector (r in [0.62, 1.38], opening 120 deg)
+  % Left: full 360-degree fixed concentric annulus (no arbitrary angular cutoff)
   \begin{scope}[shift={(0,0)}]
-    \def\Rsc{2.12} % cm per unit dimensionless radius
+    \def\Rsc{1.54} % cm per unit dimensionless radius
     \pgfmathsetmacro\Rin{0.62*\Rsc}
     \pgfmathsetmacro\Rmid{1.00*\Rsc}
     \pgfmathsetmacro\Rout{1.38*\Rsc}
 
-    % Shaded open annular sector
-    \fill[teal!8]
-      (0:\Rin) arc[start angle=0, end angle=120, radius=\Rin]
-      -- (120:\Rout) arc[start angle=120, end angle=0, radius=\Rout] -- cycle;
+    % Shaded full 360-degree annular domain
+    \fill[teal!8, even odd rule]
+      (0,0) circle (\Rout)
+      (0,0) circle (\Rin);
 
     % Open concentric inflow/outflow boundaries (dashed, not impermeable walls)
-    \draw[ink!85, densely dashed, line width=0.85pt]
-      (0:\Rin) arc[start angle=0, end angle=120, radius=\Rin];
-    \draw[ink!85, densely dashed, line width=0.85pt]
-      (0:\Rout) arc[start angle=0, end angle=120, radius=\Rout];
+    \draw[ink!85, densely dashed, line width=0.85pt] (0,0) circle (\Rin);
+    \draw[ink!85, densely dashed, line width=0.85pt] (0,0) circle (\Rout);
 
-    % Open radial water & sediment throughflow arrows across inner/outer arcs
-    \foreach \ang in {28, 64, 98}{
-      \draw[-{Latex[length=1.35mm, width=1.0mm]}, warm!90!ink, line width=0.6pt]
-        (\ang:{\Rin-0.22}) -- (\ang:{\Rin+0.14});
-      \draw[-{Latex[length=1.35mm, width=1.0mm]}, warm!90!ink, line width=0.6pt]
-        (\ang:{\Rout-0.14}) -- (\ang:{\Rout+0.24});
+    % Critical unit-Froude circle r_* = 1
+    \draw[keyred!75, densely dashed, line width=0.8pt] (0,0) circle (\Rmid);
+
+    % Orbits of \partial_\theta (rotation R): concentric circular streamlines
+    \foreach \rad in {0.80, 1.20}{
+      \pgfmathsetmacro\rr{\rad*\Rsc}
+      \draw[teal!85!ink, densely dotted, line width=0.65pt] (0,0) circle (\rr);
+      \draw[-{Latex[length=1.45mm, width=1.1mm]}, teal!85!ink, line width=0.7pt]
+        (135:\rr) arc[start angle=135, end angle=110, radius=\rr];
+      \draw[-{Latex[length=1.45mm, width=1.1mm]}, teal!85!ink, line width=0.7pt]
+        (315:\rr) arc[start angle=315, end angle=290, radius=\rr];
     }
 
-    % Azimuthal cut (theta = 120 deg)
-    \draw[ink!45, dotted, line width=0.6pt] (120:\Rin) -- (120:\Rout);
-
-    % Radial construction lines from centre O
-    \draw[black!35, densely dotted] (0,0) -- (0:\Rin);
-    \draw[black!35, densely dotted] (0,0) -- (120:\Rin);
-    \fill[ink] (0,0) circle (1.2pt) node[below left, font=\scriptsize, inner sep=1.5pt] {$O$};
-    \draw[black!45, line width=0.45pt] (0:0.50) arc[start angle=0, end angle=120, radius=0.50];
-    \node[font=\scriptsize, text=black!65] at (60:0.75) {$120^\circ$};
-
-    % Orbits of \partial_\theta (rotation R): concentric arcs with arrowheads
-    \foreach \rad in {0.78, 1.00, 1.22}{
-      \pgfmathsetmacro\rr{\rad*\Rsc}
-      \draw[teal!85!ink, densely dashed, line width=0.65pt]
-        (114:\rr) arc[start angle=114, end angle=6, radius=\rr];
-      \draw[-{Latex[length=1.45mm, width=1.1mm]}, teal!85!ink, line width=0.65pt]
-        (58:\rr) arc[start angle=58, end angle=40, radius=\rr];
+    % Radial water & sediment throughflow arrows around the full concentric boundaries
+    \foreach \ang in {45, 135, 225, 315}{
+      \draw[-{Latex[length=1.35mm, width=1.0mm]}, warm!90!ink, line width=0.65pt]
+        (\ang:{\Rin-0.24}) -- (\ang:{\Rin+0.14});
+      \draw[-{Latex[length=1.35mm, width=1.0mm]}, warm!90!ink, line width=0.65pt]
+        (\ang:{\Rout-0.14}) -- (\ang:{\Rout+0.26});
     }
 
     % Transverse radial section theta = 0
-    \draw[warm, line width=1.35pt] (0:\Rin) -- (0:\Rout);
-    \node[font=\scriptsize, text=warm, anchor=north, inner sep=2pt]
-      at (0:{0.5*(\Rin+\Rout)}) {section $\theta=0$};
+    \draw[warm, line width=1.4pt] (\Rin,0) -- (\Rout,0);
+    \fill[keyred] (\Rmid,0) circle (1.7pt);
+    \fill[ink] (0,0) circle (1.3pt) node[below left, font=\scriptsize, inner sep=1.5pt] {$O$};
 
-    % Critical radius dot r_* = 1
-    \fill[keyred] (0:\Rmid) circle (1.6pt);
-
-    % Radius tick marks along theta = 0
-    \foreach \val/\lbl in {0.62/$0.62$, 1.00/$r_*{=}1$, 1.38/$1.38$}{
-      \pgfmathsetmacro\xx{\val*\Rsc}
-      \draw[ink, line width=0.5pt] (\xx, 0.06) -- (\xx, -0.06);
-      \node[font=\tiny, text=ink, anchor=north] at (\xx, -0.35) {\lbl};
-    }
-    \node[font=\scriptsize, text=ink, anchor=west, inner sep=2pt] at (\Rout+0.08, 0.02) {$r$};
-
-    % Labels cleanly above the sector
-    \node[font=\scriptsize, text=teal!85!ink, align=center]
-      at (64:{\Rout+0.58}) {rotation orbits $R$ \& open radial throughflow ($V,q_r$)};
+    \node[font=\scriptsize, text=warm, anchor=north, inner sep=1.5pt]
+      at ({0.5*(\Rin+\Rout)}, -0.10) {section $\theta{=}0$};
+    \node[font=\tiny, text=ink!85, anchor=north] at (0.0, {-\Rout-0.36})
+      {full annulus $r_{\rm in}<r<r_{\rm out}$ (orbits $R$, fluxes $V,q_r$)};
+    \node[font=\tiny, text=keyred, fill=white, fill opacity=0.88, text opacity=1, inner sep=1pt]
+      at (90:\Rmid) {$r_*{=}1$};
+    \node[font=\tiny, text=ink, anchor=west] at (\Rout+0.28, 0.0) {$r$};
   \end{scope}
 
-  % Right: water and mobile sediment-bed profile along section theta = 0
+  % Right: well-separated radial cross-section along theta = 0 (generous horizontal margin)
   \begin{axis}[
-    at={(4.65cm,-0.32cm)},
+    at={(4.35cm,-2.15cm)},
     scale only axis,
-    width=6.6cm,
-    height=3.65cm,
+    width=6.85cm,
+    height=4.20cm,
     xmin=0.62, xmax=1.38,
-    ymin=-3.0, ymax=2.40,
+    ymin=-3.25, ymax=2.45,
     xtick={0.7, 0.85, 1.0, 1.15, 1.3},
     ytick={-3, -2, -1, 0, 1, 2},
     tick label style={font=\scriptsize},
@@ -88,51 +73,41 @@
     title style={font=\footnotesize, yshift=-3pt},
     title={radial water \& mobile-bed section ($\theta=0$)},
   ]
-    % Reference bottom path for mobile sediment-bed fill
-    \path[name path=bot] (axis cs:0.62,-3.0) -- (axis cs:1.38,-3.0);
+    \path[name path=bot] (axis cs:0.62,-3.25) -- (axis cs:1.38,-3.25);
 
-    % Mobile sediment bed Z_ref
     \addplot[ink, line width=1.0pt, name path=bed]
       table[x=r, y=Z_ref] {figures/planar/profile_B.dat};
-
-    % Free water surface H_ref + Z_ref
     \addplot[teal, line width=1.1pt, name path=surf]
       table[x=r, y=HZ_ref] {figures/planar/profile_B.dat};
 
-    % Shaded mobile sediment bed and water column
     \addplot[warm!14] fill between[of=bed and bot];
     \addplot[teal!14] fill between[of=bed and surf];
 
-    % Re-stroke curves cleanly over fills
     \addplot[ink, line width=1.0pt]
       table[x=r, y=Z_ref] {figures/planar/profile_B.dat};
     \addplot[teal, line width=1.1pt]
       table[x=r, y=HZ_ref] {figures/planar/profile_B.dat};
 
-    % Critical radius marker r_* = 1
-    \draw[keyred!60, densely dotted, line width=0.6pt]
-      (axis cs:1.0,-3.0) -- (axis cs:1.0,2.40);
+    \draw[keyred!65, densely dotted, line width=0.65pt]
+      (axis cs:1.0,-3.25) -- (axis cs:1.0,2.45);
     \node[font=\tiny, text=keyred, anchor=south east, inner sep=1.5pt]
-      at (axis cs:0.99, 1.82) {$\mathrm{Fr}_r=1$};
+      at (axis cs:0.99, 1.90) {$\mathrm{Fr}_r=1$};
 
-    % Curve labels
     \node[font=\scriptsize, text=teal!90!black, anchor=south east, inner sep=1.5pt]
-      at (axis cs:1.30, 1.62) {$H+Z$ (free surface)};
-    \node[font=\scriptsize, text=ink, anchor=north east, inner sep=1.5pt]
-      at (axis cs:0.98, -0.35) {mobile bed $Z(r)$};
+      at (axis cs:1.36, 1.66) {$H+Z$ (free surface)};
+    \node[font=\scriptsize, text=ink, anchor=north east, fill=warm!14, inner sep=1.2pt]
+      at (axis cs:0.97, -0.45) {bed $Z(r)$};
 
-    % Depth H indicator at r = 1.24
     \draw[{Latex[length=1.1mm]}-{Latex[length=1.1mm]}, teal!80!ink, line width=0.55pt]
       (axis cs:1.24, -0.22) -- (axis cs:1.24, 1.54)
       node[midway, right, font=\scriptsize, inner sep=1.5pt] {$H$};
 
-    % Sediment flux q_r & bed aggradation/incision T_c arrows
-    \draw[-{Latex[length=1.5mm]}, ink!85, thick]
-      (axis cs:0.70, -1.85) -- (axis cs:0.90, -1.85)
+    \draw[-{Latex[length=1.4mm]}, ink!85, thick]
+      (axis cs:0.68, -2.15) -- (axis cs:0.92, -2.15)
       node[midway, below, font=\tiny, inner sep=1.5pt] {sediment $q_r$};
-    \draw[-{Latex[length=1.6mm]}, warm, thick]
-      (axis cs:1.04, -2.58) -- (axis cs:1.04, -1.48);
-    \node[font=\scriptsize, text=warm, anchor=west, align=left, inner sep=2pt]
-      at (axis cs:1.06, -2.04) {$T_c=\partial_t+c\,\partial_B$\\[-1pt](aggradation/incision)};
+    \draw[-{Latex[length=1.5mm]}, warm, thick]
+      (axis cs:1.04, -2.75) -- (axis cs:1.04, -1.65);
+    \node[font=\tiny, text=warm, anchor=west, align=left, inner sep=1.5pt]
+      at (axis cs:1.06, -2.20) {$T_c=\partial_t+c\,\partial_B$\\[-1pt](aggradation)};
   \end{axis}
 \end{tikzpicture}

@@ -1,0 +1,149 @@
+\begin{tikzpicture}
+  % === Panel (a): 2D Annular Planform Lift (top-left) ===
+  \begin{scope}[shift={(0, 5.45)}]
+    \node[font=\footnotesize\bfseries, text=ink, anchor=south] at (2.85, 3.55)
+      {(a) 2D planform lift $(u,v,h,B)$ ($r\in[0.85,2.0]$)};
+    \begin{scope}[shift={(2.85, 1.78)}]
+      \def\Rsc{0.80}
+      \fill[teal!10, even odd rule] (0,0) circle ({2.0*\Rsc}) (0,0) circle ({0.85*\Rsc});
+      \fill[warm!14, even odd rule] (0,0) circle ({1.45*\Rsc}) (0,0) circle ({0.85*\Rsc});
+      \draw[ink!85, densely dashed, line width=0.75pt] (0,0) circle ({0.85*\Rsc});
+      \draw[ink!85, densely dashed, line width=0.75pt] (0,0) circle ({2.0*\Rsc});
+      \draw[keyred, densely dashed, line width=0.8pt] (0,0) circle ({1.0*\Rsc});
+
+      \foreach \rad/\vr/\wt in {0.92/0.22/0.20, 1.35/0.11/0.15, 1.80/0.06/0.10}{
+        \pgfmathsetmacro\rr{\rad*\Rsc}
+        \foreach \ang in {30, 90, 150, 210, 270, 330}{
+          \pgfmathsetmacro\sx{\rr*cos(\ang)}
+          \pgfmathsetmacro\sy{\rr*sin(\ang)}
+          \pgfmathsetmacro\dx{\vr*cos(\ang) - \wt*sin(\ang)}
+          \pgfmathsetmacro\dy{\vr*sin(\ang) + \wt*cos(\ang)}
+          \draw[-{Latex[length=1.1mm, width=0.85mm]}, ink!85, line width=0.55pt]
+            (\sx,\sy) -- ({\sx+\dx},{\sy+\dy});
+        }
+      }
+      \draw[warm, line width=1.1pt] ({0.85*\Rsc},0) -- ({2.0*\Rsc},0);
+      \fill[keyred] ({1.0*\Rsc},0) circle (1.3pt);
+      \fill[ink] (0,0) circle (1.0pt);
+      \node[font=\tiny, text=keyred, fill=white, fill opacity=0.85, text opacity=1, inner sep=0.8pt]
+        at (135:{1.0*\Rsc}) {$r_*{=}1$};
+      \node[font=\tiny, text=ink!80, anchor=north] at (0,-1.72)
+        {open boundaries $r_{\rm in}{=}0.85$, $r_{\rm out}{=}2.0$};
+    \end{scope}
+  \end{scope}
+
+  % === Panel (b): Radial cross-section theta = 0 (top-right) ===
+  \begin{axis}[
+    at={(7.35cm, 5.45cm)},
+    anchor=south west,
+    scale only axis,
+    width=5.35cm,
+    height=3.35cm,
+    xmin=0.85, xmax=2.0,
+    ymin=-4.6, ymax=9.8,
+    xtick={0.85, 1.0, 1.4, 1.8, 2.0},
+    ytick={-4, 0, 4, 8},
+    tick label style={font=\scriptsize},
+    label style={font=\footnotesize},
+    xlabel={radius $r$},
+    ylabel={elevation / depth},
+    ylabel style={yshift=-2pt},
+    xlabel style={yshift=2pt},
+    axis line style={ink!75},
+    tick style={ink!75},
+    title style={font=\footnotesize\bfseries, yshift=-3pt},
+    title={(b) Radial cross-section ($\theta=0$)},
+    legend pos=north west,
+    legend style={font=\tiny, draw=ink!25, fill=white, fill opacity=0.92,
+      inner sep=1.2pt, row sep=-1pt},
+    legend cell align=left,
+  ]
+    \draw[keyred!70, densely dotted, line width=0.7pt] (axis cs:1.0,-4.6) -- (axis cs:1.0,9.8);
+    \addplot[teal, line width=1.15pt] table[x=r, y=H] {figures/planar/ch3_recon_conservation.dat};
+    \addlegendentry{Depth $H(r)$}
+    \addplot[ink, line width=1.1pt] table[x=r, y=Z] {figures/planar/ch3_recon_conservation.dat};
+    \addlegendentry{Bed $Z(r)$}
+    \addplot[warm, densely dashed, line width=1.05pt] table[x=r, y=HZ] {figures/planar/ch3_recon_conservation.dat};
+    \addlegendentry{Free surf.\ $H{+}Z$}
+    \fill[keyred] (axis cs:1.0,1.0) circle (1.5pt);
+    \node[font=\tiny, text=keyred, anchor=south west, inner sep=1pt] at (axis cs:1.02, 2.1) {$r_*{=}1$};
+    \node[font=\tiny, text=ink!80, anchor=south west, inner sep=1pt]
+      at (axis cs:0.86, -4.35) {$\Delta Q_s = -\frac{\Theta c}{2}(r_{\rm out}^2{-}r_{\rm in}^2)$};
+  \end{axis}
+
+  % === Panel (c): Conserved Radial Invariants (bottom-left) ===
+  \begin{axis}[
+    at={(0.25cm, 0cm)},
+    anchor=south west,
+    ymode=log,
+    scale only axis,
+    width=5.15cm,
+    height=3.20cm,
+    xmin=0.85, xmax=2.0,
+    ymin=1e-17, ymax=1e-12,
+    xtick={0.85, 1.0, 1.4, 1.8, 2.0},
+    ytick={1e-16, 1e-14, 1e-12},
+    tick label style={font=\scriptsize},
+    label style={font=\footnotesize},
+    xlabel={radius $r$},
+    ylabel={relative invariant error},
+    ylabel style={yshift=-2pt},
+    xlabel style={yshift=2pt},
+    axis line style={ink!75},
+    tick style={ink!75},
+    title style={font=\footnotesize\bfseries, yshift=-3pt},
+    title={(c) Conserved radial invariants},
+    legend pos=north east,
+    legend style={font=\tiny, draw=ink!25, fill=white, fill opacity=0.92,
+      inner sep=1.2pt, row sep=-1pt},
+    legend cell align=left,
+  ]
+    \draw[keyred!70, densely dotted, line width=0.7pt] (axis cs:1.0,1e-17) -- (axis cs:1.0,1e-12);
+    \addplot[teal, line width=1.1pt] table[x=r, y=inv1_err] {figures/planar/ch3_recon_conservation.dat};
+    \addlegendentry{$|rHV/C_1 - 1|$}
+    \addplot[warm, line width=1.1pt, densely dashed] table[x=r, y=inv3_err] {figures/planar/ch3_recon_conservation.dat};
+    \addlegendentry{$|(rq_r{+}\tfrac{c}{2}r^2{-}C_3)/|C_3||$}
+  \end{axis}
+
+  % === Panel (d): 4-Component Cartesian Parent-PDE Residuals (bottom-right) ===
+  \begin{axis}[
+    at={(7.35cm, 0cm)},
+    anchor=south west,
+    ymode=log,
+    scale only axis,
+    width=5.35cm,
+    height=3.20cm,
+    xmin=0.58, xmax=2.0,
+    ymin=1e-14, ymax=1e-7,
+    xtick={0.636, 0.85, 1.0, 1.4, 1.8, 2.0},
+    xticklabels={$0.64$, $0.85$, $1$, $1.4$, $1.8$, $2$},
+    ytick={1e-13, 1e-11, 1e-9, 1e-7},
+    tick label style={font=\scriptsize},
+    label style={font=\footnotesize},
+    xlabel={radius $r$},
+    ylabel={2D Cartesian PDE residual},
+    ylabel style={yshift=-2pt},
+    xlabel style={yshift=2pt},
+    axis line style={ink!75},
+    tick style={ink!75},
+    title style={font=\footnotesize\bfseries, yshift=-3pt},
+    title={(d) Full 2D PDE residuals ($\theta=\pi/4$)},
+    legend pos=north east,
+    legend style={font=\tiny, draw=ink!25, fill=white, fill opacity=0.92,
+      inner sep=1.2pt, row sep=-1pt, legend columns=2},
+    legend cell align=left,
+  ]
+    \draw[warm!80, densely dashed, line width=0.75pt] (axis cs:0.636,1e-14) -- (axis cs:0.636,1e-7);
+    \draw[keyred!70, densely dotted, line width=0.7pt] (axis cs:1.0,1e-14) -- (axis cs:1.0,1e-7);
+    \node[font=\tiny, text=warm!90!black, anchor=south west, align=left, inner sep=1pt]
+      at (axis cs:0.645, 2e-14) {Tuple~1\\[-1pt]sonic stop};
+    \addplot[teal, line width=1.0pt] table[x=r, y=res_cont] {figures/planar/ch3_recon_conservation.dat};
+    \addlegendentry{Cont.}
+    \addplot[ink, line width=0.95pt] table[x=r, y=res_xmom] {figures/planar/ch3_recon_conservation.dat};
+    \addlegendentry{$x$-Mom.}
+    \addplot[authorblue, densely dotted, line width=1.0pt] table[x=r, y=res_ymom] {figures/planar/ch3_recon_conservation.dat};
+    \addlegendentry{$y$-Mom.}
+    \addplot[warm, densely dashed, line width=1.0pt] table[x=r, y=res_exner] {figures/planar/ch3_recon_conservation.dat};
+    \addlegendentry{Exner}
+  \end{axis}
+\end{tikzpicture}

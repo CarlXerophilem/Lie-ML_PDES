@@ -3,7 +3,7 @@
   \begin{axis}[
     name=leftax,
     scale only axis,
-    width=5.10cm,
+    width=4.95cm,
     height=3.80cm,
     xmin=0.58, xmax=1.35,
     ymin=0.72, ymax=1.55,
@@ -20,7 +20,7 @@
     ymajorgrids=true,
     grid style={black!7},
     title style={font=\footnotesize, yshift=-3pt},
-    title={(a) Saddle crossing \& inward sonic limit},
+    title={(a) Saddle crossing \& sonic stop},
     clip=true,
   ]
     % Shaded smooth annulus region r >= 0.85
@@ -55,10 +55,10 @@
   % Right panel: Global annulus r in [0.85, 2.0] showing water depth H(r) AND mobile sediment bed Z(r)
   \begin{axis}[
     name=rightax,
-    at={($(leftax.south east)+(1.48cm,0)$)},
+    at={($(leftax.south east)+(1.72cm,0)$)},
     anchor=south west,
     scale only axis,
-    width=5.65cm,
+    width=5.45cm,
     height=3.80cm,
     xmin=0.85, xmax=2.00,
     ymin=-7.10, ymax=9.60,
@@ -77,7 +77,7 @@
     unbounded coords=jump,
     restrict y to domain=-8.0:14.5,
     title style={font=\footnotesize, yshift=-3pt},
-    title={(b) Water depth $H$ \& sediment bed $Z$ on $[0.85,2]$},
+    title={(b) Depth $H$ \& bed $Z$ on $[0.85,2]$},
     legend pos=north west,
     legend style={font=\tiny, draw=ink!25, fill=white, fill opacity=0.92,
       inner sep=1.8pt, row sep=-1pt},
@@ -119,10 +119,10 @@
     \node[font=\tiny, text=ink, anchor=south east, inner sep=1.5pt]
       at (axis cs:1.97,5.25) {$H(r)$};
     \node[font=\tiny, text=ink, anchor=north east, inner sep=1.5pt]
-      at (axis cs:1.97,-3.65) {bed $Z(r)$};
+      at (axis cs:1.58,-4.10) {bed $Z(r)$};
     \node[font=\tiny, text=keyred, anchor=center, align=center, fill=white, fill opacity=0.88, text opacity=1, inner sep=1.2pt]
-      at (axis cs:1.63,2.20) {Taylor diverges\\[-1pt]$|r-1|>R(\nu_0)$};
+      at (axis cs:1.72,1.10) {Taylor diverges\\[-1pt]$|r-1|>R(\nu_0)$};
     \draw[-{Latex[length=1.1mm]}, keyred!80, line width=0.5pt]
-      (axis cs:1.65,3.25) -- (axis cs:1.66,5.60);
+      (axis cs:1.70,2.05) -- (axis cs:1.66,5.15);
   \end{axis}
 \end{tikzpicture}

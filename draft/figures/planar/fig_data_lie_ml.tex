@@ -24,7 +24,7 @@
   \node[font=\tiny\bfseries, text=ink, anchor=north west] at (-0.38, 1.10)
     {Exact Lie-symmetry backbone (symbolic \texttt{SymPy} core, hard symmetry \& conservation constraints)};
   \node[font=\tiny\bfseries, text=warm!90!ink, anchor=north west] at (-0.38, -1.68)
-    {Discovery backward channel: noisy physical observations $\to$ interpretable closure \& formalization};
+    {Discovery backward channel: noisy gauges};
 
   % === CENTRAL SPINE: LIE-SYMMETRY BACKBONE ===
   \node[core, text width=3.25cm] (pde) at (1.42, -0.22)
@@ -52,7 +52,7 @@
 
   % === BOTTOM CHANNEL: BACKWARD DISCOVERY FROM NOISY PHYSICAL DATA ===
   \node[bwd, text width=3.45cm] (b_obs) at (11.35, -3.32)
-    {\textbf{Noisy physical observations}\\gauges $(H_j^{\mathrm{obs}}, Z_j^{\mathrm{obs}}) = (H,Z)+\varepsilon$\\($0\%$--$5\%$ measurement noise)};
+    {\textbf{Noisy synthetic observations}\\gauges $(H_j^{\mathrm{obs}}, Z_j^{\mathrm{obs}}) = (H,Z)+\varepsilon$\\($0\%$--$5\%$ measurement noise)};
   \node[bwd, text width=3.45cm] (b_inv) at (6.40, -3.32)
     {\textbf{Lie-backbone inverse ML}\\coarse \texttt{LNN-PINN} warm-start $\hat\nu_0$\\$\to$ Chebyshev ODE refinement\\[-1pt]{\tiny (avoids noisy $\widehat H',\widehat Z'$ diffs)}};
   \node[gate, text width=3.25cm] (b_form) at (1.42, -3.32)
@@ -61,5 +61,5 @@
   \draw[barr] (b_obs) -- node[above, lbl, text=warm!90!ink]{assimilate} (b_inv);
   \draw[barr] (b_inv) -- node[above, lbl, text=warm!90!ink]{Step II--IV} (b_form);
   \draw[barr] (b_form.north) -- node[pos=0.62, right, lbl, text=keyred!85!ink]{re-verify\\symmetries} (pde.south);
-  \draw[carr, densely dotted] (int.south) -- ++(0,-0.45) -| node[pos=0.25, above, lbl, text=ink]{hard constraints} (b_inv.north);
+  \draw[carr, densely dotted] (int.south) -- (11.35,-1.40) -- (6.40,-1.40) node[midway, above, lbl, text=ink]{hard constraints} -- (b_inv.north);
 \end{tikzpicture}

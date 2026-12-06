@@ -1,0 +1,262 @@
+{
+  "dataset_doi": "10.57745/QM4ZOO",
+  "citation": "Johannot et al. (2026), alpine gravel-bed flume dataset",
+  "grain_classes_mm": [
+    "<0.355",
+    "0.355",
+    "0.71",
+    "1",
+    "1.4",
+    "2",
+    "2.8",
+    "5.6"
+  ],
+  "files_sha256": {
+    "Metadata_Msout_TransportedGSD.txt": "5869e9d1647d35824a881dc50517accdc4fda460b7849e1d6981fdccbaa5c8c2",
+    "Metadata_LSPIV.txt": "55d5edbe89bfff3b6ec5497a9a888d16e58dfd654e875c5cd91c7b8e0e88a061"
+  },
+  "groups": {
+    "ALL": {
+      "n_runs": 24,
+      "Q_min_L_s": 1.2,
+      "Q_max_L_s": 2.3,
+      "Ms_min_kg": 9.674999999999999,
+      "Ms_max_kg": 85.12,
+      "a": 18.127452142531183,
+      "beta": 1.581198484657784,
+      "R2_log": 0.375011648784482,
+      "med_rel_err": 0.2725495020671326,
+      "max_rel_err": 1.8369576293639132
+    },
+    "UC1": {
+      "n_runs": 8,
+      "Q_min_L_s": 1.2,
+      "Q_max_L_s": 2.1999999999999997,
+      "Ms_min_kg": 10.31,
+      "Ms_max_kg": 58.41,
+      "a": 15.29439382657234,
+      "beta": 1.3845332405795145,
+      "R2_log": 0.5008356582247461,
+      "med_rel_err": 0.21920488338009247,
+      "max_rel_err": 0.9094252919506599
+    },
+    "UC2": {
+      "n_runs": 6,
+      "Q_min_L_s": 1.3,
+      "Q_max_L_s": 2.0,
+      "Ms_min_kg": 9.674999999999999,
+      "Ms_max_kg": 85.12,
+      "a": 12.890381162776604,
+      "beta": 2.2215530501941534,
+      "R2_log": 0.36876856025604454,
+      "med_rel_err": 0.3596139536662406,
+      "max_rel_err": 1.3864150959230859
+    },
+    "UC3": {
+      "n_runs": 10,
+      "Q_min_L_s": 1.2,
+      "Q_max_L_s": 2.3,
+      "Ms_min_kg": 20.35,
+      "Ms_max_kg": 85.02,
+      "a": 23.773866782151547,
+      "beta": 1.4719298354265455,
+      "R2_log": 0.4958476498166011,
+      "med_rel_err": 0.32082432200326355,
+      "max_rel_err": 0.6003525939123975
+    }
+  },
+  "runs": [
+    {
+      "run_id": "01",
+      "uc": "UC1",
+      "flood_type": "LF",
+      "Q_L_s": 2.0,
+      "Ms_out_kg": 28.61,
+      "n_segments": 4
+    },
+    {
+      "run_id": "02",
+      "uc": "UC1",
+      "flood_type": "SF",
+      "Q_L_s": 1.2,
+      "Ms_out_kg": 10.31,
+      "n_segments": 4
+    },
+    {
+      "run_id": "03",
+      "uc": "UC1",
+      "flood_type": "SF",
+      "Q_L_s": 1.2,
+      "Ms_out_kg": 16.4,
+      "n_segments": 4
+    },
+    {
+      "run_id": "04",
+      "uc": "UC1",
+      "flood_type": "SF",
+      "Q_L_s": 1.2,
+      "Ms_out_kg": 25.19,
+      "n_segments": 2
+    },
+    {
+      "run_id": "05",
+      "uc": "UC1",
+      "flood_type": "SF",
+      "Q_L_s": 1.3,
+      "Ms_out_kg": 25.08,
+      "n_segments": 1
+    },
+    {
+      "run_id": "06",
+      "uc": "UC1",
+      "flood_type": "LF",
+      "Q_L_s": 2.1999999999999997,
+      "Ms_out_kg": 58.41,
+      "n_segments": 16
+    },
+    {
+      "run_id": "07",
+      "uc": "UC1",
+      "flood_type": "SF",
+      "Q_L_s": 1.25,
+      "Ms_out_kg": 26.14,
+      "n_segments": 12
+    },
+    {
+      "run_id": "08",
+      "uc": "UC1",
+      "flood_type": "SF",
+      "Q_L_s": 1.2,
+      "Ms_out_kg": 26.83,
+      "n_segments": 1
+    },
+    {
+      "run_id": "09",
+      "uc": "UC2",
+      "flood_type": "LF",
+      "Q_L_s": 2.0,
+      "Ms_out_kg": 85.12,
+      "n_segments": 2
+    },
+    {
+      "run_id": "10",
+      "uc": "UC2",
+      "flood_type": "SF",
+      "Q_L_s": 1.3,
+      "Ms_out_kg": 57.5,
+      "n_segments": 1
+    },
+    {
+      "run_id": "11",
+      "uc": "UC2",
+      "flood_type": "SF",
+      "Q_L_s": 1.3,
+      "Ms_out_kg": 28.880000000000003,
+      "n_segments": 4
+    },
+    {
+      "run_id": "13",
+      "uc": "UC2",
+      "flood_type": "LF",
+      "Q_L_s": 2.0,
+      "Ms_out_kg": 44.879999999999995,
+      "n_segments": 4
+    },
+    {
+      "run_id": "14",
+      "uc": "UC2",
+      "flood_type": "SF",
+      "Q_L_s": 1.3,
+      "Ms_out_kg": 9.674999999999999,
+      "n_segments": 4
+    },
+    {
+      "run_id": "15",
+      "uc": "UC2",
+      "flood_type": "SF",
+      "Q_L_s": 1.4,
+      "Ms_out_kg": 19.73,
+      "n_segments": 2
+    },
+    {
+      "run_id": "16",
+      "uc": "UC3",
+      "flood_type": "LF",
+      "Q_L_s": 1.8,
+      "Ms_out_kg": 85.02,
+      "n_segments": 4
+    },
+    {
+      "run_id": "17",
+      "uc": "UC3",
+      "flood_type": "SF",
+      "Q_L_s": 1.2,
+      "Ms_out_kg": 27.29,
+      "n_segments": 4
+    },
+    {
+      "run_id": "18",
+      "uc": "UC3",
+      "flood_type": "SF",
+      "Q_L_s": 1.2,
+      "Ms_out_kg": 41.13,
+      "n_segments": 2
+    },
+    {
+      "run_id": "19",
+      "uc": "UC3",
+      "flood_type": "LF",
+      "Q_L_s": 1.8,
+      "Ms_out_kg": 81.36000000000001,
+      "n_segments": 4
+    },
+    {
+      "run_id": "20",
+      "uc": "UC3",
+      "flood_type": "SF",
+      "Q_L_s": 1.2,
+      "Ms_out_kg": 20.35,
+      "n_segments": 4
+    },
+    {
+      "run_id": "21",
+      "uc": "UC3",
+      "flood_type": "SF",
+      "Q_L_s": 1.2,
+      "Ms_out_kg": 26.66,
+      "n_segments": 2
+    },
+    {
+      "run_id": "23",
+      "uc": "UC3",
+      "flood_type": "LF",
+      "Q_L_s": 2.3,
+      "Ms_out_kg": 50.62,
+      "n_segments": 4
+    },
+    {
+      "run_id": "24",
+      "uc": "UC3",
+      "flood_type": "SF",
+      "Q_L_s": 1.2,
+      "Ms_out_kg": 49.83,
+      "n_segments": 4
+    },
+    {
+      "run_id": "25",
+      "uc": "UC3",
+      "flood_type": "SF",
+      "Q_L_s": 1.2,
+      "Ms_out_kg": 22.77,
+      "n_segments": 2
+    },
+    {
+      "run_id": "34",
+      "uc": "UC3",
+      "flood_type": "SF",
+      "Q_L_s": 1.5,
+      "Ms_out_kg": 41.659800000000004,
+      "n_segments": 2
+    }
+  ]
+}

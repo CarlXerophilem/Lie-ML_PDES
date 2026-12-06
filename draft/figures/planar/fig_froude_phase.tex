@@ -1,59 +1,56 @@
 \begin{tikzpicture}
-  % Panel (a): Physical hydraulics of the unit-Froude crossing (Fr_r = |V|/sqrt(gH) = 1)
+  % Panel (a): Enlarged, uncluttered physical hydraulics of Fr_r = 1
   \begin{scope}[shift={(0,0)}]
-    \draw[ink!75, line width=0.55pt] (0,0) rectangle (5.65,4.05);
-    \node[font=\footnotesize, anchor=south] at (2.825,4.12)
-      {(a) Hydraulics of $\mathrm{Fr}_r = |V|/\sqrt{gH} = 1$};
+    \draw[ink!75, line width=0.55pt] (0,0) rectangle (6.65,4.65);
+    \node[font=\footnotesize\bfseries, text=ink, anchor=south] at (3.32,4.72)
+      {(a) Frozen-bed wave picture at $\mathrm{Fr}_r = 1$};
 
-    % Top schematic zone (y in [1.88, 4.01])
-    \fill[warm!8] (0.04,1.88) rectangle (2.35,4.01);
-    \fill[teal!7] (2.35,1.88) rectangle (5.61,4.01);
-    \draw[keyred, densely dashed, line width=0.75pt] (2.35,1.88) -- (2.35,4.01);
+    % Top schematic zone (y in [2.10, 4.61]), split cleanly at x = 3.00
+    \fill[warm!8] (0.04,2.10) rectangle (3.00,4.61);
+    \fill[teal!7] (3.00,2.10) rectangle (6.61,4.61);
+    \draw[keyred, densely dashed, line width=0.75pt] (3.00,2.10) -- (3.00,4.61);
 
     % Mobile sediment bed profile Z(r)
-    \fill[warm!18] (0.04,1.88) -- (0.04,2.42) .. controls (1.2,2.46) and (2.0,2.40) .. (2.35,2.32)
-      .. controls (3.35,2.10) and (4.45,2.02) .. (5.61,1.98) -- (5.61,1.88) -- cycle;
-    \draw[ink, line width=0.95pt] (0.04,2.42) .. controls (1.2,2.46) and (2.0,2.40) .. (2.35,2.32)
-      .. controls (3.35,2.10) and (4.45,2.02) .. (5.61,1.98);
+    \fill[warm!18] (0.04,2.10) -- (0.04,2.74) .. controls (1.5,2.78) and (2.5,2.74) .. (3.00,2.68)
+      .. controls (4.15,2.52) and (5.35,2.44) .. (6.61,2.40) -- (6.61,2.10) -- cycle;
+    \draw[ink, line width=0.95pt] (0.04,2.74) .. controls (1.5,2.78) and (2.5,2.74) .. (3.00,2.68)
+      .. controls (4.15,2.52) and (5.35,2.44) .. (6.61,2.40);
 
     % Free water surface H(r)+Z(r)
-    \fill[teal!14] (0.04,2.42) .. controls (1.2,2.46) and (2.0,2.40) .. (2.35,2.32)
-      .. controls (3.35,2.10) and (4.45,2.02) .. (5.61,1.98)
-      -- (5.61,3.38) .. controls (4.25,3.28) and (3.15,3.16) .. (2.35,2.98)
-      .. controls (1.5,2.80) and (0.8,2.74) .. (0.04,2.70) -- cycle;
-    \draw[teal!90!black, line width=1.1pt] (0.04,2.70) .. controls (0.8,2.74) and (1.5,2.80) .. (2.35,2.98)
-      .. controls (3.15,3.16) and (4.25,3.28) .. (5.61,3.38);
+    \fill[teal!14] (0.04,2.74) .. controls (1.5,2.78) and (2.5,2.74) .. (3.00,2.68)
+      .. controls (4.15,2.52) and (5.35,2.44) .. (6.61,2.40)
+      -- (6.61,3.78) .. controls (5.20,3.68) and (3.90,3.54) .. (3.00,3.34)
+      .. controls (1.95,3.14) and (1.05,3.06) .. (0.04,3.02) -- cycle;
+    \draw[teal!90!black, line width=1.1pt] (0.04,3.02) .. controls (1.05,3.06) and (1.95,3.14) .. (3.00,3.34)
+      .. controls (3.90,3.54) and (5.20,3.68) .. (6.61,3.78);
 
-    % Wave-speed arrows: supercritical (both swept outward) vs subcritical (both ways)
-    \draw[-{Latex[length=1.35mm]}, warm!90!black, line width=0.75pt] (0.35,3.04) -- (1.35,3.04);
-    \draw[-{Latex[length=1.15mm]}, warm!75!black, line width=0.6pt] (0.35,2.87) -- (0.95,2.87);
-    \draw[-{Latex[length=1.35mm]}, teal!90!black, line width=0.75pt] (4.15,2.78) -- (4.95,2.78);
-    \draw[-{Latex[length=1.35mm]}, teal!90!black, line width=0.75pt] (4.15,2.78) -- (3.35,2.78);
+    % Clean wave-speed arrows inside water column
+    \draw[-{Latex[length=1.35mm]}, warm!90!black, line width=0.75pt] (0.50,3.38) -- (1.65,3.38);
+    \draw[-{Latex[length=1.15mm]}, warm!75!black, line width=0.6pt] (0.50,3.20) -- (1.15,3.20);
+    \draw[-{Latex[length=1.35mm]}, teal!90!black, line width=0.75pt] (4.95,3.14) -- (5.90,3.14);
+    \draw[-{Latex[length=1.35mm]}, teal!90!black, line width=0.75pt] (4.95,3.14) -- (4.00,3.14);
 
-    % Clean non-overlapping regime labels
-    \node[font=\tiny, text=warm!90!black, align=left, anchor=north west, inner sep=1.2pt] at (0.06,3.97)
-      {\textbf{Supercritical}\\$\mathrm{Fr}_r{>}1,\ \Delta_c{<}0$\\$|V|>\sqrt{gH}$};
-    \node[font=\tiny, text=keyred, fill=white, fill opacity=0.94, text opacity=1,
-      rounded corners=1.5pt, draw=keyred!40, align=center, anchor=north, inner sep=1.4pt]
-      at (2.92,3.96) {\textbf{Control} $r_*{=}1$\\$V{-}\sqrt{gH}{=}0$};
-    \node[font=\tiny, text=teal!90!black, align=right, anchor=north east, inner sep=1.2pt] at (5.59,3.97)
-      {\textbf{Subcritical}\\$\mathrm{Fr}_r{<}1,\ \Delta_c{>}0$\\$|V|<\sqrt{gH}$};
+    % Single-line non-overlapping labels strictly inside their half-boxes
+    \node[font=\tiny, text=warm!90!black, anchor=north west, inner sep=1.8pt] at (0.10,4.55)
+      {\textbf{Supercritical} ($\mathrm{Fr}_r{>}1$)};
+    \node[font=\scriptsize, text=keyred, fill=white, fill opacity=0.94, text opacity=1,
+      rounded corners=1.5pt, draw=keyred!40, anchor=north, inner sep=1.5pt]
+      at (3.00,4.16) {$r_*{=}1,\ \Delta_c{=}0$};
+    \node[font=\tiny, text=teal!90!black, anchor=north east, inner sep=1.8pt] at (6.52,4.55)
+      {\textbf{Subcritical} ($\mathrm{Fr}_r{<}1$)};
 
-    % Critical marker and bed labels
-    \fill[keyred] (2.35,2.98) circle (1.6pt);
-    \node[font=\tiny, text=ink!90, align=center, anchor=north, inner sep=1pt] at (2.15,2.30)
-      {bed slope $P_Z$ sets $N{=}0$};
-    \node[font=\tiny, text=ink!85, anchor=south east, inner sep=1pt] at (5.55,1.89) {bed $Z(r)$};
+    \fill[keyred] (3.00,3.34) circle (1.7pt);
+    \node[font=\tiny, text=ink!85, anchor=center] at (1.50,2.42) {mobile bed $Z(r)$};
+    \node[font=\tiny, text=ink!75, anchor=west] at (3.20,2.24) {$N(1,1){=}0$ at control};
 
     % Divider line to embedded computed Fr_r(r) mini-plot
-    \draw[ink!35, line width=0.45pt] (0,1.88) -- (5.65,1.88);
+    \draw[ink!35, line width=0.45pt] (0,2.10) -- (6.65,2.10);
 
-    % Embedded computed Froude number curve along H_+(r)
     \begin{axis}[
-      at={(0.70cm,0.38cm)},
+      at={(0.82cm,0.40cm)},
       scale only axis,
-      width=4.62cm,
-      height=1.24cm,
+      width=5.45cm,
+      height=1.42cm,
       xmin=0.72, xmax=1.40,
       ymin=0.15, ymax=2.25,
       xtick={0.8, 1.0, 1.2, 1.4},
@@ -70,22 +67,22 @@
     ]
       \draw[keyred!75, densely dashed, line width=0.55pt] (axis cs:0.72,1.0) -- (axis cs:1.40,1.0);
       \draw[keyred!55, densely dotted, line width=0.55pt] (axis cs:1.0,0.15) -- (axis cs:1.0,2.25);
-      \addplot[teal!90!black, line width=1.05pt]
+      \addplot[teal!90!black, line width=1.1pt]
         table[x=r, y=Fr_plus] {figures/planar/ch3_phase_sep_plus.dat};
-      \fill[keyred] (axis cs:1.0,1.0) circle (1.3pt);
+      \fill[keyred] (axis cs:1.0,1.0) circle (1.4pt);
       \node[font=\tiny, text=teal!90!black, anchor=north east, inner sep=1pt]
-        at (axis cs:1.38,1.98) {smooth crossing on $H_+$};
+        at (axis cs:1.38,2.08) {smooth $H_+$ profile};
     \end{axis}
   \end{scope}
 
-  % Panel (b): Computed (r, H) phase portrait of desingularized system (Delta_c, N)
+  % Panel (b): Enlarged (r, H) phase portrait with clean open label placement
   \begin{axis}[
     name=phaseax,
-    at={(7.18cm,0cm)},
+    at={(8.20cm,0cm)},
     anchor=south west,
     scale only axis,
-    width=5.45cm,
-    height=4.05cm,
+    width=6.05cm,
+    height=4.65cm,
     xmin=0.72, xmax=1.38,
     ymin=0.68, ymax=1.45,
     xtick={0.8, 1.0, 1.2, 1.35},
@@ -98,7 +95,7 @@
     xlabel style={yshift=2pt},
     axis line style={ink!75},
     tick style={ink!75},
-    title style={font=\footnotesize, yshift=-3pt},
+    title style={font=\footnotesize\bfseries, yshift=-3pt},
     title={(b) Desingularized $(\Delta_c,N)$ phase plane},
     legend pos=north east,
     legend style={font=\tiny, draw=ink!25, fill=white, fill opacity=0.92,
@@ -139,14 +136,14 @@
       table[x=r, y=H_minus] {figures/planar/ch3_phase_sep_minus.dat};
     \addlegendentry{Branch $H_-$ ($\ell_-$)}
 
-    \filldraw[fill=keyred, draw=white, line width=0.5pt] (axis cs:1.0,1.0) circle (2.1pt);
+    \filldraw[fill=keyred, draw=white, line width=0.5pt] (axis cs:1.0,1.0) circle (2.2pt);
 
     \node[font=\tiny, text=teal!85!black, anchor=north west, inner sep=1.5pt]
-      at (axis cs:0.73,1.43) {$\Delta_c{>}0$ ($\mathrm{Fr}_r{<}1$)};
+      at (axis cs:0.73,1.43) {$\Delta_c{>}0$};
     \node[font=\tiny, text=warm!90!black, anchor=south west, inner sep=1.5pt]
-      at (axis cs:0.73,0.69) {$\Delta_c{<}0$ ($\mathrm{Fr}_r{>}1$)};
-    \node[font=\tiny, text=ink!85, fill=white, fill opacity=0.88, text opacity=1,
-      rounded corners=1.2pt, anchor=east, align=right, inner sep=1.6pt]
-      at (axis cs:1.36,1.03) {non-separatrix orbits\\[-1pt]fold at $\Delta_c{=}0$};
+      at (axis cs:0.73,0.69) {$\Delta_c{<}0$};
+    \node[font=\tiny, text=ink!85, fill=white, fill opacity=0.90, text opacity=1,
+      rounded corners=1.2pt, anchor=east, align=right, inner sep=1.5pt]
+      at (axis cs:1.36,0.98) {fold at $\Delta_c{=}0$};
   \end{axis}
 \end{tikzpicture}
