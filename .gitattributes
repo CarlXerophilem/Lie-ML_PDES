@@ -77,3 +77,11 @@ draft/dissertation_wku.pdf binary
 ref/*.pdf -filter -diff -merge -text
 delivery/annular-transcritical-theorem-20261101/*.zip filter=lfs diff=lfs merge=lfs -text
 *.sh text eol=lf
+
+# Preserve the compact manuscript, checked source hashes and frozen receipts.
+draft/dissertation_wku_compact.tex text eol=lf
+draft/dissertation_wku_compact.pdf binary
+delivery/future_work/* -text whitespace=blank-at-eol,blank-at-eof,space-before-tab,cr-at-eol
+delivery/future_work/flume_qm4zoo_availability.txt whitespace=-blank-at-eol,-blank-at-eof,-space-before-tab,cr-at-eol
+delivery/logs/future_work/*.json -text whitespace=blank-at-eol,blank-at-eof,space-before-tab,cr-at-eol
+delivery/logs/data_discovery/observation_only.json -text whitespace=blank-at-eol,blank-at-eof,space-before-tab,cr-at-eol

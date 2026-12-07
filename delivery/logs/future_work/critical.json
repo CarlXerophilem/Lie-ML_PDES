@@ -1,0 +1,99 @@
+{
+  "exact_smooth_claims_apply_to_full_E2_class": false,
+  "jump_checks": {
+    "bed_slope_minus_plus": [
+      "52/5",
+      "-4849/808 + 335*sqrt(65)/808"
+    ],
+    "global_matched_IBVP_or_jump_selection_proved": false,
+    "h_minus": "1/2",
+    "h_plus": "-1/4 + sqrt(65)/4",
+    "integrated_radial_momentum_defect": 7.216449660063518e-16,
+    "numerical_checks": [
+      {
+        "edge": 0.995,
+        "mass_flux_defect": 1.1102230246251565e-16,
+        "min_H_sampled": 0.49619886840332367,
+        "min_abs_D_sampled": 3.5,
+        "sediment_flux_defect": 1.2434497875801753e-14,
+        "two_tolerance_depth_bed_discrepancy": 0.0
+      },
+      {
+        "edge": 1.005,
+        "mass_flux_defect": 1.1102230246251565e-16,
+        "min_H_sampled": 1.7655644370746375,
+        "min_abs_D_sampled": 1.444765548416055,
+        "sediment_flux_defect": 2.6645352591003757e-15,
+        "two_tolerance_depth_bed_discrepancy": 0.0
+      }
+    ],
+    "r_j": 1,
+    "specific_energy_drop": "671/256 - 65*sqrt(65)/256",
+    "specific_energy_drop_approx": 0.5740361185960714,
+    "water_and_sediment_normal_fluxes": [
+      1,
+      8
+    ],
+    "weak_extension": "CDM-E2 (continuous bed, conservative water momentum)"
+  },
+  "scope": "anchored radial f=0 E2 and local stationary weak patch",
+  "status": "pass",
+  "symbolic_checks": {
+    "critical_F_x2_coefficient": "-k*(2*m**2 - m - 5)/3 + 4*m**2/3 + 22*m/3 + 6",
+    "critical_F_x3_coefficient": "-8*k*m**3/27 + 16*k*m**2/9 - 2*k*m/9 - 98*k/27 + 16*m**3/27 - 8*m**2/9 - 176*m/9 - 488/27",
+    "cubic_at_vanishing_quadratic": "(-4*m - 4)*(12*m**3 + 44*m**2 - 47*m - 169)/(54*m**2 - 27*m - 135)",
+    "determinant": "-3*2**(1/2 - m/2)*delta",
+    "independently_varying_C3_over_G_F_at_origin": "3*2**(1/2 - m/2)*sigma",
+    "k_at_vanishing_quadratic": "(4*m**2 + 22*m + 18)/(2*m**2 - m - 5)",
+    "node_checks": {
+      "compatible_q2_m3_k_in_5_6": {
+        "k_approx": 5.709878384482287,
+        "polynomial": "3*k**3 - 4*k**2 + 14*k - 508"
+      },
+      "delta_q": "-2**(m/2 - 1/2)*q*((k - 2)*(m + 1)/2 + 2)**2/(3*(q + 1)**2)",
+      "dissertation_m2p5_k6_delta_minus2": {
+        "eigenvalues": [
+          0.4155932309585231,
+          8.584406769041477
+        ],
+        "lambda_fast_over_slow_certified_interval": [
+          20,
+          21
+        ],
+        "lambda_fast_over_slow_sample": 20.6557906375001
+      },
+      "integer_q_domain": "q >= 2, distinct real node",
+      "obstructed_q2_m3_k6": {
+        "delta": "-400/27",
+        "residual_x2": "160/81"
+      },
+      "q2_m3_residual_x2": "2*k**3/27 - 8*k**2/81 + 28*k/81 - 1016/81"
+    },
+    "normal_form_F_x": "3*2**(1/2 - m/2)*delta",
+    "normal_form_F_y": "(k - 2)*(m + 1)/2 + 2",
+    "trace": "(k - 2)*(m + 1)/2 + 2",
+    "zero_det_examples": [
+      {
+        "delta": 0,
+        "fast_H_slope": "8/3",
+        "k": 6,
+        "m": "3",
+        "slow_D_coefficient": "-2",
+        "slow_D_order": 2,
+        "slow_H_taylor_polynomial": "-x**2/9 - 2*x/3 + 1",
+        "undivided_residual_checked_through_order": 2
+      },
+      {
+        "delta": 0,
+        "fast_H_slope": "21/4",
+        "k": 9,
+        "m": "7/2",
+        "slow_D_coefficient": "120/71",
+        "slow_D_order": 3,
+        "slow_H_taylor_polynomial": "400*x**3/5751 + 5*x**2/9 - 2*x/3 + 1",
+        "undivided_residual_checked_through_order": 3
+      }
+    ]
+  },
+  "track": "critical"
+}

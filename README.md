@@ -9,10 +9,12 @@ This dissertation studies Saint–Venant–Exner systems through exact symmetry 
 | Start here | Contents |
 |---|---|
 | [Compact dissertation](draft/dissertation_wku_compact.pdf) | Authoritative manuscript. [LaTeX source](draft/dissertation_wku_compact.tex). |
-| [Madrid defense](draft/defense_wku_madrid.pdf) | Defense slides. [LaTeX source](draft/defense_wku_madrid.tex). |
+| [Madrid defense](draft/defense_wku_madrid.pdf) | Defense snapshot from before this dissertation update. [LaTeX source](draft/defense_wku_madrid.tex). |
 | [Delivery user manual](delivery/README.md) | End-to-end PDE-to-ODE reducer CLI (`delivery/reduce_pde.py`), log directory map, and mathematical/computational limits. |
 | [Manuscript workflow](draft/README.md) | Flowcharts connecting hypotheses, evidence, figures and slides. |
 | [Reproduction and verification](delivery/VERIFICATION.md) | Maintained entry points, hypothesis ledger, run logs and source checks. |
+| [Proof and benchmark repairs](delivery/mathematics_quality_repairs.md) | Corrected rank and saddle arguments, exact counterexamples, and the observation-only inverse replay. |
+| [Follow-up research](delivery/future_work/README.md) | Local critical points and jumps, a wet-wall prototype, and held-out tests on measured flume data. |
 | [References](ref/README.md) | Inventory of cited literature, publisher links and the literature audit. |
 | [Research path](delivery/research_path.md) | Commit chronology, past experiments, negative results and archive map. |
 
@@ -22,9 +24,9 @@ This dissertation studies Saint–Venant–Exner systems through exact symmetry 
 
 **Method.** Determine point symmetries on declared charts, check orbit rank and data, reduce the PDE directly to scalar ODEs via symbolic first integrals, resolve local regular or singular branches analytically, and reconstruct the original fields. Audit the published scalar equation $P$ separately. The compatible material equation $M$ ($\mathcal E_L$) yields an exact local reconstruction of the original Eulerian model $E_1$.
 
-**Results.** The positive $1+1$ charts admit exact local point-algebra classifications for real $m\ge1$. The manuscript proves material reconstruction of water and mobile sediment bed, constructs an exact bed-drift family for arbitrary $C^2$ flux $Q(u)$ and a convergent cubic Laurent branch, and shows that any hydraulically critical point of the separate $(2+1)$D sloping-bed annular sediment-transport model $\mathcal E_2$ admits two local analytic Briot–Bouquet crossings whenever $\det\mathbf J_*<0$. Across held-out tuples in a USACE `HEC-RAS`-motivated sediment-transport box ($m\in[1.5,3.5]$, $k=K/G\in[2,10]$, $\delta\in[1,3]$) on the smooth annulus $r\in[0.85,2.0]$, classical 1D Chebyshev collocation reconstructs water depth to $3.37\times 10^{-11}$ median error and mobile bed elevation to $2.96\times 10^{-13}$ median error in $40.7\text{ ms}$ with zero training, whereas a supplementary remainder-learning `LNN-PINN` study shows no overall advantage over Chebyshev.
+**Results.** The positive $1+1$ charts admit exact local point-algebra classifications for real $m\ge1$. The manuscript proves material reconstruction of the water and mobile bed, derives local bed-drift profiles for $C^2$ velocity fluxes with $Q'(u_0)\ne0$, and constructs a convergent cubic Laurent branch. The separate $(2+1)$D model $\mathcal E_2$ admits exactly two local analytic depth crossings at a compatible wet saddle ($\Delta_c=N=0$, $\det\mathbf J_*<0$). On eight held-out annular profiles, Chebyshev collocation gives median sampled discrepancies of $3.70\times10^{-11}$ in water depth and $3.01\times10^{-13}$ in bed elevation against the [numerical reference](delivery/logs/planar_ml/planar_ode_results.json). These are not continuous error enclosures. The tested neural remainder predictor was less accurate than Chebyshev on this benchmark.
 
-**Scope.** The annular determining calculation is restricted to the stated shared affine class and open radial water/sediment throughflow. General initial–boundary value problems, site-calibrated `HEC-RAS` frictional channels, supercritical fold regimes $\delta\le 0$, and CPU-only symbolic-ML search for general closures remain open.
+**Scope.** The planar symmetry calculation is restricted to a shared affine class, and the radial throughflow tests use an open annulus. The follow-up treats selected local non-saddle regimes and a stationary jump under a stated weak formulation. General initial–boundary value problems, global jump selection, and spatial field calibration remain open.
 
 **Keywords.** Parameter-dependent Lie symmetries, jet bundles, invariant reduction, Saint–Venant–Exner system, material reconstruction, transcritical Briot–Bouquet branches, Laurent series, Chebyshev collocation, structure-constrained neural approximation.
 

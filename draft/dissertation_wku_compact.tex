@@ -158,9 +158,9 @@ I, the undersigned, hereby declare that this submission is entirely my own work,
 
 \noindent\textbf{Goal.} To understand how physical parameters govern the Lie point symmetries of coupled shallow-water and sediment-transport partial differential equations (PDEs), reduce them to ordinary differential equations (ODEs) on regular invariant charts, establish the existence and valid domains of exact or convergent series solutions, and clarify how noisy observations and machine learning integrate with an exact Lie-symmetry backbone.
 
-\medskip\noindent\textbf{Method.} After introducing Lie point symmetries for non-specialists, we audit coordinate compatibility among the $(1+1)$D Eulerian Saint--Venant--Exner (SVE) model $\mathcal E_1$, source scalar model $\mathcal E_P$, and compatible scalar $\mathcal E_L$. We classify parameter entry positions, reduce smooth point symmetries to finite affine determining matrices $M_i(m)$, and apply rank--nullity with real-power independence and exact specialization for all real $m\ge1$. Motivated by Grass bedload and Ikeda/HEC-RAS downslope bed-diffusion closures, we motivate an idealized $(2+1)$D planar SVE model $\mathcal E_2$ alongside realistic sediment transport, reduce it under rotation and bed drift to $\Delta_c(r,H)H'=N(r,H)$, explain the frozen-bed unit-Froude crossing ($\mathrm{Fr}_r=1$), and prove Briot--Bouquet and Laurent solvability theorems. Supplementary benchmarks (Appendix~\ref{app:ml}) compare Chebyshev collocation against a crossing-exact neural remainder surrogate (\texttt{LNN-PINN}) forward and evaluate synthetic noisy inverse parameter estimation ($0\%$--$5\%$) and Lie equivariance.
+\medskip\noindent\textbf{Method.} After introducing Lie point symmetries for non-specialists, we audit coordinate compatibility among the $(1+1)$D Eulerian Saint--Venant--Exner (SVE) model $\mathcal E_1$, source scalar model $\mathcal E_P$, and compatible scalar $\mathcal E_L$. We classify parameter entry positions, reduce smooth point symmetries to finite affine determining matrices $M_i(m)$, and apply rank--nullity with real-power independence and exact specialization for all real $m\ge1$. Using a Grass-type bedload law and a downslope diffusion term, we formulate an idealized $(2+1)$D planar SVE model $\mathcal E_2$, reduce it under rotation and bed drift to $\Delta_c(r,H)H'=N(r,H)$, explain the frozen-bed unit-Froude crossing ($\mathrm{Fr}_r=1$), and prove Briot--Bouquet and Laurent solvability theorems. Supplementary benchmarks (Appendix~\ref{app:ml}) compare Chebyshev collocation against a crossing-exact neural remainder surrogate (\texttt{LNN-PINN}) forward and evaluate synthetic noisy inverse parameter estimation ($0\%$--$5\%$) and Lie equivariance.
 
-\medskip\noindent\textbf{Result.} Across all real $m\ge1$, rank--nullity proves symmetry jumps solely at $m=3$ (cubic scaling, $\dim\mathfrak g=5$ in $\mathcal E_1,\mathcal E_L,\mathcal E_P$) and, for $\mathcal E_P$ alone, at $m=1$ (Galilean boost $Y_6=t\partial_\phi$, blocked in $\mathcal E_L,\mathcal E_1$ by fixed-bed advection), with zero rank drop at $m=2$. Shared bed drift gives exact profiles for general monotone $C^2$ velocity fluxes. In $(2+1)$D, $\Delta_c=gH-V^2=0$ marks a frozen-bed unit-Froude control admitting two real-analytic Briot--Bouquet crossings whenever $\Delta_c=N=0$ and $\det\mathbf J_*<0$, verified under an explicit full-annulus configuration, integral sediment balance, scale checks, and 4-component Cartesian PDE audit. On $\NumTestTuples$ held-out tuples ($r\in[0.85,2.0]$), 1D Chebyshev matches tighter numerical reference ODE solvers to $\NumChebDiffMed$ median depth error and $\NumChebZMed$ bed error, outperforming forward \texttt{LNN-PINN} ($\NumLNNHMed$, $\NumLNNZMed$); device-dependent CPU timings are segregated in Appendix~\ref{app:ml}. In synthetic noisy inverse estimation ($1\%$--$5\%$ gauge noise), the Lie-quotient backbone cuts denoised bed error by $2.47\times$--$3.10\times$ over an unconstrained neural baseline while radial coordinates preserve $SO(2)$ rotation invariance to $\NumEqQuotMax$ vs.\ $\NumEqCartMax$ for a Cartesian MLP. Overall, this dissertation establishes physically specified, conditionally proved, computationally checkable benchmark solution families, while an auxiliary $24$-run integral mass--discharge log--log regression~\cite{johannot2026} (Appendix~\ref{sec:real-flume}) highlights substantial scatter relative to single-exponent power-law scaling.
+\medskip\noindent\textbf{Result.} Across all real $m\ge1$, rank--nullity proves symmetry jumps solely at $m=3$ (cubic scaling, $\dim\mathfrak g=5$ in $\mathcal E_1,\mathcal E_L,\mathcal E_P$) and, for $\mathcal E_P$ alone, at $m=1$ (Galilean boost $Y_6=t\partial_\phi$, absent from $\mathcal E_L$ and $\mathcal E_1$), with zero rank drop at $m=2$. Shared bed drift gives exact profiles for general monotone $C^2$ velocity fluxes. In the wet $(2+1)$D annular model, $\Delta_c=gH-V^2=0$ marks frozen-bed unit Froude number. At a compatible saddle ($\Delta_c=N=0$ and $\det\mathbf J_*<0$), exactly two local real-analytic depth profiles cross that level. On $\NumTestTuples$ held-out tuples ($r\in[0.85,2.0]$), 1D Chebyshev gives median sampled discrepancies of $\NumChebDiffMed$ in depth and $\NumChebZMed$ in bed elevation against a numerical ODE reference, outperforming forward \texttt{LNN-PINN} ($\NumLNNHMed$, $\NumLNNZMed$); device-dependent CPU timings are segregated in Appendix~\ref{app:ml}. The historical synthetic inverse comparison uses clean-reference normalization and scores at the fitted gauges; a separate check fits with observation-only normalization and scores at withheld midpoints. The radial representation preserves $SO(2)$ rotation invariance to roundoff. Overall, this dissertation establishes physically specified, conditionally proved, computationally checkable benchmark solution families, while corrected held-out outlet tests and a separate measured bed-map test do not support replacing classical controls with the tested nonlinear fits (Section~\ref{sec:future-work}).
 
 \medskip
 \noindent\textbf{Keywords:} Parameter-dependent Lie symmetries, rank--nullity stratification, Saint--Venant--Exner equations, Lagrangian bed reconstruction, unit-Froude crossing, Briot--Bouquet equations, Chebyshev collocation, physics-informed neural networks, inverse discovery, symmetry equivariance.
@@ -210,7 +210,7 @@ Our physical setting is morphodynamic sediment transport governed by the Saint--
 Motivated by laboratory and field morphodynamic studies---Lee mining-pit diffusion~\cite{maldonado2018}, EPFL curved bends~\cite{zeng2008}, Bayesian mobile-bed dam-break inference~\cite{goeury2025}, \texttt{HEC-RAS} 2D~\cite[Sec.~2.9]{hecras2019}, sloping-bed SVE theory~\cite{fernandez2017,burger2025}, entropy-stable DG schemes~\cite{ersing2026}, and graph neural surrogates~\cite{cao2026}---Chapter~\ref{ch:continuation} lifts $(1+1)$D SVE by one spatial dimension to an idealized $(2+1)$D sloping-bed model $\mathcal E_2$ with $\mathbf Q=|\mathbf w|^{m-1}(K\mathbf w-G\nabla B)$ ($m\in[1.5,3.5]$, $k=K/G\in[2,10]$).
 
 \paragraph{Contribution and semi-analytical workflow.}
-Figure~\ref{fig:workflow} summarizes our workflow: validate a compatible PDE chart, compute $\mathfrak g_\mu=\ker\mathscr D_\mu$ via rank--nullity stratification, construct regular invariant reductions without requiring full optimal-system catalogues, extract symbolic first integrals, apply Briot--Bouquet and Laurent solvability theorems, and continue profiles via Chebyshev collocation with analytical error bounds. Appendix~\ref{app:ml} benchmarks forward \texttt{LNN-PINN}~\cite{tao2026} against Chebyshev~\cite{arora2023,nagesh2025} and evaluates synthetic noisy inverse estimation~\cite{hashimoto2018,hashimoto2026} and Lie equivariance~\cite{brandstetter2022mp,brandstetter2022lpsda,otto2025}. IBVPs, bed friction, suspended load, and shocks remain future work.
+Figure~\ref{fig:workflow} summarizes our workflow: validate a compatible PDE chart, compute $\mathfrak g_\mu=\ker\mathscr D_\mu$ via rank--nullity stratification, construct regular invariant reductions without requiring full optimal-system catalogues, extract symbolic first integrals, apply Briot--Bouquet and Laurent solvability theorems, and approximate full-annulus profiles via Chebyshev collocation. Analytic bounds are local; global comparisons are sampled. Appendix~\ref{app:ml} compares a symmetry- and Taylor-constrained neural surrogate~\cite{arora2023,nagesh2025,tao2026} with Chebyshev collocation~\cite{trefethen} and evaluates synthetic noisy inverse estimation~\cite{hashimoto2018,hashimoto2026} and Lie equivariance~\cite{brandstetter2022mp,brandstetter2022lpsda,otto2025}. Section~\ref{sec:future-work} treats a separate wet-wall prototype and a local jump; general IBVPs and suspended load remain open.
 
 \begin{figure}[!ht]\centering
 \begin{tikzpicture}[
@@ -262,7 +262,7 @@ Figure~\ref{fig:workflow} summarizes our workflow: validate a compatible PDE cha
 \end{figure}
 
 \paragraph{Organization.}
-Chapter~\ref{ch:models} introduces Lie point symmetries, proves $(1+1)$D Eulerian--Lagrangian bed reconstruction, classifies parameter entry positions, and derives the real $m\ge1$ rank--nullity theorem and general-flux drift waves. Chapter~\ref{ch:continuation} formulates the idealized $(2+1)$D annular SVE model with explicit physical configuration, integral sediment balance, scale diagnostics, radial invariants, unit-Froude hydraulics, and real-analytic saddle crossings. Chapter~\ref{ch:computation} unifies the nine real-analytic solvability regimes, documents the reproducible Chebyshev/continuation algorithm with three-layer data separation and full Cartesian PDE checks, and summarizes supplementary neural-surrogate comparisons. Chapter~\ref{ch:conclusion} separates proved benchmark results from limitations and future work. Appendices~\ref{app:proofs}--\ref{app:ml} collect prolongation and real-algebra contraction proofs, a structured catalog of all constructed Eulerian/Lagrangian/planar solution families, reproducibility receipts and the 56-tuple dataset manifest, AI assistance disclosure, and supplementary ML and real-flume~\cite{johannot2026} benchmarks.
+Chapter~\ref{ch:models} introduces Lie point symmetries, proves $(1+1)$D Eulerian--Lagrangian bed reconstruction, classifies parameter entry positions, and derives the real $m\ge1$ rank--nullity theorem and general-flux drift waves. Chapter~\ref{ch:continuation} formulates the idealized $(2+1)$D annular SVE model with explicit physical configuration, integral sediment balance, scale diagnostics, radial invariants, unit-Froude hydraulics, and real-analytic saddle crossings. Chapter~\ref{ch:computation} organizes the solvability tests used here, documents the reproducible Chebyshev/continuation algorithm with three-layer data separation and full Cartesian PDE checks, and summarizes supplementary neural-surrogate comparisons. Chapter~\ref{ch:conclusion} separates proved benchmark results from limitations and future work. Appendices~\ref{app:proofs}--\ref{app:ml} collect prolongation and real-algebra contraction proofs, a structured catalog of all constructed Eulerian/Lagrangian/planar solution families, reproducibility receipts and the 56-tuple dataset manifest, AI assistance disclosure, and supplementary ML and real-flume~\cite{johannot2026} benchmarks.
 \FloatBarrier
 
 \chapter{Lie Symmetry Foundations and \texorpdfstring{$(1+1)$D}{(1+1)D} SVE Models}\label{ch:models}
@@ -541,8 +541,8 @@ Why do some physical parameters alter the admitted Lie algebra while others leav
 \begin{tabularx}{\linewidth}{@{}p{.23\linewidth}p{.39\linewidth}X@{}}
 \toprule
 Parameter class & SVE examples \& entry position in $\mathscr D_\mu$ & Effect on $\rank\mathscr D_\mu$ and solvability\\\midrule
-\textbf{1. Positive multipliers} & \textbf{$g,\kappa>0$ (1D); $g,K,G>0$ (2D):} enter linearly as positive multipliers on entire jet blocks & Factor out of pivot minors; no rank drop on open positive orthant (order/type collapses only at $g,\kappa,G\to0$).\\
-\textbf{2. Operator switches} & \textbf{Coriolis $f\ge0$, diffusion $G\ge0$, advection switch ($\mathcal E_L$ vs.\ $\mathcal E_P$):} linear weights of differential operator blocks & Setting a switch to $0$ deletes rows of $M(\mu)$ and can collapse an $m$-independent pivot column (e.g.\ $Y_6$ in $\mathcal E_P$ at $m=1$).\\
+\textbf{1. Positive multipliers} & \textbf{$g,\kappa>0$ (1D); $g,K,G>0$ (2D):} enter as positive multipliers on jet blocks & A known nonvanishing factor cannot make a pivot vanish on the positive chart; other factors must be tested.\\
+\textbf{2. Operator switches} & \textbf{Coriolis $f\ge0$, diffusion $G\ge0$, advection switch ($\mathcal E_L$ vs.\ $\mathcal E_P$):} weights of differential operator blocks & Switching off a block may remove terms or constraints; recompute the rank for the resulting operator.\\
 \textbf{3. Affine power exponents} & \textbf{Real $m\ge1$ in $u^m,\phi_t^{m-1},|\mathbf w|^{m-1}$:} enter nonlinearly inside powers differentiated by $\pr^{(n)}X$ & Generates algebraic pivot-minor factors ($m{-}3,m{-}1$) and exponent-collision resonances $\mathcal R_{\mathrm{res}}$ (Lemma~\ref{lem:rank-nullity}).\\
 \textbf{4. Non-power closures \& integrals} & \textbf{Thresholded $(u^2-u_c^2)_+^{3/2}$, $Q(u)=u^3+\tfrac12 ue^{-u/4}$; integrals $\alpha,c,C_1,C_2,C_3,\delta$:} non-power $Q(u)$ breaks scaling; integrals enter only $\mathcal R_{\mathfrak h}$, never $\mathscr D_\mu$ & Shared drift $T_\alpha,T_c$ survives; quotient integrals control $\det\mathbf J_*$ (crossing existence), not $\dim\mathfrak g_\mu$.\\\bottomrule
 \end{tabularx}
@@ -554,27 +554,28 @@ Parameter class & SVE examples \& entry position in $\mathscr D_\mu$ & Effect on
 
 We now establish the general linear-algebraic mechanism explaining symmetry dimension jumps across a continuous real exponent $m\in[1,\infty)$, and then derive the exact $(1+1)$D SVE classification for $\mathcal E_1,\mathcal E_L,\mathcal E_P$ step by step.
 
-\begin{lemma}[Generalized rank--nullity and real-power resonance stratification]\label{lem:rank-nullity}
-Let $\Delta_\mu(j^n U)=0$ be a regular PDE system on an open positive chart $E$ depending rationally/polynomially (after clearing denominators) on positive multiplicative parameters and a real exponent $m\in I\subset[1,\infty)$ through finitely many smooth powers $w^{\alpha_j(m)}$ ($w>0$) with affine real exponents $\alpha_j(m)=p_j m+q_j$ ($p_j,q_j\in\mathbb Q$). Suppose smooth-to-affine prolongation (or restriction to a declared trial space) reduces admissible generators to an $N$-dimensional affine trial space $\mathbb R^N$ for every $m\in I$. Define the finite \emph{exponent-resonance set}
+\begin{lemma}[Rank--nullity for finite real-power determining systems]\label{lem:rank-nullity}
+Fix all parameters except $m$ on an interval $I$ of positive length, and fix an $N$-dimensional generator trial space with coefficient vector $c$. Suppose that on a common regular jet chart, the \emph{on-equation} determining residual, after prolongation, elimination of the principal jets, and clearing factors nonzero on the chart, has the finite expansion
 \[
- \mathcal R_{\mathrm{res}}:=\bigl\{m\in I:\alpha_j(m)=\alpha_\ell(m)\text{ for some }j\neq\ell\text{ with }(p_j,q_j)\neq(p_\ell,q_\ell)\bigr\}.
+ \sum_{j,\beta} w^{\alpha_j(m)}z^\beta A_{j,\beta}(m)c,\qquad
+ w_i>0,\quad
+ w^{\alpha_j(m)}=\prod_i w_i^{\alpha_{j,i}(m)}.
 \]
-Then:
-\begin{enumerate}
- \item \emph{Real-power splitting and finite determining matrix.} For every $m\in I\setminus\mathcal R_{\mathrm{res}}$, the functions $\{w^{\alpha_j(m)}\}$ are linearly independent on any open interval $w\in(w_1,w_2)\subset(0,\infty)$, so splitting $\mathscr D_\mu X=0$ over free jets and distinct powers produces a finite homogeneous linear system $M(m)\,c=0$ ($c\in\mathbb R^N$) whose entries are polynomials in $m$ and the multiplicative parameters.
- \item \emph{Rank--nullity and generic constant-rank stratum.} Let $r_{\mathrm{gen}}$ denote the generic maximum rank $\max\{\rank M(m):m\in I\setminus\mathcal R_{\mathrm{res}}\}$, and let $P(m)$ be any $r_{\mathrm{gen}}\times r_{\mathrm{gen}}$ minor of $M(m)$ not identically zero. Once positive multiplicative parameters are factored out of $P(m)$, single-minor root testing applies to the one-parameter $m$-sweep, defining the finite real root set $\mathcal R_{\mathrm{minor}}=\{m\in I:P(m)=0\}$. Outside the finite candidate set $\mathcal R:=\mathcal R_{\mathrm{minor}}\cup\mathcal R_{\mathrm{res}}$, $\rank M(m)=r_{\mathrm{gen}}$ is constant, and by the rank--nullity theorem
- \begin{equation}\label{eq:rank-nullity-gen}
-  \keyeq{\dim\mathfrak g_\mu=\dim\ker M(m)=N-\rank M(m)=N-r_{\mathrm{gen}}.}
- \end{equation}
- On each connected component of $I\setminus\mathcal R$, Cramer elimination on the nonvanishing pivot block yields real-analytic basis frames for $\ker M(m)$.
- \item \emph{Isolated candidate specialization, semicontinuity, and gap jumps.} Every extra symmetry on $I$ must occur at a point $m_*\in\mathcal R$. Because vanishing of one chosen minor $P(m_*)=0$ is necessary (within $I\setminus\mathcal R_{\mathrm{res}}$) but not sufficient for a full matrix rank drop, and because colliding powers merge rows at $m_*\in\mathcal R_{\mathrm{res}}$, each $m_*\in\mathcal R$ is decided by exact specialization of $\Delta_\mu$ at $m=m_*$ and recomputing $\dim\mathfrak g_{\mu_*}=N-\rank M_{\mathrm{spec}}(m_*)$. Across $I$, the specialized symmetry dimension is upper semicontinuous (equivalently, $\rank M_{\mathrm{spec}}(m)$ is lower semicontinuous across both regular and merged strata) and jumps discontinuously in the subspace gap topology whenever rank drops below $r_{\mathrm{gen}}$.
-\end{enumerate}
+Here the free variables $(w,z)$ range on an open set, $\beta$ is a nonnegative integer multi-index, the distinct exponent vectors $\alpha_j$ are affine in $m$, and each vector-valued coefficient block $A_{j,\beta}$ is polynomial in $m$. Combine identical exponent-vector functions first. Require that vanishing of this cleared residual as an identity in the free variables characterizes the determining kernel in the trial space at every $m\in I$.
+Let $\mathcal R_{\mathrm{res}}$ be the finite set where two of the remaining exponent vectors coincide. Away from this set, split the expansion into its coefficient rows $M(m)$. If $r_{\rm gen}$ is their maximum rank off $\mathcal R_{\mathrm{res}}$ and $P(m)$ is a corresponding nonzero minor (take $P=1$ in rank zero), then outside $\mathcal R_{\mathrm{res}}\cup\{P=0\}$ the kernel has an analytic local basis and
+\begin{equation}\label{eq:rank-nullity-gen}
+ \dim\ker M(m)=N-r_{\rm gen}.
+\end{equation}
+At each candidate, specialize the determining identity, collecting coincident powers before computing the rank. The specialized rank is lower semicontinuous, and nullity is upper semicontinuous. A drop below generic rank gives a gap of one between the enlarged kernel and a nearby generic kernel, in the metric of orthogonal projections.
 \end{lemma}
 \begin{proof}
-(1) Set $w=e^y$ on an open interval $y\in(y_1,y_2)$. The Wronskian of $\{e^{\alpha_1 y},\ldots,e^{\alpha_p y}\}$ is $W(y)=\exp(\sum_j\alpha_j y)\prod_{1\le j<\ell\le p}(\alpha_\ell-\alpha_j)$, which is everywhere nonzero whenever the real exponents $\alpha_j(m)$ are pairwise distinct (i.e.\ $m\notin\mathcal R_{\mathrm{res}}$). Thus the coefficients of distinct powers and free jet monomials must vanish separately, yielding a finite homogeneous linear system $M(m)c=0$ on the affine coefficient vector $c\in\mathbb R^N$.
-(2) Whenever $P(m)\neq0$, $M(m)$ contains $r_{\mathrm{gen}}$ linearly independent rows and columns, so $\rank M(m)\ge r_{\mathrm{gen}}$; maximality gives $\rank M(m)=r_{\mathrm{gen}}$, and rank--nullity on $\mathbb R^N$ yields~\eqref{eq:rank-nullity-gen}. Solving the $r_{\mathrm{gen}}$ pivot coordinates linearly in terms of the $N-r_{\mathrm{gen}}$ free coordinates divides only by $P(m)\neq0$, giving real-analytic basis vectors on every open interval avoiding $\mathcal R$.
-(3) On $I\setminus\mathcal R_{\mathrm{res}}$, continuity of determinants implies that any nonvanishing $r_{\mathrm{gen}}\times r_{\mathrm{gen}}$ minor remains nonzero in a neighborhood of $m_0$, giving $\rank M(m)\ge\rank M(m_0)$ nearby. At an exponent collision $m_*\in\mathcal R_{\mathrm{res}}$, summing the rows of colliding powers corresponds to left-multiplying the split matrix $M(m_*)$ by a row-merging matrix $E$, so $\rank M_{\mathrm{spec}}(m_*)=\rank(EM(m_*))\le\rank M(m_*)\le r_{\mathrm{gen}}$; thus lower semicontinuity of the specialized rank (and upper semicontinuity of nullity) extends across $\mathcal R_{\mathrm{res}}$ without treating merged matrices as a single continuous matrix family. In the gap metric on subspaces of $\mathbb R^N$, the orthogonal projections $P_1,P_2$ onto subspaces with $\dim\operatorname{im}P_1>\dim\operatorname{im}P_2$ satisfy $-I\le P_1-P_2\le I$ ($\|P_1-P_2\|_2\le1$) while any unit vector $v\in\operatorname{im}P_1\cap\ker P_2$ satisfies $(P_1-P_2)v=v$, yielding the exact gap equality $\|P_1-P_2\|_2=1$ and preventing continuous convergence across a rank drop. Finally, if $P(m_*)=0$, another $r_{\mathrm{gen}}\times r_{\mathrm{gen}}$ minor may remain nonzero, so exact specialization at $m_*$ is both necessary and decisive.
+Polynomial monomials in the free variables $z$ split on any product box in the chart. After setting $y_i=\log w_i$, restrict $y$ inside that box to a short line whose direction avoids the finitely many hyperplanes orthogonal to differences of exponent vectors at the chosen $m$. The resulting exponentials in the line parameter have distinct rates, so their Wronskian is a nonzero Vandermonde factor times an exponential. Thus the remaining coefficients split; at a collision the identical powers instead contribute their sum.
+
+The nonzero minor gives rank at least $r_{\rm gen}$ wherever it does not vanish off the collision set, and maximality gives equality. Solving for the pivot coordinates using that minor gives analytic frames. Its roots and the exponent collisions exhaust the candidates; a zero of the chosen minor need not be a rank drop.
+
+For lower semicontinuity at any $m_0\in I$, consider the rows of the actual residual evaluated at points of the common free-variable chart. Their span has dimension equal to the specialized rank: the annihilator of that span is exactly the determining kernel. Choose finitely many evaluations and component rows that attain this rank at $m_0$. A nonzero minor of this evaluated matrix remains nonzero near $m_0$ because the residual is continuous in $m$ at each fixed point. This also works at collisions. Finally for kernels of different dimensions, a unit vector in the larger subspace perpendicular to the smaller gives a difference of projections of norm at least one, and the projection difference has norm at most one.
 \end{proof}
+The lemma concerns the chosen trial space; it gives the full point algebra only after a separate completeness argument. In particular, one must collect powers \emph{after} the on-equation calculation: differentiation can create a resonance absent from the original PDE. Uniformity in other parameters requires additional certificates, such as the nonvanishing positive factors in the SVE minors below.
 
 \begin{remark}[Boundary of polynomial $m$-stratification]
 Physical non-power or thresholded sediment closures---such as piecewise critical-Shields laws $(u^2-u_c^2)_+^{3/2}$ or damped velocity closures $Q(u)=u^3+\tfrac12 u e^{-u/4}$---do not consist solely of global real powers $u^{p_j m+q_j}$ and therefore fall outside rational-affine polynomial stratification in $m$, requiring fixed-closure invariance checks (such as Theorem~\ref{thm:general-flux}).
@@ -621,7 +622,7 @@ For $\mathcal E_L$ and $\mathcal E_P$ on $p_1=\phi_t>0,q_1=\phi_s>0$, solving th
 For the strictly hyperbolic $(1+1)$D Eulerian system $\mathcal E_1$ ($\mathbf U_t+A_E(\mathbf U)\mathbf U_x=0$) on $h,u,g,\kappa>0$, Appendix~\ref{app:classproof} proves directly from $\pr^{(1)}X(\mathcal E_1)|_{\mathcal E_1}=0$ that quadratic jet coefficients force $\tau=\tau(t,x)$ and $\xi=\xi(t,x)$, three left-nullspace combinations of the linear jet equations eliminate all $(h,u,B)$-partials of $(\eta^h,\eta^u,\eta^B)$ to force $\tau_x=\xi_t=0$ for all real $m\ge1$, and the remaining equations reduce $\tau,\xi$ to linear functions and $\eta^h,\eta^u,\eta^B$ to linear in $(h,u,B)$---embedding every smooth point generator inside the $30$-dimensional affine space ($94\times30$ matrix $M_1(m)$ in \code{symbolic_sv2022.py}, confirmed independently by \code{smooth_symmetries()}).
 
 \emph{Step 2: Reduced scaling--boost blocks for $\mathcal E_P$ vs.\ $\mathcal E_L$.}
-Because $\mathcal E_L$ and $\mathcal E_P$ are autonomous in $(t,s,\phi)$, the three translations $(\tau_0,\xi_0,\eta_0)$ corresponding to $\langle Y_1,Y_2,Y_3\rangle$ drop out identically (zero columns in $M_L,M_P$). Splitting the remaining $61$ rows of $M_P(m)$ and $69$ rows of $M_L(m)$ over free jets and real powers of $p_1,q_1$ (valid outside the exponent-resonance set $\mathcal R_{\mathrm{res}}\cap[1,\infty)=\{1,2,3,4\}$) immediately forces the five off-diagonal couplings
+Because $\mathcal E_L$ and $\mathcal E_P$ are autonomous in $(t,s,\phi)$, the three translations $(\tau_0,\xi_0,\eta_0)$ corresponding to $\langle Y_1,Y_2,Y_3\rangle$ drop out identically (zero columns in $M_L,M_P$). After on-equation elimination, splitting over free jets and real powers of $p_1,q_1$ gives $61$ remaining rows of $M_P(m)$ and $69$ of $M_L(m)$. The split (valid outside the exponent-resonance set $\mathcal R_{\mathrm{res}}\cap[1,\infty)=\{1,2,3,4\}$) forces the five off-diagonal couplings
 \[
  \tau_\phi=\tau_s=\xi_\phi=\xi_t=\eta_s=0
 \]
@@ -887,7 +888,7 @@ Bedload transport law & Power-law Grass closure $K|\mathbf w|^{m-1}\mathbf w$, z
 Downslope bed diffusion & Mobilized linear slope term $-G|\mathbf w|^{m-1}\nabla B$ ($k=K/G\in[2,10]$) & Ikeda/Talmon shear-dependent deflection ($\kappa_{b0}\approx0.1$--$0.5$ times $(\tau_c/\tau_b)^{1/2}$)\\
 Hydrodynamic drag \& turbulence & Inviscid, frictionless hydrostatic flow (optional Coriolis $f\mathcal J\mathbf w$) & Manning/Ch\'ezy bed shear stress, eddy viscosity, secondary helical bend currents\\
 Sediment exchange & Bedload only, constant porosity, no suspended load & Coupled bedload, suspended-load advection--diffusion, active-layer grain sorting\\
-Domain \& boundaries & Open annular sector with radial water/sediment throughflow ($C_1\neq0$) & Impermeable inner/outer channel banks, prescribed upstream hydrograph \& downstream stage\\
+Domain \& boundaries & Annulus with open radial boundaries and nonzero water discharge ($C_1\neq0$) & Impermeable inner/outer channel banks, prescribed upstream hydrograph \& downstream stage\\
 Analytical role & Admits exact $\langle R,T_c\rangle$ ODE quotient, Briot--Bouquet theorem \& benchmark receipts & Requires 2D finite-volume/finite-element discretization; no exact crossing closed form\\\bottomrule
 \end{tabularx}
 \caption[Comparison of idealized planar $\mathcal E_2$ with realistic sediment-transport models]{Explicit comparison between the idealized $(2+1)$D analytical model $\mathcal E_2$ studied in this dissertation and operational morphodynamic engineering models.}
@@ -917,7 +918,7 @@ Boundary traces & Solution-induced compatible water flux, sediment flux, and hea
 Validity horizon & Limited to times $t\in[0,T_{\rm valid}]$ during which $h>0$, erodible sediment thickness remains positive, and inflow/outflow boundary apparatus maintains the constant forcing.\\
 Physical scales & Length $L_0$, depth $H_0$, velocity $U_0=\sqrt{g_{\rm d}H_0}$ ($g=1$), time $T_0=L_0/U_0$; e.g.\ $L_0=100\text{ m},\ H_0=0.5\text{ m}\implies U_0\approx2.21\text{ m/s},\ T_0\approx45.2\text{ s}$. Dimensional variables recover via $x_{\rm d}=L_0 x,\ h_{\rm d}=H_0 h,\ \mathbf w_{\rm d}=U_0\mathbf w,\ t_{\rm d}=T_0 t,\ B_{\rm d}=H_0 B$.\\\bottomrule
 \end{tabularx}
-\caption[Physical configuration and admissible scales for planar $\mathcal E_2$]{Closed physical setup, boundary meaning, moving free-surface evolution, and dimensional scaling for the $(2+1)$D annular sediment-throughflow system~\eqref{eq:planar}.}
+\caption[Physical configuration and admissible scales for planar $\mathcal E_2$]{Annular geometry, open-boundary traces, free-surface motion, and dimensional scaling for the $(2+1)$D system~\eqref{eq:planar}.}
 \label{tab:phys-config}
 \end{table}
 
@@ -956,15 +957,15 @@ Tuple~1 $(2.03,3.03,1.04)$ & $\NumTOEpsSh$ & $\NumTOSBed$ & $\NumTOFrRange$ & $\
 
 \section{Radial water and sediment integrals and profile ODE}\label{sec:radial}
 
-Applying Theorem~\ref{thm:regular-reduction} in polar coordinates $(r,\theta)$ on the transverse section $\theta=0,t=0$, invariance under $\mathfrak h=\langle R,T_c\rangle$ yields the unique rank-two invariant graph
+Applying Theorem~\ref{thm:regular-reduction} in polar coordinates $(r,\theta)$ on the transverse section $\theta=0,t=0$, invariance under $\mathfrak h=\langle R,T_c\rangle$ gives the rank-two invariant graph for any prescribed transverse profiles
 \[
  h(t,\mathbf x)=H(r),\qquad \mathbf w(t,\mathbf x)=V(r)\mathbf e_r+W(r)\mathbf e_\theta,\qquad B(t,\mathbf x)=Z(r)+ct,
 \]
-where $c$ is the uniform vertical bed aggradation ($c>0$) or incision ($c<0$) rate and $Z(r)$ is the equilibrium radial bed shape. Substituting into~\eqref{eq:planar} reduces water continuity, azimuthal momentum, and Exner sediment conservation directly to exact total derivatives in $r$:
+where $c$ is the uniform bed aggradation ($c>0$) or incision ($c<0$) rate and $Z(r)$ is the time-independent part of the bed. Substitution into~\eqref{eq:planar} gives water continuity, azimuthal momentum, and Exner sediment conservation in the forms
 \[
- (rHV)'=0,\qquad \left(rW+\frac{fr^2}{2}\right)'=0,\qquad \left(rq_r+\frac{cr^2}{2}\right)'=0,
+ (rHV)'=0,\qquad V\left(rW+\frac{fr^2}{2}\right)'=0,\qquad \left(rq_r+\frac{cr^2}{2}\right)'=0,
 \]
-integrating to three conserved radial fluxes for $C_1\ne0$:
+If $rHV=C_1\ne0$ on the wet annulus, then $V\ne0$ and the three identities integrate to
 \begin{equation}\label{eq:radial-integrals}
  \keyeq{rHV=C_1,\qquad rW+\frac{fr^2}{2}=C_2,\qquad rq_r+\frac{cr^2}{2}=C_3,}
 \end{equation}
@@ -976,7 +977,7 @@ where $q_r=|\mathbf w|^{m-1}(KV-GZ')$ is the radial bedload flux. Physically, $2
  \keyeq{\boxed{\Delta_c(r,H)H'=N(r,H),\qquad Z'=P_Z(r,H).}}
  \end{gathered}
 \end{equation}
-Because $C_1\ne0$ requires radial water and sediment flux across concentric circles,~\eqref{eq:DN} describes the \emph{full concentric annular basin} of Section~\ref{sec:phys-config} (illustrated on $r\in[0.62,1.38]$ in Figure~\ref{fig:bend}, and reconstructed globally in Cartesian coordinates $(u,v,h,B)$ on $r\in[0.85,2.0]$ in Figure~\ref{fig:recon-conservation}). For general coupled sediment closures, the implemented symbolic search did not identify an elementary closed-form quadrature (\code{has_closed_quadrature = False}), motivating local series analysis and spectral continuation.
+Nonzero $C_1$ guarantees radial water discharge; sediment discharge is set separately by $C_3$ and $c$. Equation~\eqref{eq:DN} is used on the \emph{full concentric annulus} of Section~\ref{sec:phys-config} (illustrated on $r\in[0.62,1.38]$ in Figure~\ref{fig:bend}, and reconstructed globally in Cartesian coordinates $(u,v,h,B)$ on $r\in[0.85,2.0]$ in Figure~\ref{fig:recon-conservation}). For this throughflow reduction, the implemented symbolic search did not identify an elementary quadrature (\code{has_closed_quadrature = False}), motivating local series analysis and spectral continuation.
 
 \begin{figure}[!ht]\centering
 % --- Inlined from figures/planar/fig_bend.tex ---
@@ -1000,7 +1001,7 @@ Because $C_1\ne0$ requires radial water and sediment flux across concentric circ
     % Critical unit-Froude circle r_* = 1
     \draw[keyred!75, densely dashed, line width=0.8pt] (0,0) circle (\Rmid);
 
-    % Orbits of \partial_\theta (rotation R): concentric circular streamlines
+    % Orbits of \partial_\theta (rotation R): circles, not streamlines for V nonzero.
     \foreach \rad in {0.80, 1.20}{
       \pgfmathsetmacro\rr{\rad*\Rsc}
       \draw[teal!85!ink, densely dotted, line width=0.65pt] (0,0) circle (\rr);
@@ -1426,7 +1427,7 @@ Let the model and integral parameters vary real-analytically near a compatible c
 \[
  \keyeq{\det\mathbf J_*<0,\qquad \mathbf J_*:=D_{(r,H)}(\Delta_c,N)\big|_{(r_*,H_*)}.}
 \]
-Then the singular radial ODE~\eqref{eq:DN} admits exactly two $C^1$ local depth germs $H_\pm(r)$ passing through $(r_*,H_*)$. Both germs are real-analytic in a neighborhood of $r_*$, depend real-analytically on nearby parameters, and reconstruct smooth water and mobile sediment-bed solutions via $V=C_1/(rH_\pm)$, $W=C_2/r-fr/2$, and $Z'=P_Z(r,H_\pm)$. The crossing slopes $\ell_\pm=H_\pm'(r_*)$ are the unique real roots of the quadratic equation
+Then the singular radial ODE~\eqref{eq:DN} admits exactly two $C^1$ local depth germs $H_\pm(r)$ passing through $(r_*,H_*)$. Both germs are real-analytic in a neighborhood of $r_*$, depend real-analytically on nearby parameters, and reconstruct smooth water and mobile sediment-bed solutions via $V=C_1/(rH_\pm)$, $W=C_2/r-fr/2$, and $Z'=P_Z(r,H_\pm)$. The crossing slopes $\ell_\pm=H_\pm'(r_*)$ are the two distinct real roots of the quadratic equation
 \begin{equation}\label{eq:slope-quad}
  \begin{gathered}
  (\Delta_c)_H\ell^2+\bigl((\Delta_c)_r-N_H\bigr)\ell-N_r=0,\\
@@ -1441,19 +1442,27 @@ Any $C^1$ germ $H(r)=H_*+\ell\rho+o(\rho)$ ($\rho=r-r_*$) satisfies $\Delta_c(r,
 \[
  \rho w'=a w+\Psi(\rho,w),\qquad a=\frac{\lambda_o}{\lambda}-1<-1\notin\mathbb Z_+,
 \]
-where $\lambda_o$ is the opposite-sign eigenvalue of $\mathbf J_*$, $\Psi$ is real-analytic near $(0,0)$, and $\Psi(0,0)=\Psi_w(0,0)=0$. Writing $b:=-a=1-\lambda_o/\lambda>1$, for any $C^1$ solution $w(\rho)$ vanishing at $\rho=0$, the variation-of-constants identity $(\rho^b w)'=\rho^{b-1}\Psi(\rho,w(\rho))$ integrates on each punctured side $\pm\rho>0$ to $w(\rho)=\int_0^1 q^{b-1}\Psi(q\rho,w(q\rho))\dd q + c_\pm|\rho|^{-b}$. Because $b>1$ and $w(\rho)\to0$ as $\rho\to0$, necessarily $c_\pm=0$ (equivalently, by the Stable/Unstable Manifold Theorem~\cite{teschl2012} for the hyperbolic saddle $(\dot r,\dot H)=(\Delta_c,N)$), so every $C^1$ solution is a fixed point of the integral operator $(\mathcal Tw)(\rho)=\int_0^1 q^{b-1}\Psi(q\rho,w(q\rho))\dd q$. Because $\det\mathbf J_*\neq0$, the Implicit Function Theorem ensures $(r_*(\theta),H_*(\theta))$ varies real-analytically in nearby parameters; Appendix~\ref{app:saddle-proof} shows $\mathcal T$ defines a strict contraction on a closed ball in the real power-series majorant Banach algebra $\mathcal A_{\mathbb R}(R)$ uniformly in nearby parameters, proving $C^1$ uniqueness, real-analyticity of $w_\pm(\rho)$, and real-analytic parameter dependence. Because $H_\pm(r_*)=H_*>0$ and $S(r_*,H_*)>0$, $P_Z(r,H_\pm(r))$ is real-analytic near $r_*$ and integrates uniquely to $Z_\pm(r)$.
+where $\lambda_o$ is the opposite-sign eigenvalue of $\mathbf J_*$. Indeed the denominator at $(\rho,w)=(0,0)$ after removing $\rho$ is $\lambda\ne0$, and the derivative of $N/\Delta_c$ in the new $w$ variable at the origin is $(N_H-(\Delta_c)_H\ell)/\lambda=\lambda_o/\lambda$. Thus $\Psi$ is real-analytic and $\Psi(0,0)=\Psi_w(0,0)=0$.
+
+Let $b=-a>1$. A $C^1$ depth graph gives a continuous $w$ with $w(0)=0$, differentiable away from zero. On each side set $s=|\rho|>0$ and write
+$(s^b w(\pm s))'=s^{b-1}\Psi(\pm s,w(\pm s))$.
+Continuity at zero makes the integration constant vanish. Consequently on both sides
+\[
+ w(\rho)=(\mathcal Tw)(\rho):=\int_0^1 q^{b-1}\Psi(q\rho,w(q\rho))\dd q.
+\]
+On a sufficiently small closed rectangle about the origin, $|\Psi_w|\le L<b$. Two continuous fixed points in the rectangle differ in supremum norm by at most $L/b$ times that norm, so they agree. Any candidate germ can be restricted to such a rectangle because $w(0)=0$. Appendix~\ref{app:saddle-proof} separately proves analytic existence by a contraction in the coefficient norm. The implicit function theorem, using $\det\mathbf J_*\ne0$, supplies an analytic critical point for nearby parameters. The same appendix gives uniform analytic dependence of the fixed point there. Reversing the substitution recovers a depth graph with slope $\ell$, and $\Delta_c(r,H(r))=\lambda\rho+O(\rho^2)$ changes sign. This gives exactly one germ for each of the two slopes. Positivity of $H_*$ and $S_*$ permits analytic reconstruction; integrating $Z'=P_Z$ fixes $Z$ uniquely once its datum at the crossing is chosen.
 \end{proof}
 
 In the anchored family $g=C_1=C_2=r_*=H_*=1$, compatibility $N(1,1)=0$ fixes $C_3/G=\gamma/2+S_0^{(m-1)/2}(k-2+f^2/4)$ with $k=K/G$ and $\gamma=c/G$. For $f=0$, exact symbolic differentiation\footnote{Derived with ChatGPT assistance, checked by hand, and verified in \code{verify_planar.py}; Appendix~\ref{app:saddle-proof} gives general $f\ge0$ and Appendix~\ref{app:ai} documents the attribution.} yields
 \begin{equation}\label{eq:bend-det}
  \keyeq{\begin{aligned}
- \det\mathbf J_*&=-3\cdot 2^{(1-m)/2}\delta,\qquad \delta:=\gamma_*(m,k)-\gamma>0,\\
+ \det\mathbf J_*&=-3\cdot 2^{(1-m)/2}\delta,\qquad \delta:=\gamma_*(m,k)-\gamma,\\
  \gamma_*(m,k)&=\frac{2^{(m+1)/2}}{3}\bigl[k(m-2)-2(m+1)\bigr].
  \end{aligned}}
 \end{equation}
 Hence $\delta>0$ selects the open saddle region (Figure~\ref{fig:saddle-region}), where $\partial_k\gamma_*$ reverses sign at $m=2$. 
 
-For $\delta\le0$, the saddle condition fails and Theorem~\ref{thm:critical} no longer guarantees two automatic crossings. For instance, at $(m,k,\delta)=(2.5,6.0,-2.0)$ we obtain $\det\mathbf J_*=\NumPhaseDetFold>0$ with positive trace~$9$ (real eigenvalues $0.416$ and $8.584$, giving Briot--Bouquet indices $-0.952$ and $19.66$): $(1,1)$ becomes an \emph{unstable node} requiring a separate resonance and regularity analysis (the threshold $\delta=0$ is likewise undecided here). Thus the two discriminants in this dissertation remain strictly separate: $\rank M_i(m)$ governs PDE Lie symmetries, whereas $\det\mathbf J_*$ governs smooth critical crossings on the radial quotient.
+For $\delta\le0$, the saddle condition fails and Theorem~\ref{thm:critical} no longer guarantees two automatic crossings. For instance, at $(m,k,\delta)=(2.5,6.0,-2.0)$ we obtain $\det\mathbf J_*=\NumPhaseDetFold>0$ with positive trace~$9$ (real eigenvalues $0.416$ and $8.584$, giving Briot--Bouquet indices $-0.952$ and $19.66$): $(1,1)$ becomes an \emph{unstable node} requiring a separate resonance and regularity analysis (Section~\ref{sec:future-work} treats the threshold and node cases on this anchored slice). Thus the two discriminants in this dissertation remain strictly separate: $\rank M_i(m)$ governs PDE Lie symmetries, whereas $\det\mathbf J_*$ governs smooth critical crossings on the radial quotient.
 
 \begin{figure}[!ht]\centering
 % --- Inlined from figures/planar/fig_saddle_region.tex ---
@@ -1556,14 +1565,14 @@ For $\delta\le0$, the saddle condition fails and Theorem~\ref{thm:critical} no l
 
 \section{Conditions for analytical solvability}\label{sec:solver-criteria}
 
-Recall from Figure~\ref{fig:workflow} that verified symbolic first integrals reduce differential order, but establishing closed-form expressions or convergent local series still requires explicit regular or regular-singular solvability criteria. Table~\ref{tab:solution-conditions} organizes all nine solvability outcomes across our $(1+1)$D and $(2+1)$D reduced SVE equations, linking each reduced ODE structure directly to its admissible solution class.
+Recall from Figure~\ref{fig:workflow} that verified symbolic first integrals reduce differential order, but establishing closed-form expressions or convergent local series still requires explicit regular or regular-singular solvability criteria. Table~\ref{tab:solution-conditions} lists the tests used for our $(1+1)$D and $(2+1)$D reduced SVE equations. These cases are not an exhaustive classification.
 
 \begin{table}[!ht]\centering\small
 \renewcommand{\arraystretch}{1.14}
 \begin{tabularx}{\linewidth}{@{}p{.49\linewidth}X@{}}
 \toprule
 Mathematical condition on reduced ODE & Resulting solution regime\\\midrule
-Explicitly invertible first integral ($Q'(U_0)\ne0$) & Explicit closed form (power-law drift~\eqref{eq:global-drift}; $f>0$ sediment bowl~\eqref{eq:bowl-app})\\
+First integral with $Q'(U_0)\ne0$ & Local $C^2$ inverse for $Q\in C^2$; explicit if the inverse is known (e.g. power-law drift~\eqref{eq:global-drift})\\
 Monotone quadrature ($\mathcal W'(p)=L_i(p)\ne0$ on $p,u>0$) & Exact implicit solution ($\int_{p_0}^{p(z)}L_{c,\gamma}(v)\dd v=I(z-z_0)$)\\
 Cubic scaling ($m=3,\ 4g\kappa<1$ on $x,t>0$) & Exact positive-depth similarity wave~\eqref{eq:cubic-wave}\\
 Analytic $MY'=N$ with $\det M(z_0,Y_0;\mu)\ne0$ & Unique convergent local Taylor series on $|z-z_0|<R_{\rm reg}$~\eqref{eq:regular-radius}\\
@@ -1573,7 +1582,7 @@ Compatible planar saddle ($\Delta_c=N=0,\ \det\mathbf J_*<0$) & Two local real-a
 Compatible cubic balance ($m=3,\ g\kappa=1/4,\ w_0>0$) & Convergent simple-pole Laurent branch (Theorem~\ref{thm:laurent})\\
 No justified normal form or contraction bound & Record unresolved status (not a proof of nonexistence)\\\bottomrule
 \end{tabularx}
-\caption[Analytical and series solvability conditions]{Complete solvability conditions for exact, regular series, singular series, incompatible, and unresolved regimes.}
+\caption[Analytical and series solvability conditions]{Solvability tests used for the constructed reductions, including incompatible and unresolved cases.}
 \label{tab:solution-conditions}
 \end{table}
 
@@ -1602,7 +1611,7 @@ Writing $f_0(\rho,w)=Jw+\Psi(\rho,w)$ with $\Psi(0,0)=\Psi_w(0,0)=0$, equating c
 \end{proof}
 
 \begin{theorem}[Convergent cubic Laurent branch at $m=3,\ g\kappa=1/4$]\label{prop:laurent}\label{thm:laurent}
-When $4g\kappa\to1$, the positive similarity wave~\eqref{eq:cubic-wave} degenerates ($H\to0$). For $\mathcal E_L$ at $m=3$ and $g\kappa=1/4$, let $w_0>0$ and $F_0\in\mathbb R$ be arbitrary constants, and define the scaled real variable $\xi:=g\sigma^4/w_0^3$ and profile $Y(\xi):=\sigma^2 F'(\sigma)/w_0$ in the $Y_5$-reduced equation~\eqref{eq:cubic-reduced}. Then~\eqref{eq:cubic-reduced} admits a unique real-analytic branch $Y(\xi)$ on $|\xi|\le 1/4$ with $Y(0)=1$, generating the convergent simple-pole Laurent series
+When $4g\kappa\to1$, the positive similarity wave~\eqref{eq:cubic-wave} degenerates ($H\to0$). For $\mathcal E_L$ at $m=3$ and $g\kappa=1/4$, let $w_0>0$ and $F_0\in\mathbb R$ be arbitrary constants, and define the scaled real variable $\xi:=g\sigma^4/w_0^3$ and profile $Y(\xi):=\sigma^2 F'(\sigma)/w_0$ in the $Y_5$-reduced equation~\eqref{eq:cubic-reduced}. Then~\eqref{eq:cubic-reduced} admits a unique real-analytic branch $Y(\xi)$ on $|\xi|<1/4$ with $Y(0)=1$ and an absolutely convergent series up to the endpoints, generating the convergent simple-pole Laurent series
 \begin{equation}\label{eq:laurent-series}
  \keyeq{F(\sigma)=F_0-\frac{w_0}{\sigma}-\frac{g\sigma^3}{24w_0^2}-\frac{g^2\sigma^7}{512w_0^5}+O(\sigma^{11}),\qquad 0<\sigma<\left(\frac{w_0^3}{4g}\right)^{1/4},}
 \end{equation}
@@ -1613,11 +1622,11 @@ together with the explicit truncation bound for the degree-$N$ Laurent partial s
 \end{equation}
 \end{theorem}
 \begin{proof}
-Substituting $F'(\sigma)=w_0 Y(\xi)/\sigma^2$ with $\xi=g\sigma^4/w_0^3$ into the compatible cubic reduced ODE $-2\mathcal A_\sigma-\frac34\mathcal J_\sigma'=0$ of~\eqref{eq:cubic-reduced} at $m=3,g\kappa=1/4$ cancels the leading $\sigma^{-4}$ pole and yields $24\xi Y^3 Y''+24\xi Y^2(Y')^2-2\xi Y'+8Y^3 Y'+Y=0$. Dividing by $24Y^3$ with $v(\xi)=Y'(\xi)$ ($Y(\xi)=1+\int_0^\xi v(\zeta)\dd\zeta$) gives $\xi v'+\tfrac13 v=-\tfrac{1}{24Y^2}+\xi\bigl(-\tfrac{v^2}{Y}+\tfrac{v}{12Y^3}\bigr)$; dividing by $\xi$ casts the left-hand side into standard linear form $v'+\tfrac{1}{3\xi}v$ with integrating factor $\xi^{1/3}$ (multiplying the original equation by $\xi^{-2/3}$ gives $(\xi^{1/3}v)'$), producing the integral fixed-point map
+Substituting $F'(\sigma)=w_0 Y(\xi)/\sigma^2$ with $\xi=g\sigma^4/w_0^3$ into the compatible cubic reduced ODE $-2\mathcal A_\sigma-\frac34\mathcal J_\sigma'=0$ of~\eqref{eq:cubic-reduced} at $m=3,g\kappa=1/4$ cancels the leading $\sigma^{-3}$ pole and yields $24\xi Y^3 Y''+24\xi Y^2(Y')^2-2\xi Y'+8Y^3 Y'+Y=0$. Dividing by $24Y^3$ with $v(\xi)=Y'(\xi)$ ($Y(\xi)=1+\int_0^\xi v(\zeta)\dd\zeta$) gives $\xi v'+\tfrac13 v=-\tfrac{1}{24Y^2}+\xi\bigl(-\tfrac{v^2}{Y}+\tfrac{v}{12Y^3}\bigr)$; dividing by $\xi$ casts the left-hand side into standard linear form $v'+\tfrac{1}{3\xi}v$ with integrating factor $\xi^{1/3}$ (multiplying the original equation by $\xi^{-2/3}$ gives $(\xi^{1/3}v)'$), producing the integral fixed-point map
 \[
  (\mathcal T_L v)(\xi)=\int_0^1 q^{-2/3}\left[-\frac{1}{24Y(q\xi)^2}+q\xi\left(-\frac{v(q\xi)^2}{Y(q\xi)}+\frac{v(q\xi)}{12Y(q\xi)^3}\right)\right]\dd q.
 \]
-Appendix~\ref{app:saddle-proof} establishes the exact rational bounds $\|\mathcal T_L v\|_{1/4}\le 8611/54000<0.160$ and $\operatorname{Lip}(\mathcal T_L)\le 33547/236250<0.142<1$ on the ball $\|v\|_{1/4}\le1/4$ in the real power-series Banach algebra $\mathcal A_{\mathbb R}(1/4)$. Banach's fixed-point theorem therefore yields a unique convergent real series $Y(\xi)=1+\sum_{n\ge1} c_n\xi^n$ on $|\xi|\le1/4$ satisfying real majorant bounds $|c_n|\le(17/16)\,4^{n-1}/n$. Termwise integration of $w_0 Y(g\sigma^4/w_0^3)/\sigma^2$ yields~\eqref{eq:laurent-series} and~\eqref{eq:laurent-bound}.
+Appendix~\ref{app:saddle-proof} establishes the exact rational bounds $\|\mathcal T_L v\|_{1/4}\le 8611/54000<0.160$ and $\operatorname{Lip}(\mathcal T_L)\le 33547/236250<0.142<1$ on the ball $\|v\|_{1/4}\le1/4$ in the real power-series Banach algebra $\mathcal A_{\mathbb R}(1/4)$. The equation fixes $v(0)=-1/8$. Any analytic germ therefore enters the same coefficient ball after shrinking the radius, where the same contraction establishes germ uniqueness. Banach's theorem yields the convergent real series $Y(\xi)=1+\sum_{n\ge1} c_n\xi^n$ on $|\xi|\le1/4$ satisfying real majorant bounds $|c_n|\le(17/16)\,4^{n-1}/n$. Termwise integration of $w_0 Y(g\sigma^4/w_0^3)/\sigma^2$ yields~\eqref{eq:laurent-series} and~\eqref{eq:laurent-bound}.
 \end{proof}
 
 \section{Reproducible numerical algorithm, three-layer data, and error bounds}\label{sec:classical}
@@ -1638,7 +1647,7 @@ $\to\text{Continuation / Cheb.\ collocation}\to\text{Lift }(h,\mathbf w,B)\to\te
 Specifically:
 \begin{enumerate}
  \item \emph{Branch choice:} Theorem~\ref{thm:critical} guarantees both $\ell_+$ and $\ell_-$; the $56$-tuple benchmark evaluates the positive-slope branch $\ell_+$, along which radial flow transitions from supercritical to subcritical as $r$ increases (in the anchored family $\mathrm{Fr}_r^2=1/(r^2H^3)$, so $(\mathrm{Fr}_r^2)'|_{r=H=1}=-2-3\ell_+=-\lambda_+<0$; $\ell_-$ is computed explicitly on Tuple~1 in Figures~\ref{fig:froude-phase} and~\ref{fig:annulus-solvers}a).
- \item \emph{Two-sided Taylor initialization:} Exact \texttt{\_PolyJet} AST arithmetic computes $w_1,\ldots,w_{16}$ via~\eqref{eq:bb-rec} to seed $H_\pm(1\pm\epsilon)$ at $\epsilon=10^{-3}$. Beyond a narrow neighborhood of $r=1$ (Table~\ref{tab:param-results}), truncated degree-$16$ Taylor polynomials suffer severe truncation breakdown over $[0.85,2.0]$ (Figure~\ref{fig:annulus-solvers}b).
+ \item \emph{Two-sided Taylor initialization:} The exact recurrence is evaluated in floating-point \texttt{\_PolyJet} AST arithmetic to compute $w_1,\ldots,w_{16}$ via~\eqref{eq:bb-rec} to seed $H_\pm(1\pm\epsilon)$ at $\epsilon=10^{-3}$. Beyond a narrow neighborhood of $r=1$ (Table~\ref{tab:param-results}), truncated degree-$16$ Taylor polynomials suffer severe truncation breakdown over $[0.85,2.0]$ (Figure~\ref{fig:annulus-solvers}b).
  \item \emph{Chebyshev spectral discretization (\code{planar/classical.py}):} On each half-domain $s=\pm\rho\in(0,s_{\max}]$ ($s_{\max,\rm in}=0.15$ with $N_{\rm in}=16$; $s_{\max,\rm out}=1.0$ with $N_{\rm out}=28$), we expand the crossing-exact remainder $w_C$ and evaluate its residual at interior Chebyshev--Gauss nodes $s_j=\frac{s_{\max}}{2}\bigl(1-\cos\frac{(2j+1)\pi}{2N}\bigr)$ ($j=0,\ldots,N-1$):
  \[
   \begin{gathered}
@@ -1789,14 +1798,14 @@ Specifically:
 \end{figure}
 
 \paragraph{Three-layer data separation, reference consistency, and Chebyshev refinement.}
-Table~\ref{tab:three-layers} separates physical flume measurements, cross-checked ODE reference trajectories, and synthetic noisy inverse benchmarks so numerical tolerances are never conflated with experimental validation. Because adaptive \code{DOP853} ($\mathrm{rtol}=10^{-12}$) is a numerical reference rather than an exact closed form, Table~\ref{tab:ref-consistency} cross-checks the $\NumTestTuples$ held-out tuples against tightened \code{DOP853}, implicit \code{Radau}, and doubled Chebyshev resolution~$2N=(32,56)$. Discrepancies below $\sim 10^{-11}$ lie within ODE-reference uncertainty, whereas the $\NumChebRefineMax$ outer-tail difference captures genuine spectral truncation at $N_{\rm out}=28$. Crucially, \code{DOP853} tolerances, fourth-order finite-difference PDE residuals, and cross-solver agreement constitute \emph{numerical consistency evidence} rather than rigorous interval enclosures; rigorous certified bounds appear strictly on the local contraction disks of~\eqref{eq:regular-radius} and Theorems~\ref{thm:critical} and~\ref{thm:laurent}.
+Table~\ref{tab:three-layers} separates physical flume measurements, cross-checked ODE reference trajectories, and synthetic noisy inverse benchmarks so numerical tolerances are never conflated with experimental validation. Because adaptive \code{DOP853} ($\mathrm{rtol}=10^{-12}$) is a numerical reference rather than an exact closed form, Table~\ref{tab:ref-consistency} cross-checks the $\NumTestTuples$ held-out tuples against tightened \code{DOP853}, implicit \code{Radau}, and doubled Chebyshev resolution~$2N=(32,56)$. Discrepancies at about $10^{-11}$ overlap the observed scale of pairwise reference disagreement; this is not an uncertainty enclosure. The larger $\NumChebRefineMax$ refinement discrepancy indicates resolution sensitivity at $N_{\rm out}=28$. Crucially, \code{DOP853} tolerances, fourth-order finite-difference PDE residuals, and cross-solver agreement constitute \emph{numerical consistency evidence} rather than rigorous interval enclosures; the local estimates in~\eqref{eq:regular-radius} and Theorems~\ref{thm:critical} and~\ref{thm:laurent} instead use analytic majorants.
 
 \begin{table}[!ht]\centering\footnotesize
 \renewcommand{\arraystretch}{1.14}
 \begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{.26\linewidth}p{.29\linewidth}X@{}}
 \toprule
 Data layer & Source in this thesis & Scope of justified conclusion\\\midrule
-1. Real flume/field datasets & Literature closures + $24$-run \texttt{QM4ZOO} flume test~\cite{johannot2026} (App.~\ref{sec:real-flume}) & Establishes physical motivation and fits an auxiliary integral mass--discharge log--log regression ($\beta=1.58$, $R^2_{\log}=0.38$; not a $(2+1)$D PDE calibration).\\
+1. Real flume/field datasets & Literature closures and measured flume tests (Sec.~\ref{sec:future-work}) & Physical motivation and held-out tests of outlet-mass and bed-map prediction; not a $(2+1)$D PDE calibration.\\
 2. Numerical reference profiles & AST-driven Taylor + \code{DOP853} / \code{Radau} cross-check & Cross-verified ODE benchmark trajectories within $\sim 10^{-11}$ solver consistency (numerical evidence, not interval enclosures).\\
 3. Synthetic noisy gauges & \code{DOP853} + $0\%$--$5\%$ Gaussian noise (App.~\ref{sec:backward-exp}) & Evaluates inverse parameter estimation inside the $\mathcal E_2$ model class under controlled noise.\\\bottomrule
 \end{tabularx}
@@ -1825,8 +1834,8 @@ For any local contraction $\mathcal T:\mathcal B\to\mathcal B$ with factor $\Lam
 \end{equation}
 Three quantitative safeguards govern its use:
 \begin{itemize}
- \item \emph{Strict local domain:} Rigorous error enclosures via~\eqref{eq:defect-bounds} apply strictly inside the local contraction neighborhoods of~\eqref{eq:regular-radius} and Theorems~\ref{thm:critical} and~\ref{thm:laurent}---never to global \code{DOP853} continuation, Chebyshev collocation on $[0.85,2.0]$, or finite-difference PDE residuals, which provide numerical consistency evidence rather than interval bounds. On Theorem~\ref{thm:laurent}'s contraction $\mathcal T_L$ ($\Lambda<0.142$) with quadratic truncation $v^{[2]}$ on $\xi\in[0,1/4]$, defect $\NumLaurDef$ brackets actual error $\NumLaurAct\in[\NumLaurLow,\NumLaurUp]$.
- \item \emph{Cauchy majorant tails:} Coefficients $|w_k|\le R_w/R^k$ bound the local degree-$K$ Briot--Bouquet tail via $|H-H^{[K]}|\le R_w R\vartheta^{K+1}/(1-\vartheta)$ ($\vartheta=|\rho|/R<1$; at $K=8$ on $|\rho|\le0.05$, actual error $\NumTayEightErr\le\NumTayEightBound$).
+ \item \emph{Strict local domain:} Equation~\eqref{eq:defect-bounds} gives a rigorous upper bound only when $Y$ belongs to the verified contraction ball and an upper bound for the entire defect norm is available in that space. It does not certify global \code{DOP853} or Chebyshev profiles from pointwise tests. The Laurent diagnostic in \code{verify_hardening_and_realdata.py} instead uses sampled values, ordinary quadrature and a finite reference series. Its discrepancy is a consistency check, not an enclosure for the exact error; the independent analytical Laurent tail bound is~\eqref{eq:laurent-bound}.
+ \item \emph{Cauchy majorant tails:} If $\|w\|_R\le M$ has been proved, $|w_k|\le M/R^k$ gives $|H-H^{[K]}|\le MR\vartheta^{K+1}/(1-\vartheta)$ with $\vartheta=|\rho|/R<1$. For Tuple~0, the observed $K=8$ depth discrepancy from the numerical reference on the sampled outward interval $0.001\le\rho\le0.05$ is $\NumTayEightErr$. The finite prefix of coefficients used in that diagnostic does not bound the infinite series norm and supplies no certificate at that radius.
  \item \emph{Primitive reconstruction stability:} Under $|H-\widehat H|\le\varepsilon_H$ ($H,\widehat H\ge h_{\min}>0$, $\sup|(P_Z)_H|\le L_Z$) and a \emph{common bed anchor} $Z(1)=\widehat Z(1)$, radial velocity and mobile bed obey
  \[
   |V-\widehat V|\le\frac{|C_1|}{r h_{\min}^2}\varepsilon_H,\qquad
@@ -1839,7 +1848,7 @@ Three quantitative safeguards govern its use:
 Appendix~\ref{app:ml} documents two reproducible CPU studies comparing the crossing-exact liquid residual ansatz (\texttt{LNN-PINN}~\cite{tao2026}) against 1D Chebyshev collocation on~\eqref{eq:DN}, followed by a real-flume power-law diagnostic:
 \begin{enumerate}
  \item \emph{Forward 1D reduced-ODE benchmark (Appendix~\ref{sec:comparison}, Table~\ref{tab:param-results}):} Hard-embedding $1+\ell_+(\nu)\rho$ lets \texttt{LNN-PINN} track depth and bed across parameters, yet 1D Chebyshev collocation is $8$--$9$ orders of magnitude more accurate with zero offline training; hardware-dependent CPU timings are tabulated in Table~\ref{tab:param-results}. Thus forward curve-fitting offers no accuracy or end-to-end cost advantage here.
- \item \emph{Synthetic noisy inverse estimation and equivariance checks (Appendices~\ref{sec:data-ml-workflow}--\ref{sec:equivariance-exp}, Table~\ref{tab:discovery-results}):} Across $25$ gauges with $1\%$--$5\%$ Gaussian noise, inference inside the Lie-quotient manifold cuts denoised mobile-bed error by $2.47\times$--$3.10\times$ relative to unconstrained derivative matching, with \texttt{LNN-PINN} serving as a fast differentiable warm start for Chebyshev refinement. Radial coordinates preserve $SO(2)$ rotation invariance to machine precision ($\NumEqQuotMax$ vs.\ $\NumEqCartMax$ for a Cartesian MLP).
+ \item \emph{Synthetic inverse estimation and equivariance (Appendix~\ref{sec:backward-exp}):} The historical inverse estimators are compared at their fitted gauges with clean-reference residual scales. A separate observation-only test scores withheld midpoints in the same known PDE family. Radial coordinates preserve $SO(2)$ invariance to roundoff ($\NumEqQuotMax$ vs.\ $\NumEqCartMax$ for a Cartesian MLP).
 \end{enumerate}
 \FloatBarrier
 
@@ -1859,31 +1868,89 @@ Parameters govern which Lie symmetries a PDE admits, symmetries fix the reduced 
 
 \paragraph{Achieved computationally.}
 \begin{itemize}
- \item \emph{Global continuation and reference consistency:} Across $\NumTotalTuples$ sampled tuples ($m\in[1.5,3.5]$, $k\in[2,10]$, $\delta\in[1,3]$), continuation succeeds on $\NumTotalTuples/\NumTotalTuples$ over $r\in[0.85,2.0]$ while inward probing locates $\NumSonicStopsTotal$ sonic stops (Table~\ref{tab:sonic-stops}); held-out \code{DOP853}, tightened \code{DOP853}/\code{Radau}, and Chebyshev $2N$ refinement agree within Table~\ref{tab:ref-consistency}, with Cartesian PDE residuals $\le\NumTZCartExner$ (Figure~\ref{fig:recon-conservation}d).
+ \item \emph{Global continuation and reference consistency:} Across $\NumTotalTuples$ sampled tuples ($m\in[1.5,3.5]$, $k\in[2,10]$, $\delta\in[1,3]$), continuation succeeds on $\NumTotalTuples/\NumTotalTuples$ over $r\in[0.85,2.0]$ while inward probing locates $\NumSonicStopsTotal$ sonic stops (Table~\ref{tab:sonic-stops}); held-out \code{DOP853}, tightened \code{DOP853}/\code{Radau}, and Chebyshev $2N$ refinement give the sampled discrepancies in Table~\ref{tab:ref-consistency}; on the single showcase Tuple~0, the four-component Cartesian finite-difference audit gives sampled residuals $\le\NumTZCartExner$ (Figure~\ref{fig:recon-conservation}d).
  \item \emph{Forward Chebyshev vs.\ \texttt{LNN-PINN}:} On held-out profiles, 1D Chebyshev ($N_r=44$) improves forward depth/bed accuracy by $8$--$9$ orders of magnitude over \texttt{LNN-PINN} ($\NumChebDiffMed$ vs.\ $\NumLNNHMed$, Table~\ref{tab:param-results}).
- \item \emph{Synthetic inverse estimation and equivariance:} Under $1\%$--$5\%$ gauge noise, constraining inference to the Lie quotient cuts bed error by $2.47\times$--$3.10\times$ (Table~\ref{tab:discovery-results}), and radial coordinates preserve $SO(2)$ invariance to $\NumEqQuotMax$ vs.\ $\NumEqCartMax$.
- \item \emph{Benchmark status vs.\ real flumes:} This dissertation delivers \emph{physically specified, conditionally proved, computationally checkable benchmark families} (Appendix~\ref{app:catalog}); Appendix~\ref{sec:real-flume}'s $24$-run \texttt{QM4ZOO} log--log regression ($R^2_{\log}=\NumQMAllRsq$, $\NumQMAllMRE$ median scatter) serves as an auxiliary empirical stress check on lumped outlet sediment mass vs.\ discharge, rather than a $(2+1)$D PDE calibration.
+ \item \emph{Synthetic inverse estimation and equivariance:} Appendix~\ref{sec:backward-exp} distinguishes historical fitted-gauge scores from observation-only fits scored at withheld midpoints; neither identifies a PDE outside the prescribed model. Radial coordinates preserve $SO(2)$ invariance to $\NumEqQuotMax$ vs.\ $\NumEqCartMax$ in the sampled comparison.
+ \item \emph{Benchmark status vs.\ real flumes:} This dissertation delivers \emph{physically specified, conditionally proved, computationally checkable benchmark families} (Appendix~\ref{app:catalog}). The measured-data follow-up tests conditional outlet and bed-map prediction, not a $(2+1)$D PDE calibration (Section~\ref{sec:future-work}).
 \end{itemize}
 
 \section{Limitations}\label{sec:limitations}
 
 \begin{enumerate}
  \item \emph{Physical idealizations:} $\mathcal E_1$ and $\mathcal E_2$ pair frictionless hydrostatic flow with empirical bedload closures as a one-way structural idealization without Manning/Ch\'ezy drag, critical Shields thresholds, suspended load, or shocks (Table~\ref{tab:realistic-comparison}); validity requires small aspect ratios ($\varepsilon_{\rm sh},s_{\rm bed}\ll1$, Section~\ref{sec:phys-config}), finite sediment thickness, and open annular throughflow rather than impermeable riverbanks.
- \item \emph{Chart and parameter scope:} Classifications hold on smooth positive charts ($h,u,\phi_t,\phi_s,|\mathbf w|>0$) and rational-affine powers; piecewise threshold closures ($(u^2-u_c^2)_+^{3/2}$) fall outside polynomial $m$-stratification. Unrestricted smooth point-symmetry classification holds for all three $(1+1)$D systems $\mathcal E_1,\mathcal E_L,\mathcal E_P$ (Appendix~\ref{app:classproof}), whereas $(2+1)$D $\mathcal E_2$ uses verified generators $\langle R,T_c\rangle$ without claiming maximal classification; $\delta\le0$ regimes, full IBVPs, and $\mathcal E_P$--$\mathcal E_L$ continuation remain open.
- \item \emph{Synthetic data and ML role:} Appendix~\ref{sec:backward-exp} uses synthetic Gaussian noise showing numerical sensitivity consistent with a near-identifiability ridge ($\NumDiscChebOneP$--$\NumDiscChebFiveP$ parameter error). Forward \texttt{LNN-PINN} has no advantage over 1D Chebyshev; Appendix~\ref{sec:real-flume}'s lumped power-law scatter is consistent with unmodeled supply history, braiding, and multigrain sorting in real gravel-bed runs, without claiming a spatially resolved field validation or causal attribution from $M_{s,\rm out}$--$Q$ alone.
+ \item \emph{Chart and parameter scope:} Classifications hold on smooth positive charts ($h,u,\phi_t,\phi_s,|\mathbf w|>0$) and rational-affine powers; piecewise threshold closures ($(u^2-u_c^2)_+^{3/2}$) fall outside polynomial $m$-stratification. Unrestricted smooth point-symmetry classification holds for all three $(1+1)$D systems $\mathcal E_1,\mathcal E_L,\mathcal E_P$ (Appendix~\ref{app:classproof}); we do not claim it for $(2+1)$D $\mathcal E_2$. The follow-up resolves parts of the local $\delta\le0$ analysis, but general continuation and full IBVPs remain open, as does $\mathcal E_P$--$\mathcal E_L$ continuation.
+ \item \emph{Synthetic data and ML role:} Appendix~\ref{sec:backward-exp} shows that profile and parameter errors need not respond alike to synthetic noise. The benchmark does not identify a ridge or test structural identifiability. The measured-data follow-up in Section~\ref{sec:future-work} does not establish a systematic nonlinear gain or a spatially resolved PDE calibration.
 \end{enumerate}
 
-\section{Future work}\label{sec:future-work}
+\section{Follow-up results and remaining tests}\label{sec:future-work}
 
-\begin{enumerate}
- \item \emph{Non-saddle, fold, and weak-solution regimes:} Analyze $\delta=0$ folds, $\delta<0$ node resonances, and Rankine--Hugoniot hydraulic-jump couplings at $\Delta_c=0$.
- \item \emph{Realistic closures and bounded IBVPs:} Add bed drag, critical Shields thresholds, and impermeable banks, benchmarking against well-balanced finite-volume and DG SVE solvers~\cite{burger2025,ersing2026}.
- \item \emph{Multi-discharge flume assimilation:} Extend Appendix~\ref{app:ml}'s inverse framework to spatially resolved DEM/LSPIV flume data~\cite{johannot2026,maldonado2018,zeng2008,goeury2025} using thresholded/multigrain closures.
-\end{enumerate}
+\paragraph{The singular radial branches.}
+On the anchored $f=0$ slice of~\eqref{eq:bend-det}, set $x=r-1$ and $y=\Delta_c$.
+At $\delta=0$ the desingularized flow has $\dot x=y$ and
+$\dot y=T y+b x^2+O(x^3,xy,y^2)$ with $T=\operatorname{tr}\mathbf J_*>0$.
+The fast analytic graph crosses $y=0$; the slow center graph generically touches
+it as $y\sim-b x^2/T$. Varying $\delta$ keeps the anchor pinned and gives a
+transcritical equilibrium unfolding when $b\ne0$; varying $C_3$ independently
+instead gives a saddle-node. When $b=0$ on the cubic degeneracy curve in the
+declared box, the slow graph crosses with zero first derivative of $\Delta_c$.
+At a real node with $0<\lambda_s<\lambda_f$, slow resonances occur exactly when
+$\lambda_f/\lambda_s=q\in\{2,3,\ldots\}$. At $q=2$, the replay gives one
+nonzero obstruction (no $C^2$ slow germ) and one compatible example with an
+analytic one-parameter family. These are local results, not a classification
+of the higher-order obstructions.
+
+For a separate continuous-bed weak extension with depth-conservative momentum,
+a stationary radial hydraulic jump matches water mass, normal and tangential
+momentum fluxes, and the \emph{total} sediment flux. The bed is continuous but
+its slope may jump. A nontrivial jump with nonzero radial water discharge straddles the unit-Froude condition; its
+traces are not sonic. An exact trace pair continued on each side gives a local
+water-entropy-admissible jump, without selecting the jump radius from boundary
+data or proving a vanishing-viscosity limit (\code{critical.py}).
+
+\paragraph{A separate wet bounded model.}
+A single-grain Shields-type threshold, quadratic drag, and impermeable water
+and sediment walls were tested in a rectangular finite-volume prototype.
+Hydrostatic reconstruction preserves a stepped-bed lake at rest to roundoff.
+An unforced active-bed test stays wet and closes both volume budgets; a
+manufactured test refines at approximately first order in all four fields.
+This tests the implemented closure, not general coupled stability or wetting
+and drying. A matched external finite-volume/DG comparison still requires
+common closure, geometry, data, and observables; the published one-dimensional
+configurations in~\cite{burger2025,ersing2026} were not replayed here.
+
+\paragraph{Measured data and the kernel gate.}
+The corrected $24$-run QM4ZOO join gives held-out upstream-configuration
+log-RMSE $0.604$ for a power law and $0.611$ for a discharge-threshold hybrid.
+On $21$ runs with sieve data the discharge-dependent composition learner does
+not improve on the constant-composition control. These are conditional
+predictions of reported outlet observations from the same flume, not
+prospective forecasts or estimates of a local transport threshold.
+The outlet totals and screened DEM/tracer-video inputs do not identify a
+spatial PDE. A separate spatial prediction test used six measured Kinect
+dam-break cases~\cite{segovia2025data}, holding out each configuration family.
+Across 12 next-event bed maps, linear ridge gave $4.395\,\mathrm{mm}$ mean
+map RMSE, versus $4.548\,\mathrm{mm}$ for persistence and
+$4.561$--$4.580\,\mathrm{mm}$ for three nonlinear random-feature fits.
+These forecasts condition on previous measured bed maps, not on the
+shallow-water equations. A spatial fit needs co-registered bed and wet-depth observations,
+a validated surface-to-depth velocity observation operator, and matched
+boundary forcing in held-out discharges.
+
+The two templates share an exact five-dimensional \emph{interior} affine
+kernel: translations in $t,x,y,B$, and planar rotation. This is the class of
+parameter-independent affine generators shared across the exponent family,
+not a fixed-tuple or unrestricted Lie classification. The cubic dilation
+does not survive the exponent sweep. For $f=0$, positive constant depth and
+nonzero uniform velocity on a flat bed, the linearized $\mathcal E_2$ Fourier
+symbol admits an $L^2$ bound uniform in frequency and time on the plane or a periodic domain: a positive diagonal
+symmetrizer controls the longitudinal subsystem and a bounded particular
+solution accounts for the transverse advection. This result does not include
+the critical annular profiles or the active Shields closure. The derivations,
+commands and receipts are in \code{delivery/future_work/}.
 
 \chapter*{Acknowledgement}
 \addcontentsline{toc}{chapter}{Acknowledgement}
-I thank my supervisor Dr.\ Puneet Rana, for guidance and critical review throughout this dissertation, the College of Science, Mathematics and Technology at Wenzhou-Kean University for the support of the Mathematical Sciences programm, and LLM harness providers Google, OpenAI, SpaceXSI for their expensive but powerful research support.
+I thank my supervisor, Dr.\ Puneet Rana, for his guidance and critical review, and the College of Science, Mathematics and Technology at Wenzhou-Kean University for supporting the Mathematical Sciences program. I also acknowledge the AI tools used in this work, as described in Appendix~\ref{app:ai}.
 
 \begin{thebibliography}{99}
 \addcontentsline{toc}{chapter}{References}
@@ -1981,17 +2048,23 @@ Faruk G\"ung\"or, Cihangir \"Ozemir, and Pedro~J. Torres. Lie symmetry analysis 
 \bibitem[Maldonado and Borthwick(2018)]{maldonado2018}
 Sergio Maldonado and Alistair~G.~L. Borthwick. Quasi-two-layer morphodynamic model for bedload-dominated problems: bed slope-induced morphological diffusion. \emph{Royal Society Open Science}, 5(2):172018, 2018. \doi{10.1098/rsos.172018}; \href{https://arxiv.org/abs/1607.05820}{arXiv:1607.05820}.
 
-\bibitem[Ersing and Winters(2026)]{ersing2026}
-Patrick Ersing and Andrew~R. Winters. A new class of entropy stable fluctuations for the discontinuous Galerkin method with application to the Saint-Venant-Exner model. \emph{Journal of Computational Physics}, 115456, 2026. \doi{10.1016/j.jcp.2026.115456}; \href{https://arxiv.org/abs/2601.09450}{arXiv:2601.09450}.
+\bibitem[Ersing and Winters(2027)]{ersing2026}
+Patrick Ersing and Andrew~R. Winters. A new class of entropy stable fluctuations for the discontinuous Galerkin method with application to the Saint-Venant-Exner model. \emph{Journal of Computational Physics}, 569(1):115456, 2027. \doi{10.1016/j.jcp.2026.115456}; \href{https://arxiv.org/abs/2601.09450}{arXiv:2601.09450}.
 
-\bibitem[Goeury and Souill\'e(2025)]{goeury2025}
-C\'edric Goeury and Fabien Souill\'e. Bayesian inference of numerical modeling-based morphodynamics: Application to a dam-break over a mobile bed experiment. \emph{Computational Geosciences}, 2025. \doi{10.1007/s10596-025-10400-7}; \href{https://arxiv.org/abs/2503.21789}{arXiv:2503.21789}.
+\bibitem[Goeury and Souill\'e(2026)]{goeury2025}
+C\'edric Goeury and Fabien Souill\'e. Bayesian inference of numerical modeling-based morphodynamics: Application to a dam-break over a mobile bed experiment. \emph{Computational Geosciences}, 30:2, 2026 (online 2025). \doi{10.1007/s10596-025-10400-7}; \href{https://arxiv.org/abs/2503.21789}{arXiv:2503.21789}.
 
 \bibitem[Cao et~al.(2026)Cao, Yang, Xia, Mullarney, and Franca]{cao2026}
 Ying Cao, Yifan Yang, Junqiang Xia, Julia~C. Mullarney, and M\'ario~J. Franca. An Adaptive-Horizon Graph Neural Operator for coupled surrogate morphodynamic modelling. Preprint, 2026. \href{https://arxiv.org/abs/2610.22432}{arXiv:2610.22432}.
 
 \bibitem[Johannot et~al.(2026)]{johannot2026}
 Ad\`ele Johannot et~al. Flume experimental data for the study of morphological response of alpine gravel-bed rivers to flow and sediment forcing. Recherche Data Gouv, 2026. \doi{10.57745/QM4ZOO}.
+
+\bibitem[Segovia-Burillo et~al.(2025)]{segovia2025data}
+Segovia-Burillo, Mart\'inez-Aranda, Morales-Hern\'andez, Fern\'andez-Pato, and
+Garc\'ia-Navarro. Experimental characterization of bed evolution and water
+surface elevation by consecutive dambreaks using Kinect device [dataset].
+Zenodo, version 2, 2025. \doi{10.5281/zenodo.17777387}.
 
 \end{thebibliography}
 
@@ -2025,7 +2098,22 @@ Since $\mathbf w_0=(C_2/r-fr/2)\mathbf e_\theta$ has curl $-f$, velocity circula
 \end{proof}
 
 \paragraph{Regular Picard, Briot--Bouquet saddle, and general-$f$ determinant.}
-For~\eqref{eq:regular-radius}, $(\mathcal T_{\rm reg}Y)(z)=Y_0+\int_{z_0}^z M^{-1}N(\zeta,Y(\zeta))\dd\zeta$ maps $\|Y-Y_0\|_R\le a$ in the real power-series majorant Banach algebra $\mathcal A_{\mathbb R}(R)$ into itself ($\|\mathcal T_{\rm reg}Y-Y_0\|_R\le K_f R_{\rm reg}\le a/2$) with Lipschitz constant $L_f R_{\rm reg}\le1/2$. Specifically, on~\eqref{eq:Lc} at $z_0=0$ and $(m,g,I_0,\kappa,F_0,p_0)=(2,1,1,1/2,1,1)$, setting $F=1+u$ and $p=1+v$ writes $L(z,1+u,1+v)=1-\Delta_L$ with $\Delta_L=-u-(1+u)((1+v)^{-3}-1)-z(1+u)(1+v)^{-1}+(2+u)z^2$. Replacing each series term by its absolute value on $(R_0,a)=(1/16,1/16)$ gives exact rational majorant evaluations $\widetilde\Delta_L(1/16,1/16,1/16)=5092367/13824000\approx0.3684<1$, $\|1/L\|_R\le(1-\widetilde\Delta_L)^{-1}=13824000/8731633<2=:K_f$, and $(\partial_u\widetilde\Delta_L+\partial_v\widetilde\Delta_L)/(1-\widetilde\Delta_L)^2=1048409815449600/76241414846689\approx13.75<16=:L_f$ (while $f_1=1+v$ has majorant norm $\le17/16<2$ and Lipschitz $\le1<16$), certifying $R_{\rm reg}=\min\{1/16,\,1/64,\,1/32\}=1/64$. In Theorem~\ref{thm:critical}, $H=H_*+\rho(\ell+w)$ gives $\rho w'=-bw+\Psi(\rho,w)$ with $b=1-\lambda_o/\lambda>1$ and $\Psi(0,0)=\Psi_w(0,0)=0$; on $|\rho|\le R,|w|\le R_w$ where $|\Psi(\rho,0)|\le K_0|\rho|$, $|\Psi_w|\le L<b$, and $K_0R/(b+1)+LR_w/b<R_w$, $(\mathcal Tw)(\rho)=\int_0^1 q^{b-1}\Psi(q\rho,w(q\rho))\dd q$ contracts on the real majorant ball $\mathcal A_{\mathbb R}(R)$ with factor $L/b<1$. For general $f\ge0$ at $(1,1)$ ($S_0=1+(1-f/2)^2$), \code{verify_planar.py} checks $\det\mathbf J_*=3\gamma S_0^{(1-m)/2}+\Phi_f(m,k)$ with
+For~\eqref{eq:regular-radius}, $(\mathcal T_{\rm reg}Y)(z)=Y_0+\int_{z_0}^z M^{-1}N(\zeta,Y(\zeta))\dd\zeta$ maps $\|Y-Y_0\|_R\le a$ in the real power-series majorant Banach algebra $\mathcal A_{\mathbb R}(R)$ into itself ($\|\mathcal T_{\rm reg}Y-Y_0\|_R\le K_f R_{\rm reg}\le a/2$) with Lipschitz constant $L_f R_{\rm reg}\le1/2$. Specifically, on~\eqref{eq:Lc} at $z_0=0$ and $(m,g,I_0,\kappa,F_0,p_0)=(2,1,1,1/2,1,1)$, setting $F=1+u$ and $p=1+v$ writes $L(z,1+u,1+v)=1-\Delta_L$ with $\Delta_L=-u-(1+u)((1+v)^{-3}-1)-z(1+u)(1+v)^{-1}+(2+u)z^2$. Replacing each series term by its absolute value on $(R_0,a)=(1/16,1/16)$ gives exact rational majorant evaluations $\widetilde\Delta_L(1/16,1/16,1/16)=5092367/13824000\approx0.3684<1$, $\|1/L\|_R\le(1-\widetilde\Delta_L)^{-1}=13824000/8731633<2=:K_f$, and $(\partial_u\widetilde\Delta_L+\partial_v\widetilde\Delta_L)/(1-\widetilde\Delta_L)^2=1048409815449600/76241414846689\approx13.75<16=:L_f$ (while $f_1=1+v$ has majorant norm $\le17/16<2$ and Lipschitz $\le1<16$), certifying $R_{\rm reg}=\min\{1/16,\,1/64,\,1/32\}=1/64$.
+
+\paragraph{Analytic existence and parameter dependence at the saddle.}
+For fixed parameters, write $\Psi(\rho,w)=\sum_{i,j\ge0}\psi_{ij}\rho^i w^j$ and let
+$\widetilde\Psi(R,M)=\sum_{i,j\ge0}|\psi_{ij}|R^i M^j$.
+In the coefficient norm $\|w\|_R=\sum_n|w_n|R^n$, multiplication is submultiplicative. For $\|w\|_R,\|v\|_R\le M$, the difference of powers gives
+\[
+ \|\Psi(\cdot,w)-\Psi(\cdot,v)\|_R\le\partial_M\widetilde\Psi(R,M)\|w-v\|_R.
+\]
+The integral operator on a series $\sum_n a_n\rho^n$ multiplies coefficient $a_n$ by $1/(b+n)$. In particular on $\Psi(\rho,0)$, which has zero constant term, its norm is bounded by $\widetilde\Psi(R,0)/(b+1)$, while the general operator norm is at most $1/b$. Choose $R$ and $M$ small so that $L=\partial_M\widetilde\Psi(R,M)<b$ and
+$\widetilde\Psi(R,0)/(b+1)+LM/b\le M$. This is possible since $\Psi(0,0)=\Psi_w(0,0)=0$: first choose $M$ small to control the derivative, then reduce $R$ to control the inhomogeneous term. The operator preserves $w(0)=0$, is a strict contraction in the closed coefficient ball, and hence yields an analytic fixed point. Conversely, termwise differentiation on $|\rho|<R$ shows that the fixed point solves the singular equation.
+
+To track parameters, work near one real saddle. The analytic critical point, distinct eigenvalues and slopes extend holomorphically to a small complex parameter polydisk, with $\operatorname{Re}b\ge b_0>1$. The joint analytic series for $\Psi$ gives a common coefficient majorant there (take the supremum of each coefficient on a smaller parameter polydisk). The coefficients of $1$ and $w$ at $\rho=0$ vanish identically, so the same radius selection works with $b_0$ in place of $b$. Starting from zero, the iterates are jointly holomorphic in $\rho$ and parameters in the interiors, since the coefficient multipliers $1/(b+n)$ are holomorphic there. Uniform convergence from the common contraction gives a joint holomorphic limit, whose real restriction proves the asserted real-analytic dependence. Pointwise real bounds alone are sufficient for the separate uniqueness argument, not for this coefficient contraction.
+
+\paragraph{General-$f$ determinant.}
+For general $f\ge0$ at $(1,1)$ ($S_0=1+(1-f/2)^2$), \code{verify_planar.py} checks $\det\mathbf J_*=3\gamma S_0^{(1-m)/2}+\Phi_f(m,k)$ with
 \[
  \Phi_f(m,k)=\frac{\splitfrac{3f^4(m+1)-24f^3-40f^2m+120f^2-128f+128(m+1)}{+k(12f^2m-4f^2-32f-64m+128)}}{4(f^2-4f+8)}.
 \]
@@ -2048,7 +2136,7 @@ Working in the real power-series majorant Banach algebra $\mathcal A_{\mathbb R}
  &\le \frac{3}{4}\frac{R}{12a^3}+\frac{3}{4}R\left(\frac{2M}{a}+\frac{1}{12a^3}\right)+\frac{3}{7}R^2\left(\frac{M^2}{a^2}+\frac{M}{4a^4}\right)\\
  &=\frac{33547}{236250}<0.142<1.
 \end{align*}
-Finally, for the pure-swirl branch $f>0,V=0,C_2=C_3=0$ ($W=-fr/2$), integrating~\eqref{eq:planar} gives the rotating-frame sediment bowl
+Finally, at $V=0$ the azimuthal equation in Section~\ref{sec:radial} does not determine $W$. Choose solid-body swirl $W=-fr/2$ with $f>0$, and take $C_3=0$, so $q_r=-cr/2$. On $r>0$, $S=(fr/2)^2>0$ and the radial momentum equation reads $g(H'+Z')=-f^2r/4$. Integrating it and the sediment flux law gives the rotating-frame sediment bowl
 \begin{equation}\label{eq:bowl-app}
  Z(r)=Z_0+\frac{c}{2G(f/2)^{m-1}}\int_{r_0}^r q^{2-m}\dd q,\qquad H(r)=E-Z(r)-\frac{f^2r^2}{8g},
 \end{equation}
@@ -2068,7 +2156,7 @@ Constructed family & Model & Primitive reconstruction & Defining conditions \& d
 3. Common-scale \& travelling integrals & $\mathcal E_L$ & $h=1/\phi_s$, $u=\phi_t$, $b$ via closed 1-form $\omega_{\mathcal E_L}$~\eqref{eq:bed-form}; $L(z)F''=I_0$ & $\phi_t,\phi_s>0$, $L\neq0$ (no characteristic tangency), simply connected $\Omega_L$\\
 4. Cubic Laurent branch & $\mathcal E_L$ & Real series $F'(\sigma)=\frac{w_0}{\sigma^2}(1+\sum_{n\ge1} c_n\xi^n)$, $\xi=g\sigma^4/w_0^3$, lifted via~\eqref{eq:bed-form} & $m=3$, $g\kappa=1/4$, $w_0>0$, $\sigma=st^2\in(0,(w_0^3/(4g))^{1/4})$\\
 5. Radial critical crossings ($H_\pm$) & $\mathcal E_2$ & $h=H(r)$, $B=Z(r)+ct$, $u=V\frac{x}{r}-W\frac{y}{r}$, $v=V\frac{y}{r}+W\frac{x}{r}$ & $C_1\neq0$, $\Delta_c(r_*,H_*)=N(r_*,H_*)=0$, $\det\mathbf J_*<0$ ($\delta>0$); local germ + $[0.85,2.0]$ continuation\\
-6. Pure-swirl bowl & $\mathcal E_2$ & $V=0$, $W=-fr/2$, $Z,H$ via~\eqref{eq:bowl-app}, $B=Z(r)+ct$ & $f>0$, $C_2=C_3=0$, $H(r)>0$ (strictly convex $Z$ for $c>0,1\le m<2$); \emph{separate branch, not $C_1=0$ in~\eqref{eq:DN}}\\\bottomrule
+6. Pure-swirl bowl & $\mathcal E_2$ & $V=0$, $W=-fr/2$, $Z,H$ via~\eqref{eq:bowl-app}, $B=Z(r)+ct$ & $f>0$, $C_2=C_3=0$, $H(r)>0$ (strictly convex $Z$ for $c>0,1\le m<2$); \emph{swirl prescribed when $C_1=0$}\\\bottomrule
 \end{tabularx}
 \caption[Catalog of constructed SVE benchmark solution families]{Unified catalog of all six reconstructed solution families in $\mathcal E_1,\mathcal E_L,\mathcal E_2$.}
 \label{tab:catalog}
@@ -2079,9 +2167,9 @@ Constructed family & Model & Primitive reconstruction & Defining conditions \& d
  \item \emph{General-flux bed drift ($\mathcal E_1$, Theorem~\ref{thm:general-flux}):} Parameters $(g>0,Q\in C^2(I),\alpha,x_0,U_0,H_0,Z_0)$; primitive fields~\eqref{eq:general-flux} and~\eqref{eq:global-drift}; valid where $Q(U_0)-\alpha(x-x_0)\in Q(I_0)$; trace $(u,h,B)|_{x=x_0}=(U_0,H_0,Z_0+\alpha t)$; verified symbolically and on non-power flux to $\NumFluxDriftRes$; fails if $Q'\to0$ or $U\to0$.
  \item \emph{Cubic similarity wave ($\mathcal E_1$,~\eqref{eq:cubic-wave}):} Parameters $(g,\kappa>0,m=3,4g\kappa<1)$; $(u,h,B)=(2x/(3t),(1-4g\kappa)x^2/(9gt^2),4\kappa x^2/(9t^2))$; domain $x,t>0$; trace prescribed at $t=t_0>0$; verified by exact substitution in~\eqref{eq:eulerian-cubic}; degenerates ($h\to0$) as $4g\kappa\to1^-$.
  \item \emph{Common-scale $Y_4$ and travelling waves ($\mathcal E_L$,~\eqref{eq:Lc}):} Parameters $(g,\kappa,m\ge1,I_0)$; reduced first-order implicit quadrature for $p=F'$, reconstructed to $(h,u,B)$ via Theorem~\ref{thm:material}; domain $\phi_t,\phi_s>0,L\neq0$ on simply connected $\Omega_L$; verified by Euler operator in \code{symbolic_sve2026.py}; breaks down at characteristic tangency $L=0$.
- \item \emph{Cubic Laurent branch ($\mathcal E_L$, Theorem~\ref{thm:laurent}):} Parameters $(g,\kappa,m=3,g\kappa=1/4,w_0>0,F_0)$; series~\eqref{eq:laurent-series} lifted via $\omega_{\mathcal E_L}$; domain $\sigma=st^2\in(0,(w_0^3/(4g))^{1/4})$ on $|\xi|\le1/4$; verified by real-algebra contraction $\mathcal A_{\mathbb R}(1/4)$ and Eq.~\eqref{eq:defect-bounds} ($\NumLaurAct\in[\NumLaurLow,\NumLaurUp]$); valid up to $\xi=1/4$ convergence disk.
+ \item \emph{Cubic Laurent branch ($\mathcal E_L$, Theorem~\ref{thm:laurent}):} Parameters $(g,\kappa,m=3,g\kappa=1/4,w_0>0,F_0)$; series~\eqref{eq:laurent-series} lifted via $\omega_{\mathcal E_L}$; domain $\sigma=st^2\in(0,(w_0^3/(4g))^{1/4})$ on $|\xi|\le1/4$; verified by real-algebra contraction $\mathcal A_{\mathbb R}(1/4)$ and the analytical tail bound~\eqref{eq:laurent-bound}; numerical defect sampling is not part of this certificate.
  \item \emph{Radial critical crossings ($\mathcal E_2$, Theorems~\ref{thm:critical},~\ref{thm:bb}):} Parameters $(g,f,m,K,G,c)$, $(C_1\neq0,C_2,C_3)$ with $\delta>0$; Cartesian reconstruction $h(t,x,y)=H(r)$, $B(t,x,y)=Z(r)+ct$, $u(x,y)=V(r)\frac{x}{r}-W(r)\frac{y}{r}$, $v(x,y)=V(r)\frac{y}{r}+W(r)\frac{x}{r}$ ($r=\sqrt{x^2+y^2}$, $V=C_1/(rH)$, $W=C_2/r-fr/2$); local analytic germ near $r_*$ + numerical continuation on $[0.85,2.0]$; induced fluxes~\eqref{eq:integral-flux} at $r_{\rm in},r_{\rm out}$; verified by reference consistency and 4-component Cartesian PDE audit ($\le\NumTZCartExner$, Figure~\ref{fig:recon-conservation}); ceases at inward sonic/dry events ($\delta\le0$ excluded).
- \item \emph{Pure-swirl bowl ($\mathcal E_2$,~\eqref{eq:bowl-app}):} Parameters $(g,f>0,K,G,c,m\ge1,Z_0,E)$ with $V=C_2=C_3=0$ ($W=-fr/2$); explicit~\eqref{eq:bowl-app} lifted as $u=fy/2,v=-fx/2,h=H(r),B=Z(r)+ct$; domain $H(r)>0$; induced solid-body rotation on annulus boundaries; verified to $\NumBowlMaxRes$ residual (Figure~\ref{fig:bowl}); represents a disconnected singular branch ($C_1=0,q_r=-cr/2$), \emph{not} obtainable by substituting $C_1=0$ into~\eqref{eq:DN}.
+ \item \emph{Pure-swirl bowl ($\mathcal E_2$,~\eqref{eq:bowl-app}):} Parameters $(g,f>0,K,G,c,m\ge1,Z_0,E)$ with $V=C_2=C_3=0$ ($W=-fr/2$); explicit~\eqref{eq:bowl-app} lifted as $u=fy/2,v=-fx/2,h=H(r),B=Z(r)+ct$; domain $H(r)>0$; induced solid-body rotation on annulus boundaries; verified to $\NumBowlMaxRes$ residual (Figure~\ref{fig:bowl}). This prescribed zero-throughflow solution agrees with the specialization of the formulas in~\eqref{eq:DN} at $C_1=C_2=C_3=0$ and $f>0$. The distinction is that azimuthal momentum does not require the inherited swirl law when $V=0$.
 \end{enumerate}
 
 \paragraph{Segregated source-model audit ($\mathcal E_P$).}\label{sec:ep-audit}
@@ -2243,7 +2331,7 @@ In the audited source scalar $\mathcal E_P$~\cite{sve2026}, solutions satisfy th
     \node[font=\scriptsize, text=teal!90!black, anchor=north] at (0, -1.25cm)
       {solid-body swirl $W=-fr/2$, $q_r=-cr/2$};
     \node[font=\tiny, text=ink!80, anchor=north] at (0, -1.65cm)
-      {separate $V=0$ branch (not $C_1=0$ in~\eqref{eq:DN})};
+      {prescribed swirl at zero water throughflow};
   \end{scope}
 \end{tikzpicture}
 \caption[Generalized rotating-frame sediment-bowl solution family]{Generalized rotating-frame moving-bed family~\eqref{eq:bowl-app} ($V=0$, $W=-fr/2$, $f>0$): (a) bed profiles $Z(r)$ across $m\in\{1,1.5,2,3\}$; (b) free surface and water depth at $m=1.5$; (c) bed-curvature and depth-positivity regime map in $(m,r)$; (d) 3D annular swirl kinematics.}
@@ -2322,7 +2410,7 @@ With classical spectral baselines established in Section~\ref{sec:classical}, we
 \begin{equation}\label{eq:lnn-trial}
  \keyeq{\widehat H_\theta(r;\nu)=1+\ell_+(\nu)\rho+\rho^2 R_\theta(\widehat\rho,\widehat\nu),}
 \end{equation}
-where $\widehat\rho,\widehat\nu\in[-1,1]^4$ and $R_\theta$ is a width-$32$ gated liquid residual block (\texttt{LNN-PINN}~\cite{tao2026}, $\NumLNNParams$ parameters). Because the raw undivided defect $D_R=\Delta_c D_D$ vanishes artificially at $\Delta_c=0$, training minimizes the divided Briot--Bouquet defect $D_D=\rho\widehat w_\theta'-\mathfrak f(\rho,\widehat w_\theta;\nu)$ directly on the \texttt{SymPy} AST over $\NumCollocTotal$ Chebyshev nodes ($\NumTrainTuples\times\NumNodesPerTuple$, $400$ Adam steps plus L-BFGS, $\NumLNNTrainSec$\,s CPU) without \code{DOP853} labels or domain-masking oracles.
+where $(\widehat\rho,\widehat\nu)\in[-1,1]^4$ and $R_\theta$ is a width-$32$ gated liquid residual block (\texttt{LNN-PINN}~\cite{tao2026}, $\NumLNNParams$ parameters). Because the raw undivided defect $D_R=\Delta_c D_D$ vanishes artificially at $\Delta_c=0$, training minimizes the divided Briot--Bouquet defect $D_D=\rho\widehat w_\theta'-\mathfrak f(\rho,\widehat w_\theta;\nu)$ directly on the \texttt{SymPy} AST over $\NumCollocTotal$ Chebyshev nodes ($\NumTrainTuples\times\NumNodesPerTuple$, $400$ Adam steps plus L-BFGS, $\NumLNNTrainSec$\,s CPU) without \code{DOP853} labels or domain-masking oracles.
 
 \begin{table}[!ht]\centering\small
 \setlength{\tabcolsep}{1.0mm}
@@ -2439,7 +2527,7 @@ Table~\ref{tab:param-results} and Figure~\ref{fig:annulus-errors} show that hard
 
 \section{Bidirectional architecture, synthetic inverse estimation, and equivariance}\label{sec:data-ml-workflow}
 
-Recent neural-PDE work pairs forward rollouts with symmetry equivariance~\cite{brandstetter2022mp,brandstetter2022lpsda,otto2025}---noting that even classical solvers incur tolerance-dependent Lie-equivariance error---and structures backward inverse discovery from noisy data into a four-step loop~\cite{hashimoto2018,hashimoto2026}: constraint-guided neural warm-start, interpretation, reduced modeling, and formal verification. Figure~\ref{fig:data-lie-ml} connects both channels around Chapter~\ref{ch:continuation}'s invariant reduction space across parameter variations (fixed PDE skeleton, output $R_\theta$), bed-operator switches (row edits in Table~\ref{tab:param-entry}, cf.\ Graph Neural Operators~\cite{cao2026}), and hybrid closures (Bayesian mobile-bed calibration~\cite{goeury2025}), anchored by $\langle R,T_c\rangle$, $(C_1,C_2,C_3)$, and $1+\ell_+(\nu)\rho$.
+Neural-PDE methods use symmetry in forward prediction~\cite{brandstetter2022mp,brandstetter2022lpsda,otto2025}. Figure~\ref{fig:data-lie-ml} pairs that idea with our synthetic inverse comparison. The forward channel approximates profiles in the fixed annular family; the inverse channel estimates $(m,k,\delta)$ in that same family before checking the recovered profiles. Inverse problems in holography~\cite{hashimoto2018,hashimoto2026} offer an analogy, not evidence for identifiability here. Graph surrogates trained against morphodynamic simulations~\cite{cao2026} and Bayesian calibration against dam-break observations~\cite{goeury2025} are distinct tasks.
 
 \begin{figure}[!ht]\centering
 \vspace{-1.5mm}
@@ -2502,7 +2590,7 @@ Recent neural-PDE work pairs forward rollouts with symmetry equivariance~\cite{b
   \node[bwd, text width=3.45cm] (b_inv) at (6.40, -3.32)
     {\textbf{Lie-backbone inverse ML}\\coarse \texttt{LNN-PINN} warm-start $\hat\nu_0$\\$\to$ Chebyshev ODE refinement\\[-1pt]{\tiny (avoids noisy $\widehat H',\widehat Z'$ diffs)}};
   \node[gate, text width=3.25cm] (b_form) at (1.42, -3.32)
-    {\textbf{Interpret \& formalize}\\recovered $(\hat m,\hat k,\hat\delta)$ \& denoised $Z$,\\identifiability \& stratum check\\$\to$ update PDE closure};
+    {\textbf{Interpret \& formalize}\\recovered $(\hat m,\hat k,\hat\delta)$ \& denoised $Z$,\\identifiability \& stratum check\\$\to$ assess the fixed model};
 
   \draw[barr] (b_obs) -- node[above, lbl, text=warm!90!ink]{assimilate} (b_inv);
   \draw[barr] (b_inv) -- node[above, lbl, text=warm!90!ink]{Step II--IV} (b_form);
@@ -2522,18 +2610,18 @@ To test the backward inverse channel quantitatively on CPU without fabricating f
  H_j^{\rm obs}=H(r_j)+\varepsilon_{H,j},\qquad Z_j^{\rm obs}=Z(r_j)+\varepsilon_{Z,j},\qquad
  \varepsilon_{H,j}\sim\mathcal N\!\big(0,(\sigma\norm{H}_{\rm rms})^2\big).
 \]
-Given only the noisy synthetic observations $(r_j,H_j^{\rm obs},Z_j^{\rm obs})$ and known anchor integrals $(C_1,C_2)$, we compare three honest estimators for recovering the unknown sediment parameters $\nu=(m,k,\delta)$ and denoised physical profiles $(\widehat H,\widehat Z)$:
+In this historical comparison, the fit uses $(r_j,H_j^{\rm obs},Z_j^{\rm obs})$, the fixed anchor and model assumptions, and clean-reference RMS residual scales $s_H=\mathrm{RMS}(H_{\rm ref})$ and $s_Z=\max\{\mathrm{RMS}(Z_{\rm ref}),0.25\}$. These last quantities would not generally be available from observations. With that qualification, the three estimators of $\nu=(m,k,\delta)$ are:
 \begin{enumerate}
  \item \emph{Data-only smooth NN + raw ODE/Exner derivative matching (\texttt{NN-Raw}):} A normalized width-$20$ two-layer $\tanh$ MLP trained with Adam $+$ L-BFGS and mild $L^2$ regularization ($10^{-4}$) fits $(H_j^{\rm obs},Z_j^{\rm obs})$; automatic differentiation supplies $(\widehat H',\widehat Z')$, and bounded least squares selects $\hat\nu$ minimizing the raw radial momentum and Exner bed-slope residuals.
  \item \emph{Lie-backbone \texttt{LNN-PINN} inverse estimator (\texttt{Lie-LNN}):} Reusing the frozen forward weights from Appendix~\ref{sec:comparison} (zero retraining), bounded least squares fits $\hat\nu\in[1.5,3.5]\times[2,10]\times[1,3]$ directly to $(H_j^{\rm obs},Z_j^{\rm obs})$ through the crossing-exact Lie-quotient map~\eqref{eq:lnn-trial} and bed quadrature---completely avoiding numerical differentiation of noisy data.
- \item \emph{Lie-backbone classical Chebyshev estimator (\texttt{Lie-Cheb}, warm-started by \texttt{Lie-LNN}):} Starting from the $\NumDiscLNNMs$\,ms \texttt{Lie-LNN} estimate $\hat\nu_0$, bounded least squares refines $\hat\nu$ using 1D Chebyshev spectral collocation on the Lie-reduced ODE~\eqref{eq:DN}.
+ \item \emph{Lie-backbone classical Chebyshev estimator (\texttt{Lie-Cheb}, warm-started by \texttt{Lie-LNN}):} Starting from the fitted \texttt{Lie-LNN} estimate $\hat\nu_0$, bounded least squares refines $\hat\nu$ using 1D Chebyshev spectral collocation on the Lie-reduced ODE~\eqref{eq:DN}.
 \end{enumerate}
 
 \begin{table}[!ht]\centering\footnotesize
 \setlength{\tabcolsep}{1.8mm}
 \begin{tabular}{@{}lrrrrrr@{}}
 \toprule
-Noise $\sigma$ & \multicolumn{3}{c}{Median param.\ error $\|\hat\nu{-}\nu\|/\|\nu_{\rm span}\|$} & \multicolumn{3}{c}{Median bed error $\max_r|\widehat Z{-}Z_{\rm true}|$}\\
+Noise $\sigma$ & \multicolumn{3}{c}{Median scaled param.\ RMS} & \multicolumn{3}{c}{Median fitted-gauge $\max_j|\widehat Z_j{-}Z_{\rm ref}(r_j)|$}\\
 \cmidrule(lr){2-4}\cmidrule(lr){5-7}
  & \texttt{NN-Raw} & \texttt{Lie-LNN} & \texttt{Lie-Cheb} & \texttt{NN-Raw} & \texttt{Lie-LNN} & \texttt{Lie-Cheb}\\\midrule
 $0.0\%$ & $\NumDiscNNZeroP$ & $\NumDiscLNNZeroP$ & $\NumDiscChebZeroP$ & $3.45\times10^{-2}$ & $8.52\times10^{-4}$ & $2.05\times10^{-7}$\\
@@ -2541,16 +2629,30 @@ $1.0\%$ & $\NumDiscNNOneP$ & $\NumDiscLNNOneP$ & $\NumDiscChebOneP$ & $5.18\time
 $2.0\%$ & $\NumDiscNNTwoP$ & $\NumDiscLNNTwoP$ & $\NumDiscChebTwoP$ & $\NumDiscNNTwoZ$ & $\NumDiscLNNTwoZ$ & $\NumDiscChebTwoZ$\\
 $5.0\%$ & $\NumDiscNNFiveP$ & $\NumDiscLNNFiveP$ & $\NumDiscChebFiveP$ & $\NumDiscNNFiveZ$ & $\NumDiscLNNFiveZ$ & $\NumDiscChebFiveZ$\\\bottomrule
 \end{tabular}
-\caption[Synthetic inverse estimation from noisy observations]{Reproducible synthetic inverse-estimation benchmark across $\NumTestTuples$ held-out tuples ($25$ radial gauges, \code{planar_ode_experiments.py} \texttt{-{}-mode discovery}). Mean device-dependent CPU runtimes at $\sigma=2\%$: \texttt{NN-Raw} $\NumDiscNNMs$\,ms, \texttt{Lie-LNN} warm start $\NumDiscLNNMs$\,ms, and \texttt{Lie-Cheb} (including warm start) $\NumDiscChebMs$\,ms.}
+\caption[Historical synthetic inverse estimation at fitted gauges]{Historical synthetic comparison across $\NumTestTuples$ held-out parameter tuples, with clean-reference residual scales. The parameter error is $\bigl(\frac{1}{3}\sum_i((\hat\nu_i-\nu_i)/s_i)^2\bigr)^{1/2}$ where $s=(2,8,2)$ is the box span. Bed errors compare predictions against the numerical reference at the same 25 fitted positions: \texttt{NN-Raw} predicts with its smoother, the other two with their forward maps. Historical optimizer runtimes at $2\%$ are $\NumDiscNNMs$, $\NumDiscLNNMs$ and $\NumDiscChebMs$ ms; the third includes its LNN initializer. The Lie timings exclude final profile reconstruction.}
 \label{tab:discovery-results}
 \end{table}
 
-Table~\ref{tab:discovery-results} and Figure~\ref{fig:discovery-equivariance}a reveal three clear, balanced conclusions:
-\begin{itemize}
- \item \emph{Avoiding noisy derivatives dramatically improves bed reconstruction:} Even when properly normalized and refined by L-BFGS, differentiating an unconstrained smooth neural fit (\texttt{NN-Raw}) distorts the singular crossing derivative, yielding $\NumDiscNNZeroP$ parameter error at $\sigma=0\%$ and $\NumDiscNNTwoZ$ bed error at $\sigma=2\%$. Constraining inference to the exact Lie-quotient manifold cuts mobile-bed reconstruction error by $2.47\times$--$3.10\times$ across $1\%$--$5\%$ noise, and achieves high-accuracy recovery ($\NumDiscChebZeroP$ parameter error, $2.05\times10^{-7}$ bed error) at $\sigma=0\%$.
- \item \emph{A concrete warm-start role for ML:} While forward \texttt{LNN-PINN} loses to Chebyshev on accuracy, in the backward channel \texttt{Lie-LNN} evaluates parameter gradients without calling a nonlinear BVP solver, locating a coarse basin in $\NumDiscLNNMs$\,ms ($\approx 51\times$ faster than full \texttt{Lie-Cheb} refinement at $\NumDiscChebMs$\,ms, excluding the one-time $\NumLNNTrainSec$\,s offline CPU training cost of \texttt{LNN-PINN}) that reliably warm-starts classical Chebyshev refinement.
- \item \emph{Numerical sensitivity consistent with a near-identifiability ridge:} Under $1\%$--$5\%$ gauge noise, both Lie-backbone estimators maintain low denoised bed error ($\NumDiscChebTwoZ$ at $2\%$ noise) even while individual parameter errors rise to $\NumDiscChebOneP$--$\NumDiscChebFiveP$. Because variations along a curved manifold in $(m,k,\delta)$ produce nearly indistinguishable $(H,Z)$ profiles within $1\%$--$2\%$ noise---closely analogous to the isospectral bulk degeneracy uncovered by Hashimoto et al.~\cite{hashimoto2026}---single-discharge bathymetry gauges constrain the reconstructed bed far more sharply than individual closure exponents.
-\end{itemize}
+In this historical experiment the Lie-quotient pipelines produce smaller bed discrepancies at the fitted gauges than the unconstrained smoother. The protocols differ in more than the use of derivatives, so this comparison does not isolate a causal mechanism. The outer optimizer uses finite differences in the parameters. Neither the timing ratio nor the fact that one fit initializes another establishes an acceleration over a matched cold-start Chebyshev fit. Larger parameter errors alongside smaller bed discrepancies are a sensitivity observation, not evidence for a proved curved identifiability ridge.
+
+\paragraph{Observation-only normalization and midpoint validation.}
+The separate replay \code{delivery/check_inverse_protocol.py} generates synthetic measurements from independently integrated reference profiles at the eight fixed test tuples. It uses 25 fit gauges at noise levels $0\%$ and $2\%$ (one fixed realization per tuple and level). The RMS of each \emph{noisy fitted field}, floored at $0.25$, is used in the loss. Clean-reference RMS is used solely to simulate noise. The test scores 24 interleaved midpoints not passed to the fit; all reported spatial errors are discrete maxima, not uniform enclosures. It compares the frozen LNN with two Chebyshev fits using the same resolution and tolerances, initialized respectively at the parameter box center and at the LNN estimate. This is an in-model interpolation check, not field calibration.
+
+\begin{table}[!ht]\centering\footnotesize
+\begin{tabular}{@{}llrrr@{}}
+\toprule
+Noise & Estimator & Scaled param.\ RMS & Midpoint depth & Midpoint bed\\\midrule
+$0\%$ & Frozen LNN & $0.0145$ & $8.66\times10^{-4}$ & $6.14\times10^{-4}$\\
+$0\%$ & Cheb., box start & $3.38\times10^{-8}$ & $5.92\times10^{-10}$ & $1.04\times10^{-9}$\\
+$0\%$ & Cheb., LNN start & $2.04\times10^{-9}$ & $1.42\times10^{-10}$ & $1.12\times10^{-10}$\\
+$2\%$ & Frozen LNN & $0.246$ & $0.03350$ & $0.03351$\\
+$2\%$ & Cheb., box start & $0.355$ & $0.03356$ & $0.03355$\\
+$2\%$ & Cheb., LNN start & $0.311$ & $0.03347$ & $0.03346$\\\bottomrule
+\end{tabular}
+\caption[Observation-only inverse checks at withheld midpoints]{Medians over eight synthetic cases at each noise level. The depth and bed columns use the maximum absolute difference from the numerical reference over the 24 withheld midpoints, calculated separately for each case. All 48 returned profiles were evaluable; one noiseless LNN fit and one noiseless box-start Chebyshev fit reached the evaluation limit and are included, not counted as converged. The receipt \code{observation_only.json} gives per-case results.}
+\label{tab:inverse-observation-only}
+\end{table}
+At $2\%$ noise, Table~\ref{tab:inverse-observation-only} shows nearly equal median midpoint bed discrepancies even though the median parameter errors differ. This small synthetic comparison gives neither an identifiability theorem nor a warm-start speed claim.
 
 \subsection{Lie-equivariance error audit}\label{sec:equivariance-exp}
 
@@ -2663,13 +2765,24 @@ Finally, we quantify Lie-equivariance error $E_{\mathrm{equiv}}(g):=\|\mathcal S
     \addlegendentry{\texttt{RK45} $\mathrm{tol}{=}10^{-10}$}
   \end{axis}
 \end{tikzpicture}
-\caption[Synthetic inverse estimation and Lie-equivariance benchmarks]{Reproducible CPU benchmarks from \code{planar_ode_experiments.py} (\texttt{-{}-mode discovery}). (a) Backward inverse channel: median denoised mobile-bed error $\max_r|\widehat Z-Z_{\rm true}|$ vs.\ relative gauge noise $\sigma\in[0\%,5\%]$, comparing data-only \texttt{NN-Raw} against Lie-backbone \texttt{LNN-PINN} and Chebyshev. (b) Forward Lie-equivariance error: classical \texttt{RK45} tolerance isotherms under the $m=3$ scaling symmetry $g_\varepsilon=\exp(\varepsilon(X_4-X_5))$, alongside $(2+1)$D $SO(2)$ architectural rotation invariance of the radial Lie-quotient representation ($\NumEqQuotMax$) vs.\ an unreduced Cartesian MLP ($\NumEqCartMax$).}
+\caption[Synthetic inverse estimation and Lie-equivariance benchmarks]{Reproducible CPU benchmarks from \code{planar_ode_experiments.py} (\texttt{-{}-mode discovery}). (a) Median fitted-gauge bed discrepancy $\max_j|\widehat Z_j-Z_{\rm ref}(r_j)|$ in the historical run with clean-reference normalization, versus relative gauge noise $\sigma\in[0\%,5\%]$, comparing data-only \texttt{NN-Raw} against Lie-backbone \texttt{LNN-PINN} and Chebyshev. (b) Forward Lie-equivariance error: classical \texttt{RK45} errors by solver tolerance under the $m=3$ scaling symmetry $g_\varepsilon=\exp(\varepsilon(X_4-X_5))$, alongside $(2+1)$D $SO(2)$ architectural rotation invariance of the radial Lie-quotient representation ($\NumEqQuotMax$) vs.\ an unreduced Cartesian MLP ($\NumEqCartMax$).}
 \label{fig:discovery-equivariance}
 \end{figure}
 
 \section{Real-flume empirical stress test: alpine gravel-bed runs}\label{sec:real-flume}
 
-As an auxiliary empirical check against real laboratory morphodynamics, \code{verify_hardening_and_realdata.py} audits all $\NumQMAllN$ matched $4$-hour braided gravel-bed flood runs in Johannot et~al.~\cite{johannot2026} (\doi{10.57745/QM4ZOO}) having both LSPIV-associated water discharge $Q\in[1.20,2.30]\,\mathrm{L/s}$ and measured outlet sediment mass $M_{s,\rm out}\in[9.68,85.12]\,\mathrm{kg}$ across grain classes $<0.355$--$5.6\,\mathrm{mm}$. Fitting the lumped power-law regression $M_{s,\rm out}=a Q^\beta$ in log--log space per upstream forcing configuration (\code{UC1}--\code{UC3} and pooled \code{ALL}) yields Table~\ref{tab:real-flume} and Figure~\ref{fig:real-flume}. This analysis is strictly an integral mass--discharge regression: it is \emph{not} a $(2+1)$D PDE calibration, spatial field-residual verification, or out-of-sample forecast, and the discharge exponent $\beta$ cannot be identified directly with the local velocity-flux exponent $m$ in $q_b\propto u^m$. Moreover, the large residual scatter ($\NumQMAllMRE$ median, $\NumQMAllMaxRE$ max) cannot by itself isolate causal mechanisms; it is merely consistent with (and may reflect) unmodeled upstream sediment-supply cycling, channel braiding, and multigrain sorting alongside experimental uncertainty.
+Table~\ref{tab:real-flume} and Figure~\ref{fig:real-flume} retain the original
+in-sample integral mass--discharge regression on the Johannot et~al.\
+flume~\cite{johannot2026} as a historical control. The original join associates
+three clips from run 33 with run 34; the catalog and availability table instead
+assign them to run 33. The corrected join in \code{flume.py} replaces 34 by
+33, retaining 24 run units. Its pooled in-sample exponent is $1.614$
+($R^2_{\log}=0.336$), rather than the values in the historical table.
+Clip-associated discharge is not a time-weighted run mean, and the response is
+summed reported dry mass, not an imputed complete time series. The corrected
+held-out tests are reported in Section~\ref{sec:future-work}. Neither regression
+estimates the local velocity exponent $m$, validates a field residual, or
+establishes a causal source of the scatter.
 
 \begin{table}[!ht]\centering\footnotesize
 \setlength{\tabcolsep}{1.1mm}
@@ -2681,7 +2794,7 @@ Pooled (\code{ALL}) & $\NumQMAllN$ & $1.20$--$2.30$ & $\NumQMAllBeta$ & $\NumQMA
 \code{UC2} & $6$ & $1.30$--$2.00$ & $\NumQMUCTwoBeta$ & $\NumQMUCTwoRsq$ & $\NumQMUCTwoMRE$ & $139\%$\\
 \code{UC3} & $10$ & $1.20$--$2.30$ & $\NumQMUCThreeBeta$ & $\NumQMUCThreeRsq$ & $\NumQMUCThreeMRE$ & $60\%$\\\bottomrule
 \end{tabular}
-\caption[Real braided gravel-bed flume power-law regression]{Auxiliary integral mass--discharge log--log regression $M_{s,\rm out}=a Q^\beta$ across $24$ real $4$-hour alpine gravel-bed flume runs in~\cite{johannot2026} (\doi{10.57745/QM4ZOO}), verified from \code{Metadata_LSPIV.txt} and \code{Metadata_Msout_TransportedGSD.txt} (not a $(2+1)$D PDE calibration or field residual check).}
+\caption[Historical flume power-law regression]{Legacy $24$-row integral mass--discharge regression on the data of Johannot et~al.~\cite{johannot2026}, retained as an in-sample control. One discharge--mass pair is misjoined; use the corrected join for new inference.}
 \label{tab:real-flume}
 \end{table}
 
@@ -2737,10 +2850,10 @@ Pooled (\code{ALL}) & $\NumQMAllN$ & $1.20$--$2.30$ & $\NumQMAllBeta$ & $\NumQMA
 
     \node[font=\tiny, text=ink!85, fill=white, fill opacity=0.9, text opacity=1,
       anchor=south east, align=right, inner sep=1.8pt]
-      at (axis cs:2.40, 8.8) {27\% med.\ / 184\% max rel.\ scatter\\[-1pt](lumped $Q$-fit; consistent with unmodeled forcing)};
+      at (axis cs:2.40, 8.8) {27\% med.\ / 184\% max rel.\ scatter\\[-1pt](legacy $Q$-fit; one misjoined pair)};
   \end{axis}
 \end{tikzpicture}
-\caption[Observed outlet sediment mass vs.\ discharge on the 24 real-flume runs]{Log--log comparison of measured outlet sediment mass $M_{s,\mathrm{out}}$ against LSPIV water discharge $Q$ across all $\NumQMAllN$ matched $4$-hour runs in Johannot et~al.~\cite{johannot2026} (\doi{10.57745/QM4ZOO}), plotted from \code{real_flume_qm4zoo.dat} by forcing configuration (\texttt{UC1}--\texttt{UC3}) alongside the pooled power-law fit.}
+\caption[Historical outlet-mass scatter plot]{Reported flume outlet mass versus clip-associated discharge by forcing configuration, as used in the original audit of~\cite{johannot2026}. The plot retains one misjoined pair and is not the corrected holdout result.}
 \label{fig:real-flume}
 \end{figure}
 \FloatBarrier

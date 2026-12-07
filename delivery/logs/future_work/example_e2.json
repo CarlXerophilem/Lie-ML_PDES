@@ -1,0 +1,52 @@
+{
+  "schema": "lie-sve-kernel/1",
+  "model": "e2",
+  "parameters": {
+    "g": 1,
+    "K": 6,
+    "G": 1,
+    "m": 2.5,
+    "f": 0
+  },
+  "provenance": "manual_template_parameters",
+  "field_calibrated": false,
+  "boundary_chart": "open_annulus",
+  "interior_shared_affine_generators": [
+    "time_translation",
+    "x_translation",
+    "y_translation",
+    "bed_shift",
+    "rotation"
+  ],
+  "boundary_geometry_compatible_candidates": [
+    "time_translation",
+    "bed_shift",
+    "rotation"
+  ],
+  "boundary_qualification": "Compatible with geometry and homogeneous laws; fixed initial or forcing data can break these.",
+  "closure_specific_point_symmetries": [],
+  "annular_reduction": {
+    "subalgebra": [
+      "rotation",
+      "d_dt+c*d_dB"
+    ],
+    "base_rank": 2,
+    "point_rank": 2,
+    "transversal": "t=0,y=0,x>0 (local polar chart)",
+    "extra_conditions": "r>0,h>0,|w|>0,C1!=0; sonic graph has separate gates"
+  },
+  "admitted_state": "h>0, |w|>0",
+  "wall_laws": [],
+  "smooth_conservative_water_equations_latex": [
+    "h{\\left(t,x,y \\right)} \\frac{\\partial}{\\partial x} u{\\left(t,x,y \\right)} + h{\\left(t,x,y \\right)} \\frac{\\partial}{\\partial y} v{\\left(t,x,y \\right)} + u{\\left(t,x,y \\right)} \\frac{\\partial}{\\partial x} h{\\left(t,x,y \\right)} + v{\\left(t,x,y \\right)} \\frac{\\partial}{\\partial y} h{\\left(t,x,y \\right)} + \\frac{\\partial}{\\partial t} h{\\left(t,x,y \\right)}",
+    "2 h{\\left(t,x,y \\right)} u{\\left(t,x,y \\right)} \\frac{\\partial}{\\partial x} u{\\left(t,x,y \\right)} + h{\\left(t,x,y \\right)} u{\\left(t,x,y \\right)} \\frac{\\partial}{\\partial y} v{\\left(t,x,y \\right)} + h{\\left(t,x,y \\right)} v{\\left(t,x,y \\right)} \\frac{\\partial}{\\partial y} u{\\left(t,x,y \\right)} + h{\\left(t,x,y \\right)} \\frac{\\partial}{\\partial x} B{\\left(t,x,y \\right)} + h{\\left(t,x,y \\right)} \\frac{\\partial}{\\partial x} h{\\left(t,x,y \\right)} + h{\\left(t,x,y \\right)} \\frac{\\partial}{\\partial t} u{\\left(t,x,y \\right)} + u^{2}{\\left(t,x,y \\right)} \\frac{\\partial}{\\partial x} h{\\left(t,x,y \\right)} + u{\\left(t,x,y \\right)} v{\\left(t,x,y \\right)} \\frac{\\partial}{\\partial y} h{\\left(t,x,y \\right)} + u{\\left(t,x,y \\right)} \\frac{\\partial}{\\partial t} h{\\left(t,x,y \\right)}",
+    "h{\\left(t,x,y \\right)} u{\\left(t,x,y \\right)} \\frac{\\partial}{\\partial x} v{\\left(t,x,y \\right)} + h{\\left(t,x,y \\right)} v{\\left(t,x,y \\right)} \\frac{\\partial}{\\partial x} u{\\left(t,x,y \\right)} + 2 h{\\left(t,x,y \\right)} v{\\left(t,x,y \\right)} \\frac{\\partial}{\\partial y} v{\\left(t,x,y \\right)} + h{\\left(t,x,y \\right)} \\frac{\\partial}{\\partial y} B{\\left(t,x,y \\right)} + h{\\left(t,x,y \\right)} \\frac{\\partial}{\\partial y} h{\\left(t,x,y \\right)} + h{\\left(t,x,y \\right)} \\frac{\\partial}{\\partial t} v{\\left(t,x,y \\right)} + u{\\left(t,x,y \\right)} v{\\left(t,x,y \\right)} \\frac{\\partial}{\\partial x} h{\\left(t,x,y \\right)} + v^{2}{\\left(t,x,y \\right)} \\frac{\\partial}{\\partial y} h{\\left(t,x,y \\right)} + v{\\left(t,x,y \\right)} \\frac{\\partial}{\\partial t} h{\\left(t,x,y \\right)}"
+  ],
+  "bed_time_latex": "\\frac{\\partial}{\\partial t} B{\\left(t,x,y \\right)}",
+  "bed_flux_latex": [
+    "\\left(6 u{\\left(t,x,y \\right)} - \\frac{\\partial}{\\partial x} B{\\left(t,x,y \\right)}\\right) \\left(u^{2}{\\left(t,x,y \\right)} + v^{2}{\\left(t,x,y \\right)}\\right)^{\\frac{3}{4}}",
+    "\\left(u^{2}{\\left(t,x,y \\right)} + v^{2}{\\left(t,x,y \\right)}\\right)^{\\frac{3}{4}} \\left(6 v{\\left(t,x,y \\right)} - \\frac{\\partial}{\\partial y} B{\\left(t,x,y \\right)}\\right)"
+  ],
+  "bed_equation": "bed_time + div(bed_flux)=0",
+  "stability_scope": "uniform flat-bed moving-base linear L2 bound for f=0; not annular or nonlinear stability"
+}

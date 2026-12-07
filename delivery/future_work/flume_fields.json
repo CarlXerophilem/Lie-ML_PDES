@@ -1,0 +1,77 @@
+{
+  "status": "rejected_at_field_admission",
+  "checked_utc_date": "2026-12-07",
+  "source": {
+    "dataset": "https://doi.org/10.57745/QM4ZOO",
+    "catalog_api": "https://entrepot.recherche.data.gouv.fr/api/datasets/:persistentId/?persistentId=doi:10.57745/QM4ZOO",
+    "catalog_version": "1.1",
+    "license": "Etalab Open Licence 2.0",
+    "catalog_file_count": 360,
+    "catalog_media_counts": {
+      "image/tiff": 223,
+      "video/mp4": 50,
+      "video/quicktime": 45,
+      "text/plain": 40,
+      "text/x-python": 1,
+      "text/tab-separated-values": 1
+    },
+    "data_paper": "https://doi.org/10.5194/essd-2026-197",
+    "author_readme": {"file_id": 724109, "bytes": 3033, "sha256": "b9d53001e719a570bf399c9940b112a6f03a4677ebbe82050d9de976fd6c4b3e"},
+    "availability": {"file_id": 724108, "bytes": 3268, "sha256": "1b2c0220a5f3ff21cdc977a7cfa7f1b1a8a4bca7ec175723c866c07faa205dbb"},
+    "dem_metadata": {"file_id": 724103, "bytes": 4961, "sha256": "ce99b2d6888a077daeeb6a0d62201f038a2e68eee57af8f72396b45d81ed2dfd"},
+    "gcp_metadata": {"file_id": 724107, "bytes": 1583, "sha256": "6bb7ed79f67c7341235be1d049f12f3ef6dabd358818f971bf75de52b527bad5"}
+  },
+  "candidate": {
+    "run_key": "UC1_C1_LF_01",
+    "dem_h1": {"file_id": 722815, "bytes": 189525255, "metadata_z_std_error_m": 0.00133},
+    "dem_h2": {
+      "file_id": 722746,
+      "bytes": 106160313,
+      "metadata_z_std_error_m": 0.00055,
+      "bounded_retrieval": {"http_status": 206, "range": "bytes 0-65535/106160313", "prefix_hex": "49492a005604a80480001fcf", "sha256": "80cd648dafd5f08e10bd3c3121fd3c0c7067de8f4969e3d1dbd1e63194734904"},
+      "decoded_tiff_directory": {
+        "http_status": 206, "range": "bytes 78120022-78124095/106160313",
+        "sha256": "602bbe48488386c364f05934761553cdbe3b941a1bb30dce8f6ffdd9c1fc15c4",
+        "width": 9903, "height": 2134, "sample_type": "float32", "tile_width": 256, "tile_height": 256,
+        "pixel_scale_m": [0.000704938, 0.000704938], "tiepoint": [0, 0, 0, 0.3032200978489691, 1.4886608977022902, 0],
+        "nodata": -32767
+      },
+      "decoded_numeric_dry_bed_tile": {
+        "http_status": 206, "range": "bytes 48764595-49007575/106160313", "bytes": 242981,
+        "sha256": "81c220e6daeb36478e3131f5cf6b619dff084e5cb5f029ed0e46399e1abaa764",
+        "decoder": "The LZW-compressed first-IFD tile was wrapped as a one-strip float32 TIFF and decoded with Pillow 12.0.0; no interpolation.",
+        "tile_column_row_zero_based": [20, 4],
+        "finite_non_nodata_samples": 65536,
+        "min_m": -0.05817504599690437, "max_m": -0.047297194600105286, "mean_m_float32": -0.05133406072854996
+      }
+    },
+    "lspiv_1": {"file_id": 722824, "bytes": 75590564, "type": "raw tracer MOV",
+      "bounded_retrieval": {"http_status": 206, "range": "bytes 0-65535/75590564", "prefix_hex": "00000018667479707174202020070900", "sha256": "40477e63c37aa53fa7ed11fe31f70feba8f78b3569ee402f42802e9ed989f748"}
+    },
+    "run_sensor_text": {
+      "file_id": 723000,
+      "bytes": 722170,
+      "sha256": "ac52210a9f2d236741f5838076e6b44b86558c3b564e6d8debdbf8c8a8f6d919",
+      "first_row": "04/04/2024 09:54:38 0 0 0 -3.779794",
+      "use": "Bounded raw retrieval proof only. Article section 3.1 defines inlet operation/measurement time-series columns, not a distributed water-depth field. No same-run sensor values are used for learning."
+    }
+  },
+  "run_33_vs_34": {
+    "catalog_lspiv_33_file_ids": [722867, 722833, 722863],
+    "catalog_lspiv_34_file_ids": [],
+    "availability_flags_33_34": [1, 0]
+  },
+  "admission_checks": {
+    "declared_dem_catalog_records": true,
+    "one_measured_numeric_dry_dem_tile_decoded": true,
+    "measured_numeric_paired_bed_field_locally_aligned": false,
+    "calibrated_numeric_surface_velocity_grid_locally_aligned": false,
+    "water_surface_or_depth_grid_locally_aligned": false,
+    "surface_to_depth_average_operator_verified": false,
+    "clip_to_dem_time_window_and_common_wet_mask_verified": false,
+    "class_specific_initial_bed_and_inlet_flux_verified": false,
+    "spatial_pde_fit_run": false
+  },
+  "negative_scope": "Raw assets for reconstruction are publicly cataloged. Retrieval bounds and incomplete observation/registration evidence block this campaign, not a general impossibility claim. Goeury/Souille is a relevant dam-break inference study, not a retrieved interchangeable multi-discharge input.",
+  "second_source_reference": "https://doi.org/10.1007/s10596-025-10400-7"
+}

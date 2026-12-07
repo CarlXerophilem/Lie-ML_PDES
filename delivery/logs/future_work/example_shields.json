@@ -1,0 +1,49 @@
+{
+  "schema": "lie-sve-kernel/1",
+  "model": "shields",
+  "parameters": {
+    "g": 9.81,
+    "Cd": 0.008,
+    "porosity": 0.4,
+    "diameter": 0.0015,
+    "density_ratio": 2.65,
+    "threshold": 0.047,
+    "amplitude": 8,
+    "slope": 3
+  },
+  "provenance": "manual_template_parameters",
+  "field_calibrated": false,
+  "boundary_chart": "closed_rectangle",
+  "interior_shared_affine_generators": [
+    "time_translation",
+    "x_translation",
+    "y_translation",
+    "bed_shift",
+    "rotation"
+  ],
+  "boundary_geometry_compatible_candidates": [
+    "time_translation",
+    "bed_shift"
+  ],
+  "boundary_qualification": "Compatible with geometry and homogeneous laws; fixed initial or forcing data can break these.",
+  "closure_specific_point_symmetries": [],
+  "annular_reduction": null,
+  "admitted_state": "h>0, including rest",
+  "wall_laws": [
+    "w dot n = 0",
+    "Q_s dot n = 0",
+    "use d_n B = 0 on active faces"
+  ],
+  "smooth_conservative_water_equations_latex": [
+    "h{\\left(t,x,y \\right)} \\frac{\\partial}{\\partial x} u{\\left(t,x,y \\right)} + h{\\left(t,x,y \\right)} \\frac{\\partial}{\\partial y} v{\\left(t,x,y \\right)} + u{\\left(t,x,y \\right)} \\frac{\\partial}{\\partial x} h{\\left(t,x,y \\right)} + v{\\left(t,x,y \\right)} \\frac{\\partial}{\\partial y} h{\\left(t,x,y \\right)} + \\frac{\\partial}{\\partial t} h{\\left(t,x,y \\right)}",
+    "\\frac{\\sqrt{u^{2}{\\left(t,x,y \\right)} + v^{2}{\\left(t,x,y \\right)}} u{\\left(t,x,y \\right)}}{125} + 2 h{\\left(t,x,y \\right)} u{\\left(t,x,y \\right)} \\frac{\\partial}{\\partial x} u{\\left(t,x,y \\right)} + h{\\left(t,x,y \\right)} u{\\left(t,x,y \\right)} \\frac{\\partial}{\\partial y} v{\\left(t,x,y \\right)} + h{\\left(t,x,y \\right)} v{\\left(t,x,y \\right)} \\frac{\\partial}{\\partial y} u{\\left(t,x,y \\right)} + \\frac{981 h{\\left(t,x,y \\right)} \\frac{\\partial}{\\partial x} B{\\left(t,x,y \\right)}}{100} + \\frac{981 h{\\left(t,x,y \\right)} \\frac{\\partial}{\\partial x} h{\\left(t,x,y \\right)}}{100} + h{\\left(t,x,y \\right)} \\frac{\\partial}{\\partial t} u{\\left(t,x,y \\right)} + u^{2}{\\left(t,x,y \\right)} \\frac{\\partial}{\\partial x} h{\\left(t,x,y \\right)} + u{\\left(t,x,y \\right)} v{\\left(t,x,y \\right)} \\frac{\\partial}{\\partial y} h{\\left(t,x,y \\right)} + u{\\left(t,x,y \\right)} \\frac{\\partial}{\\partial t} h{\\left(t,x,y \\right)}",
+    "\\frac{\\sqrt{u^{2}{\\left(t,x,y \\right)} + v^{2}{\\left(t,x,y \\right)}} v{\\left(t,x,y \\right)}}{125} + h{\\left(t,x,y \\right)} u{\\left(t,x,y \\right)} \\frac{\\partial}{\\partial x} v{\\left(t,x,y \\right)} + h{\\left(t,x,y \\right)} v{\\left(t,x,y \\right)} \\frac{\\partial}{\\partial x} u{\\left(t,x,y \\right)} + 2 h{\\left(t,x,y \\right)} v{\\left(t,x,y \\right)} \\frac{\\partial}{\\partial y} v{\\left(t,x,y \\right)} + \\frac{981 h{\\left(t,x,y \\right)} \\frac{\\partial}{\\partial y} B{\\left(t,x,y \\right)}}{100} + \\frac{981 h{\\left(t,x,y \\right)} \\frac{\\partial}{\\partial y} h{\\left(t,x,y \\right)}}{100} + h{\\left(t,x,y \\right)} \\frac{\\partial}{\\partial t} v{\\left(t,x,y \\right)} + u{\\left(t,x,y \\right)} v{\\left(t,x,y \\right)} \\frac{\\partial}{\\partial x} h{\\left(t,x,y \\right)} + v^{2}{\\left(t,x,y \\right)} \\frac{\\partial}{\\partial y} h{\\left(t,x,y \\right)} + v{\\left(t,x,y \\right)} \\frac{\\partial}{\\partial t} h{\\left(t,x,y \\right)}"
+  ],
+  "bed_time_latex": "\\frac{3 \\frac{\\partial}{\\partial t} B{\\left(t,x,y \\right)}}{5}",
+  "bed_flux_latex": [
+    "\\begin{cases} \\frac{27 \\sqrt{1199} \\left(- 3 \\frac{\\partial}{\\partial x} B{\\left(t,x,y \\right)} + \\frac{u{\\left(t,x,y \\right)}}{\\sqrt{u^{2}{\\left(t,x,y \\right)} + v^{2}{\\left(t,x,y \\right)}}}\\right) \\left(\\frac{32000 u^{2}{\\left(t,x,y \\right)}}{97119} + \\frac{32000 v^{2}{\\left(t,x,y \\right)}}{97119} - \\frac{47}{1000}\\right)^{\\frac{3}{2}}}{500000} & \\text{for}\\: \\frac{32000 u^{2}{\\left(t,x,y \\right)}}{97119} + \\frac{32000 v^{2}{\\left(t,x,y \\right)}}{97119} > \\frac{47}{1000} \\\\0 & \\text{otherwise} \\end{cases}",
+    "\\begin{cases} \\frac{27 \\sqrt{1199} \\left(- 3 \\frac{\\partial}{\\partial y} B{\\left(t,x,y \\right)} + \\frac{v{\\left(t,x,y \\right)}}{\\sqrt{u^{2}{\\left(t,x,y \\right)} + v^{2}{\\left(t,x,y \\right)}}}\\right) \\left(\\frac{32000 u^{2}{\\left(t,x,y \\right)}}{97119} + \\frac{32000 v^{2}{\\left(t,x,y \\right)}}{97119} - \\frac{47}{1000}\\right)^{\\frac{3}{2}}}{500000} & \\text{for}\\: \\frac{32000 u^{2}{\\left(t,x,y \\right)}}{97119} + \\frac{32000 v^{2}{\\left(t,x,y \\right)}}{97119} > \\frac{47}{1000} \\\\0 & \\text{otherwise} \\end{cases}"
+  ],
+  "bed_equation": "bed_time + div(bed_flux)=0",
+  "stability_scope": "bounded wet finite-volume tests are separate; no active-bed PDE stability certification"
+}

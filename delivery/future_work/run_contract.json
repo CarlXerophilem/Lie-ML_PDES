@@ -1,0 +1,234 @@
+{
+  "id": "wku-future-work-20261206",
+  "mode": "full-automatic",
+  "objective": "Carry out the three dissertation future-work tracks and test an exact, restricted (2+1)D SVE generator kernel separately from numerical stability and field identification.",
+  "deliverables": "Versioned local research files, executable checks, measured-data inference receipts, and qualified manuscript integration only.",
+  "permissions": {
+    "local_writes": true,
+    "public_read_only_downloads": true,
+    "paid_compute": false,
+    "external_mutations": false
+  },
+  "hard_caps": [],
+  "status": "qualified_release",
+  "gates": {
+    "critical": "Exact anchored determinant/normal form, local graph scope, and jump conditions tied to a named weak extension.",
+    "ibvp": "Documented closures and walls, manufactured wet positivity, water/sediment mass budgets, lake at rest, refinement; qualify any missing FV/DG comparisons.",
+    "data": "Pinned input hashes, observation operators and field alignment checks, held-out runs or forcing groups, classical and learned controls; reject PDE identification if data gates fail.",
+    "kernel": "Exact generators and non-classification scope; distinguish numerical and structural stability; no promotion from aggregate fits."
+  },
+  "task_dag": [
+    {
+      "id": "critical",
+      "depends_on": [],
+      "cpu": "light",
+      "stop_rule": "Report unproved jumps and outside critical slice as open",
+      "state": "qualified"
+    },
+    {
+      "id": "ibvp",
+      "depends_on": [],
+      "cpu": "one bounded local CPU lease",
+      "stop_rule": "No claim beyond tested wet regime or absent DG comparison",
+      "state": "qualified"
+    },
+    {
+      "id": "data",
+      "depends_on": [],
+      "cpu": "one bounded local CPU lease, serialized with IBVP if heavy",
+      "stop_rule": "No staged inputs pretending to be field measurements",
+      "state": "qualified"
+    },
+    {
+      "id": "kernel",
+      "depends_on": [
+        "critical",
+        "ibvp",
+        "data"
+      ],
+      "cpu": "light",
+      "stop_rule": "Fail closed if certification or field identification unavailable",
+      "state": "accepted"
+    },
+    {
+      "id": "review",
+      "depends_on": [
+        "kernel"
+      ],
+      "cpu": "light",
+      "stop_rule": "Reject absent or unreviewed claims",
+      "state": "accepted"
+    }
+  ],
+  "claims": [
+    {
+      "id": "K1",
+      "verdict": "accepted",
+      "evidence": [
+        "kernel.md",
+        "kernel.json"
+      ],
+      "scope": "exact five shared parameter-independent affine interior generators across E2 and the two-template family; fixed tuples/unrestricted excluded"
+    },
+    {
+      "id": "K2",
+      "verdict": "accepted",
+      "evidence": [
+        "kernel.md",
+        "kernel.json"
+      ],
+      "scope": "frequency- and time-uniform linear L2 estimate at fixed wet moving flat-bed E2 base, f=0, plane or periodic"
+    },
+    {
+      "id": "C1",
+      "verdict": "accepted",
+      "evidence": [
+        "critical.md",
+        "critical.json"
+      ],
+      "scope": "anchored f=0 normal form and node resonance loci with two order-two case studies; no higher-order obstruction catalog"
+    },
+    {
+      "id": "C2",
+      "verdict": "accepted",
+      "evidence": [
+        "critical.md",
+        "critical.json"
+      ],
+      "scope": "local stationary jump in continuous-bed depth-conservative momentum extension; not selected by an IBVP"
+    },
+    {
+      "id": "I1",
+      "verdict": "qualified",
+      "evidence": [
+        "ibvp.md",
+        "ibvp.json",
+        "test_ibvp.py"
+      ],
+      "scope": "wet rectangular tested finite-volume fixtures only; no matched external FV/DG comparison or coupled entropy certificate"
+    },
+    {
+      "id": "D1",
+      "verdict": "qualified",
+      "evidence": [
+        "flume.md",
+        "flume.json",
+        "flume_fields.json",
+        "test_flume.py"
+      ],
+      "scope": "24 corrected same-apparatus measured outlet runs, configuration holdout, no prospective claim or spatial inference"
+    },
+    {
+      "id": "D2",
+      "verdict": "qualified",
+      "evidence": [
+        "dambreak.md",
+        "dambreak.json"
+      ],
+      "scope": "12 conditional next-event bed maps holding out C/O/P configuration families, not forecasting without previous surveys"
+    },
+    {
+      "id": "D3",
+      "verdict": "rejected",
+      "evidence": [
+        "flume_fields.json",
+        "dambreak.json"
+      ],
+      "scope": "declare PDE physically identified or trained on aligned spatial observations"
+    }
+  ],
+  "sources": [
+    {
+      "id": "QM4ZOO",
+      "doi": "10.57745/QM4ZOO",
+      "version": "v1.1",
+      "status": "primary-checked",
+      "receipt": "flume_fields.json"
+    },
+    {
+      "id": "QM4ZOO_DOC",
+      "doi": "10.5194/essd-2026-197",
+      "status": "primary-checked",
+      "use": "setup, carryover between runs, collection and surface-tracer protocol"
+    },
+    {
+      "id": "KINECT",
+      "doi": "10.5281/zenodo.17777387",
+      "license": "CC-BY-4.0",
+      "status": "primary-checked",
+      "receipt": "dambreak.json",
+      "use": "source ZIP member CRC plus logged SHA-256; no whole ZIP hash claimed"
+    },
+    {
+      "id": "KINECT_DOC",
+      "doi": "10.1080/00221686.2025.2602056",
+      "status": "primary-checked",
+      "use": "figures 3-5 and Appendix B; actual sand0 files are not identically zero"
+    },
+    {
+      "id": "FV",
+      "doi": "10.1016/j.advwatres.2025.105178",
+      "status": "primary-checked",
+      "use": "method and benchmark scope, not a replay"
+    },
+    {
+      "id": "DG",
+      "doi": "10.1016/j.jcp.2026.115456",
+      "version": "arXiv:2601.09450v2",
+      "status": "primary-checked",
+      "use": "method and benchmark scope, not a replay"
+    }
+  ],
+  "gates_outcome": {
+    "shared_kernel": "pass",
+    "flat_bed_linear_E2": "pass",
+    "local_critical": "pass_scoped",
+    "bounded_fv_internal": "pass_scoped",
+    "external_fv_dg": "not_run_matched_problem_not_established",
+    "measured_predictive_controls": "run_and_reviewed",
+    "spatial_PDE_admission": "reject_missing_synchronized_states",
+    "nonlinear_or_annular_stability": "not_established"
+  },
+  "review": "review.md",
+  "executed": [
+    "python delivery/future_work/critical.py",
+    "python delivery/future_work/ibvp.py",
+    "python delivery/future_work/flume.py",
+    "python delivery/future_work/dambreak_fetch.py",
+    "python delivery/future_work/dambreak.py",
+    "python delivery/future_work/verify_kernel.py",
+    "python -m unittest discover -s delivery/future_work -v (12 passed)",
+    "bash delivery/build_pdfs.sh"
+  ],
+  "receipt_sha256": {
+    "critical.json": "bb41e2e0ae3b98d72092c352d98a0297d6842f4bebdebe7890e056ac6993922b",
+    "dambreak.json": "56ba7dc7d8049c2e2c76c93e8e9f10684dd2adb0ace644e8fbf2c45efcbb08c6",
+    "example_e2.json": "9b384695342517f51296664b7d2ef8d2621418cc46c42b5dea500a1ea6819673",
+    "example_shields.json": "ab8a57189bdcf7f675c423563f6167f26efcbc4da3b8f2d1f3f1af7ee142b28e",
+    "flume.json": "da673fe6243e324f25ce3e6faa1c192345ee9df74b5591211e5a795fa2038690",
+    "ibvp.json": "9838c7c2c530b2696e435957d014e50c454f8b41c47c29d9df52dc9c6a5f408e",
+    "kernel.json": "e0e02d44421e55d8165b1cd5ee2161b1d3c7070a86f0143317a8b6bd5c734ebc"
+  },
+  "build": {
+    "command": "bash delivery/build_pdfs.sh build/future-work-pdf",
+    "outputs": {
+      "draft/dissertation_wku_compact.tex": "d09c7f58560ddc0e8b00b1a6dcd35ce1e49e52ab72fe8ebe6a1a936e344557f8",
+      "draft/dissertation_wku_compact.pdf": "fa6dd17328104cd1b7fe66e1c0d3e447b3f18bdd3b8f156d5c2160a735def8e7"
+    },
+    "final_log": "build/future-work-pdf/draft/dissertation_wku_compact-4.txt",
+    "existing_warning": "PGFPlots historical plot domain restriction uses natural log basis; visual check retained original data.",
+    "rendered_pages_checked": [
+      3,
+      39,
+      40,
+      58,
+      59
+    ]
+  },
+  "other_checks": [
+    "manual E2 and Shields CLI example invocations passed",
+    "CLI rejected measured outlet receipt as coefficient input (exit 2)",
+    "node --test web-demo/math.test.cjs web-demo/workflow.test.cjs (6 passed)",
+    "python delivery/verify_planar.py (42 checks, zero failures)"
+  ]
+}

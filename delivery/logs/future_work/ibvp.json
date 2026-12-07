@@ -1,0 +1,292 @@
+{
+  "track": "bounded_wet_ibvp",
+  "result": "pass",
+  "all_external_benchmark_gates_passed": false,
+  "external_benchmarks": {
+    "Burger_et_al_FV": "not run: different model and solver",
+    "Ersing_Winters_DG": "not run: different model and solver"
+  },
+  "python": "3.14.2",
+  "numpy": "2.3.5",
+  "solver_sha256": "98971eb602f53fbf4c7ade6f1d3b5a6e378bddffb52098e3a6a1e3d4418f315f",
+  "parameters": {
+    "g": 9.81,
+    "porosity": 0.4,
+    "drag": 0.008,
+    "density_ratio": 2.65,
+    "grain_m": 0.0015,
+    "theta_critical": 0.047,
+    "bedload_coeff": 8.0,
+    "slope_coeff": 3.0
+  },
+  "domain_m": [
+    4.0,
+    3.0
+  ],
+  "gates": {
+    "wet_positive": true,
+    "wall_fluxes_exactly_zero": true,
+    "budgets_close": true,
+    "lake_at_rest": true,
+    "naive_lf_erodes_lake": true,
+    "unforced_transport_active": true,
+    "refinement_rms_decreases_all_components": true,
+    "frozen_diffusion_refines": true,
+    "timestep_limits_respected": true
+  },
+  "lake_at_rest": {
+    "steps": 65,
+    "dt_min_s": 0.007613841333817151,
+    "dt_max_s": 0.01863103372915913,
+    "min_depth_m": 0.26025631651190734,
+    "max_froude": 4.984048810202402e-16,
+    "min_active_cell_fraction": 0.0,
+    "max_active_cell_fraction": 0.0,
+    "max_bed_change_m": 0.0,
+    "max_hydro_source_cfl": 0.35,
+    "max_frozen_diffusion_cfl": 0.0,
+    "initial_water_m3": 3.7200000000000006,
+    "initial_solid_bed_m3": 1.0080000000000002,
+    "integrated_water_source_m3": 0.0,
+    "integrated_solid_bed_source_m3": 0.0,
+    "max_water_budget_defect_m3": 0.0,
+    "max_solid_bed_budget_defect_m3": 0.0,
+    "max_wall_water_flux_m2_s": 0.0,
+    "max_wall_sediment_flux_m2_s": 0.0,
+    "max_abs_state_change": {
+      "h_m": 5.551115123125783e-17,
+      "hu_m2_s": 1.9466684848665332e-16,
+      "hv_m2_s": 2.0488597897078397e-16,
+      "bed_m": 0.0
+    },
+    "naive_bed_lf_negative_control_max_tendency_m_s": 0.18812930986992155
+  },
+  "unforced": {
+    "steps": 59,
+    "dt_min_s": 0.007861158402949098,
+    "dt_max_s": 0.008942330741000811,
+    "min_depth_m": 0.2110490364388743,
+    "max_froude": 0.4553803811088134,
+    "min_active_cell_fraction": 0.22135416666666666,
+    "max_active_cell_fraction": 0.8229166666666666,
+    "max_bed_change_m": 0.00012669759672445657,
+    "max_hydro_source_cfl": 0.3497009850615338,
+    "max_frozen_diffusion_cfl": 0.0016165765756776772,
+    "initial_water_m3": 4.199999999999999,
+    "initial_solid_bed_m3": 0.864,
+    "integrated_water_source_m3": 0.0,
+    "integrated_solid_bed_source_m3": 0.0,
+    "max_water_budget_defect_m3": 8.881784197001252e-16,
+    "max_solid_bed_budget_defect_m3": 0.0,
+    "max_wall_water_flux_m2_s": 0.0,
+    "max_wall_sediment_flux_m2_s": 0.0,
+    "half_cfl_run": {
+      "steps": 118,
+      "dt_min_s": 0.0026392933023099974,
+      "dt_max_s": 0.004488729908365447,
+      "min_depth_m": 0.21152583006578124,
+      "max_froude": 0.4551611654891237,
+      "min_active_cell_fraction": 0.21354166666666666,
+      "max_active_cell_fraction": 0.8229166666666666,
+      "max_bed_change_m": 0.0001250389747473879,
+      "max_hydro_source_cfl": 0.1748659630608965,
+      "max_frozen_diffusion_cfl": 0.0008067527730226891,
+      "initial_water_m3": 4.199999999999999,
+      "initial_solid_bed_m3": 0.864,
+      "integrated_water_source_m3": 0.0,
+      "integrated_solid_bed_source_m3": 0.0,
+      "max_water_budget_defect_m3": 8.881784197001252e-16,
+      "max_solid_bed_budget_defect_m3": 0.0,
+      "max_wall_water_flux_m2_s": 0.0,
+      "max_wall_sediment_flux_m2_s": 0.0
+    },
+    "half_cfl_max_abs_difference": {
+      "h_m": 0.002462679894244868,
+      "hu_m2_s": 0.0011690715324017276,
+      "hv_m2_s": 0.0012611786357141636,
+      "bed_m": 1.7971890872853225e-06
+    }
+  },
+  "manufactured": [
+    {
+      "grid": [
+        16,
+        12
+      ],
+      "stats": {
+        "steps": 31,
+        "dt_min_s": 0.012815838418072933,
+        "dt_max_s": 0.016675825200902897,
+        "min_depth_m": 0.3114093734775245,
+        "max_froude": 0.4468714465787058,
+        "min_active_cell_fraction": 0.6354166666666666,
+        "max_active_cell_fraction": 0.8125,
+        "max_bed_change_m": 0.004322317415620502,
+        "max_hydro_source_cfl": 0.3497350407099269,
+        "max_frozen_diffusion_cfl": 0.000703018647366864,
+        "initial_water_m3": 4.199999999999999,
+        "initial_solid_bed_m3": 0.864,
+        "integrated_water_source_m3": -6.151227427206812e-18,
+        "integrated_solid_bed_source_m3": -1.804641825887874e-20,
+        "max_water_budget_defect_m3": 8.94329647127332e-16,
+        "max_solid_bed_budget_defect_m3": 2.2202575282201512e-16,
+        "max_wall_water_flux_m2_s": 0.0,
+        "max_wall_sediment_flux_m2_s": 0.0
+      },
+      "rms": {
+        "h_m": 0.0071215037181359825,
+        "hu_m2_s": 0.02728853402834705,
+        "hv_m2_s": 0.022020196268341355,
+        "bed_m": 2.61002997975591e-05
+      },
+      "order_from_previous": null
+    },
+    {
+      "grid": [
+        32,
+        24
+      ],
+      "stats": {
+        "steps": 61,
+        "dt_min_s": 0.005757539082822061,
+        "dt_max_s": 0.008401718513035514,
+        "min_depth_m": 0.32023783267497996,
+        "max_froude": 0.4520999878004215,
+        "min_active_cell_fraction": 0.7369791666666666,
+        "max_active_cell_fraction": 0.8177083333333334,
+        "max_bed_change_m": 0.004470954732066684,
+        "max_hydro_source_cfl": 0.34916442483792653,
+        "max_frozen_diffusion_cfl": 0.0015174183045871853,
+        "initial_water_m3": 4.199999999999999,
+        "initial_solid_bed_m3": 0.864,
+        "integrated_water_source_m3": -6.308298970091771e-18,
+        "integrated_solid_bed_source_m3": 1.044803757383132e-22,
+        "max_water_budget_defect_m3": 1.78169107569244e-15,
+        "max_solid_bed_budget_defect_m3": 4.519725640258308e-21,
+        "max_wall_water_flux_m2_s": 0.0,
+        "max_wall_sediment_flux_m2_s": 0.0
+      },
+      "rms": {
+        "h_m": 0.003779050573827137,
+        "hu_m2_s": 0.014473097154012645,
+        "hv_m2_s": 0.011572080245097819,
+        "bed_m": 1.4364063556594305e-05
+      },
+      "order_from_previous": {
+        "h_m": 0.9141580751190768,
+        "hu_m2_s": 0.914921210648755,
+        "hv_m2_s": 0.9281790952557646,
+        "bed_m": 0.8616024365972755
+      }
+    },
+    {
+      "grid": [
+        64,
+        48
+      ],
+      "stats": {
+        "steps": 121,
+        "dt_min_s": 0.003827265963141091,
+        "dt_max_s": 0.004202297262558067,
+        "min_depth_m": 0.3250278764997928,
+        "max_froude": 0.4532179905002042,
+        "min_active_cell_fraction": 0.7607421875,
+        "max_active_cell_fraction": 0.8151041666666666,
+        "max_bed_change_m": 0.004503397348214297,
+        "max_hydro_source_cfl": 0.3479328162508037,
+        "max_frozen_diffusion_cfl": 0.003105993044294846,
+        "initial_water_m3": 4.199999999999999,
+        "initial_solid_bed_m3": 0.864,
+        "integrated_water_source_m3": -7.116794947024212e-18,
+        "integrated_solid_bed_source_m3": 1.289774885307706e-21,
+        "max_water_budget_defect_m3": 8.952952146471495e-16,
+        "max_solid_bed_budget_defect_m3": 2.220463134359459e-16,
+        "max_wall_water_flux_m2_s": 0.0,
+        "max_wall_sediment_flux_m2_s": 0.0
+      },
+      "rms": {
+        "h_m": 0.0019478360029165746,
+        "hu_m2_s": 0.007448267705083654,
+        "hv_m2_s": 0.005928076466094725,
+        "bed_m": 7.499656537225333e-06
+      },
+      "order_from_previous": {
+        "h_m": 0.9561516103121164,
+        "hu_m2_s": 0.958396850617481,
+        "hv_m2_s": 0.965012270437589,
+        "bed_m": 0.937567510678195
+      }
+    },
+    {
+      "grid": [
+        128,
+        96
+      ],
+      "stats": {
+        "steps": 243,
+        "dt_min_s": 0.0017918968813869784,
+        "dt_max_s": 0.0020898058414197075,
+        "min_depth_m": 0.325006971385682,
+        "max_froude": 0.4535232955335596,
+        "min_active_cell_fraction": 0.7777506510416666,
+        "max_active_cell_fraction": 0.8138020833333334,
+        "max_bed_change_m": 0.004509010406230848,
+        "max_hydro_source_cfl": 0.3454475098130784,
+        "max_frozen_diffusion_cfl": 0.006224789094487944,
+        "initial_water_m3": 4.199999999999999,
+        "initial_solid_bed_m3": 0.864,
+        "integrated_water_source_m3": -7.058253720844184e-18,
+        "integrated_solid_bed_source_m3": -7.489212213079937e-23,
+        "max_water_budget_defect_m3": 8.951522591778572e-16,
+        "max_solid_bed_budget_defect_m3": 2.220447331744806e-16,
+        "max_wall_water_flux_m2_s": 0.0,
+        "max_wall_sediment_flux_m2_s": 0.0
+      },
+      "rms": {
+        "h_m": 0.0009892253049387078,
+        "hu_m2_s": 0.0037777938651830482,
+        "hv_m2_s": 0.0029999734620389036,
+        "bed_m": 3.822582582710615e-06
+      },
+      "order_from_previous": {
+        "h_m": 0.9775011652803353,
+        "hu_m2_s": 0.9793609436544418,
+        "hv_m2_s": 0.9826143184441968,
+        "bed_m": 0.9722768560542094
+      }
+    }
+  ],
+  "standalone_frozen_mobility_diffusion": [
+    {
+      "grid": [
+        16,
+        12
+      ],
+      "steps": 33,
+      "rms_m": 0.0014923861459269104,
+      "frozen_diffusion_cfl": 0.029090909090909098,
+      "order_from_previous": null
+    },
+    {
+      "grid": [
+        32,
+        24
+      ],
+      "steps": 129,
+      "rms_m": 0.0003811111567664386,
+      "frozen_diffusion_cfl": 0.02976744186046512,
+      "order_from_previous": 1.9693371247634608
+    },
+    {
+      "grid": [
+        64,
+        48
+      ],
+      "steps": 513,
+      "rms_m": 9.577969786311862e-05,
+      "frozen_diffusion_cfl": 0.029941520467836262,
+      "order_from_previous": 1.992420052956374
+    }
+  ],
+  "scope": "Wet rectangular smooth-flow experiment; stepped-bed lake only, no shock, dry, entropy or field certification."
+}

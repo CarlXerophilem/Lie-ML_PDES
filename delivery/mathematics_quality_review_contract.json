@@ -1,0 +1,55 @@
+{
+  "objective": "Audit the mathematical correctness, completeness, exposition and evidence boundaries of the compact dissertation after the follow-up additions.",
+  "scope": [
+    "draft/dissertation_wku_compact.tex",
+    "draft/dissertation_wku_compact.pdf",
+    "delivery/VERIFICATION.md",
+    "delivery/future_work/"
+  ],
+  "non_claims": [
+    "Not a formal verification of every identity",
+    "Not journal acceptance or a comprehensive priority search",
+    "Do not edit or rebuild the manuscript in place"
+  ],
+  "permissions": {
+    "local_review_writes_only": true,
+    "public_primary_source_reads_only": true,
+    "paid_compute": false
+  },
+  "hard_caps": [],
+  "acceptance": [
+    "Anchor each finding to a claim and source lines",
+    "Reproduce concrete counterexamples and computations when feasible",
+    "Separate proof gaps, false statements and style",
+    "Record which proof components and sources were not checked"
+  ],
+  "tasks": [
+    "Core 1+1D proofs and classification",
+    "Planar critical, numerical and follow-up mathematics",
+    "Sources, numerical/empirical provenance and cross-document mathematical communication",
+    "Independent challenge and synthesis"
+  ],
+  "status": "targeted_audit_delivered",
+  "verdict": "substantive revision before submission; core model-specific contributions retain a repair path",
+  "audit_outputs": [
+    "delivery/mathematics_quality_review.md",
+    "delivery/check_mathematics_quality.py"
+  ],
+  "read_only_verified": {
+    "draft/dissertation_wku_compact.tex": "d09c7f58560ddc0e8b00b1a6dcd35ce1e49e52ab72fe8ebe6a1a936e344557f8",
+    "draft/dissertation_wku_compact.pdf": "fa6dd17328104cd1b7fe66e1c0d3e447b3f18bdd3b8f156d5c2160a735def8e7"
+  },
+  "replay": {
+    "exact_witnesses": "passed",
+    "symbolic_sv2022": "exit 0",
+    "symbolic_sve2026": "exit 0",
+    "verify_planar": "42 identity records, no failures",
+    "future_work_unittest": "12 passed",
+    "rendered_existing_PDF": "spot checked"
+  },
+  "coverage_limits": [
+    "No line-by-line formal proof verification",
+    "No full bibliography or originality certification",
+    "No model retraining or external solver replay"
+  ]
+}

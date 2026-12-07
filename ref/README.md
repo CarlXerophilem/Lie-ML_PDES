@@ -2,7 +2,7 @@
 
 # Cited literature and source notes
 
-This directory indexes sources cited in the [compact manuscript](../draft/dissertation_wku_compact.tex), [Madrid defense](../draft/defense_wku_madrid.tex), and [`@delivery` user manual](../delivery/README.md). The PDF filenames use full titles. Publisher links retain citation coverage where a bundled copy is unavailable. The [literature verification record](Literature%20Verification%20and%20Source%20Boundaries.md) gives the checks and limits of attribution, including the final 20-entry dissertation bibliography audit (27 November 2026).
+This directory indexes sources cited in the [compact manuscript](../draft/dissertation_wku_compact.tex), [Madrid defense](../draft/defense_wku_madrid.tex), and [`@delivery` user manual](../delivery/README.md). The PDF filenames use full titles. Publisher links retain citation coverage where a bundled copy is unavailable. The [literature verification record](Literature%20Verification%20and%20Source%20Boundaries.md) gives the checks and limits of attribution, including the archived 20-entry dissertation bibliography audit (27 November 2026).
 
 | Key | Full title and source | Repository access |
 |---|---|---|
@@ -49,15 +49,17 @@ This directory indexes sources cited in the [compact manuscript](../draft/disser
 | `bihlo2020` | [Lie Symmetries of Two-Dimensional Shallow Water Equations with Variable Bottom Topography](https://arxiv.org/abs/1911.02097), *Chaos* 30(7):073132 (2020) | Linked · `doi:10.1063/5.0007274` · 2D shallow-water group classification |
 | `dorodnitsyn2023` | [Symmetries, Conservation Laws and Difference Schemes of the (1+2)-Dimensional Shallow Water Equations in Lagrangian Coordinates](https://arxiv.org/abs/2012.04410), *CNSNS* 119:107119 (2023) | Linked · `doi:10.1016/j.cnsns.2023.107119` · 2D Lagrangian shallow water & relabelling |
 | `maldonado2018` | [Quasi-Two-Layer Morphodynamic Model for Bedload-Dominated Problems: Bed Slope-Induced Morphological Diffusion](https://arxiv.org/abs/1607.05820), *R. Soc. Open Sci.* 5:172018 (2018) | Linked · `doi:10.1098/rsos.172018` · Analytical bed-slope diffusion & Lee (1993) flume |
-| `ersing2026` | [A New Class of Entropy Stable Fluctuations for the Discontinuous Galerkin Method with Application to the Saint-Venant-Exner Model](https://arxiv.org/abs/2601.09450), *J. Comput. Phys.* (2026) | Linked · `doi:10.1016/j.jcp.2026.115456` · High-order SVE DG benchmark |
-| `goeury2025` | [Bayesian Inference of Numerical Modeling-Based Morphodynamics: Application to a Dam-Break over a Mobile Bed Experiment](https://arxiv.org/abs/2503.21789), *Comput. Geosci.* (2025) | Linked · `doi:10.1007/s10596-025-10400-7` · Lab mobile-bed experiment & NN-emulator inverse inference |
+| `ersing2026` | [A New Class of Entropy Stable Fluctuations for the Discontinuous Galerkin Method with Application to the Saint-Venant-Exner Model](https://arxiv.org/abs/2601.09450), *J. Comput. Phys.* 569(Part 1):115456 (2027) | Linked · `doi:10.1016/j.jcp.2026.115456` · High-order SVE DG benchmark |
+| `goeury2025` | [Bayesian Inference of Numerical Modeling-Based Morphodynamics: Application to a Dam-Break over a Mobile Bed Experiment](https://arxiv.org/abs/2503.21789), *Comput. Geosci.* 30:2 (2026; online 2025) | Linked · `doi:10.1007/s10596-025-10400-7` · Lab mobile-bed experiment & NN-emulator inverse inference |
 | `cao2026` | [An Adaptive-Horizon Graph Neural Operator for Coupled Surrogate Morphodynamic Modelling](https://arxiv.org/abs/2610.22432), 2026 | Linked · Bump, Yen bend, & Waiho River morphodynamic GNO surrogate |
 | `otto2025` | [A Unified Framework to Enforce, Discover, and Promote Symmetry in Machine Learning](https://jmlr.org/papers/v26/24-1315.html), *J. Mach. Learn. Res.* 26(248), 1–83 (2025) | [PDF](A%20Unified%20Framework%20to%20Enforce%2C%20Discover%2C%20and%20Promote%20Symmetry%20in%20Machine%20Learning.pdf) · Lie-derivative operator duality & nuclear-norm symmetry promotion |
 
+| `johannot2026` | [Flume experimental data for the study of morphological response of alpine gravel-bed rivers to flow and sediment forcing](https://doi.org/10.57745/QM4ZOO), Recherche Data Gouv, v1.1 (2026) | Measured flume outlet tables and field-admission audit |
+| `segovia2025data` | [Experimental characterization of bed evolution and water surface elevation by consecutive dambreaks using Kinect device](https://doi.org/10.5281/zenodo.17777387), Zenodo, version 2 (2025) | Conditional next-event bed-map holdouts |
 
 ## DOI and lawful PDF acquisition
 
-[DOI inventory](doi_inventory.json) enumerates the 14 explicit DOIs in the current dissertation, and two additional DOI-linked related-work references. It records existing PDF paths and SHA-256 hashes, publisher or author links, and missing copies. Seven of the dissertation's DOI references already have a local version (two are books; some are author preprints). Seven are link-only. The original Exner scan is retained separately and has no DOI in the bibliography.
+[DOI inventory](doi_inventory.json) records 14 explicit DOIs in the November bibliography snapshot and two additional DOI-linked related-work references. It records existing PDF paths and SHA-256 hashes, publisher or author links, and missing copies. Seven of the dissertation's DOI references already have a local version (two are books; some are author preprints). Seven are link-only. The original Exner scan is retained separately and has no DOI in the bibliography.
 
 To obtain available open PDFs for private reading on a machine with public Internet access:
 

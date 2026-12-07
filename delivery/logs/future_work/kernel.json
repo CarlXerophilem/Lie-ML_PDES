@@ -1,0 +1,47 @@
+{
+  "affine": {
+    "unknowns": 56,
+    "cubic_rank": 50,
+    "stacked_rank": 51,
+    "m_witnesses": [
+      3,
+      1
+    ],
+    "cubic_and_linear_jet_samples": [
+      20,
+      20
+    ],
+    "generators": [
+      "time_translation",
+      "x_translation",
+      "y_translation",
+      "bed_shift",
+      "rotation"
+    ],
+    "certificate_type": "exact rational on-shell jet upper bound plus finite transformation proof",
+    "scope": "shared parameter-independent affine fields, not fixed-tuple or unrestricted completeness"
+  },
+  "fourier": {
+    "scope": "linearized E2, f=0, constant h>0 and nonzero velocity on a flat bed, R2 or periodic",
+    "finite_wavenumber_samples": 180,
+    "seed": 7361,
+    "max_nonnegative_real_part": 0.0,
+    "max_observed_norm_over_proved_bound": 0.9936706251409636,
+    "backward_diffusion_control_growth": 36271.89331702068
+  },
+  "closure_consistency": {
+    "exact_symbolic_lake_at_rest": true,
+    "fv_mobility_cases": 4,
+    "max_sampled_flux_difference": 4.336808689942018e-19
+  },
+  "python": "3.14.2",
+  "numpy": "2.3.5",
+  "sympy": "1.14.0",
+  "implementations_sha256": {
+    "verify_kernel.py": "dd771761e50fe5e73946878ac9cf7ea3300201aa8ef973c2f9ec503d50546d6a",
+    "kernel.py": "e7583b0c123c54a9f7f2fc49b5659444b2d104c077e30afe1f7d58e01ba588ff",
+    "ibvp.py": "98971eb602f53fbf4c7ade6f1d3b5a6e378bddffb52098e3a6a1e3d4418f315f",
+    "e2_params.json": "6c2f878fe60a82496f8a94650cc947a410b68e848c031d7e13623acd62f530b3",
+    "shields_params.json": "3431c91586de71e76ffd63377a8912a03a1905c2f00a1ba2b84caf57783f3b20"
+  }
+}
