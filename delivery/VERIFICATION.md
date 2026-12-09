@@ -7,6 +7,13 @@ revised proof boundaries and links the new observation-only inverse replay.
 The earlier inverse receipt remains a historical, clean-reference-normalized
 comparison at the fitted gauges.
 
+The [compact audit disposition](thesis_math_audit.md#correction-disposition)
+identifies the current proof and reporting corrections. The scalar unrestricted
+certificate groups the actual $P$ and $M$ jet rows (including $m=5$ before
+affine restriction); its applicability is checked against the exact built-in
+equations and positive chart. A model name alone does not authorize it.
+The printed and compatible bed reconstructions remain distinct.
+
 The [follow-up research package](future_work/README.md) separately verifies
 the shared planar generator kernel and parts of the anchored non-saddle and
 local jump analysis. It also reports tests of a wet rectangular FV candidate
@@ -24,6 +31,9 @@ From a fresh clone, with Python 3.10 or later and without the optimization flag
 python -m pip install -e .
 lie-reduce --model E1 --subalgebra X1 --output build/E1.json
 bash delivery/reproduce_all.sh
+python -B delivery/check_thesis_math_audit.py
+python -B delivery/check_thesis_scalar_resonances.py --repo-m5
+python -B delivery/emit_compact_receipt_macros.py --check
 ```
 
 The default replay writes independent reports beneath `build/reproduction/`:
@@ -39,9 +49,34 @@ not used to silently substitute for current symbolic verification.
 ```sh
 # Build the published manuscripts
 bash delivery/build_pdfs.sh
+# Rebuild only the dissertation without updating archived outputs:
+bash delivery/build_pdfs.sh --compact-only
 ```
 
-The symbolic entries use the standard library and SymPy and write final expressions and check summaries. The numerical entries use NumPy and SciPy. Wall times depend on the host. The PDF build requires pdfLaTeX, Beamer, Standalone, PGF/TikZ and Latin Modern. It builds the two vector figures independently, then makes three passes on each document. [Run logs](logs/) record the observed outcomes.
+The symbolic entries use the standard library and SymPy. The numerical entries
+use NumPy and SciPy. Wall times depend on the host. The PDF build checks the
+receipt-derived tables and the associated frozen plot data before running LaTeX.
+If updating the JSON receipts deliberately, regenerate the associated plots
+and run `python delivery/emit_compact_receipt_macros.py` before building; do not
+silently overwrite the publication values. The full build handles the vector
+figures, compact dissertation and Madrid defense; `--compact-only` leaves the
+other snapshots in place. The sources require pdfLaTeX, PGF/TikZ and Latin
+Modern (plus Standalone and Beamer for the full build).
+
+### Lean arithmetic subset
+
+With the installed Lean 4.33.0 toolchain:
+
+```sh
+elan run leanprover/lean4:v4.33.0 lean delivery/formal/CompactArithmetic.lean
+```
+
+The file kernel-checks three rational statements: the Laurent self-map and
+Lipschitz bounds, the regular Picard example's rational inequalities and radius,
+and the Eulerian row-weight counterexample. Its declarations use
+`decide +kernel`, not native decision or custom axioms, and print their axiom
+dependencies. This does not check the prolonged residual generator, a real
+analytic existence theorem or any floating-point continuation.
 
 The [annular proof and native replay package](annular-transcritical-theorem-20261101/README.md) carries the full derivation of the annular reduction used in the dissertation. The [research path](research_path.md) records older runs and methods.
 

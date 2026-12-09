@@ -42,6 +42,8 @@ def classify(model):
     return {
         'exceptional_exponents': roots,
         'smooth_to_affine_proved': smooth['smooth_to_affine_proved'],
+        'unrestricted_resonances': [str(v) for v in smooth['unrestricted_resonances']],
+        'unrestricted_method': smooth['unrestricted_method'],
         'stratum_hessian_checks': smooth['stratum_hessian_checks'],
         'preserved_parameters': [str(p) for p in spec.parameters],
         'bases': bases,
@@ -89,6 +91,8 @@ def run():
             name: {
                 'exceptional_exponents': list(map(str, res['exceptional_exponents'])),
                 'smooth_to_affine_proved': res['smooth_to_affine_proved'],
+                'unrestricted_resonances': res['unrestricted_resonances'],
+                'unrestricted_method': res['unrestricted_method'],
                 'stratum_hessian_checks': res['stratum_hessian_checks'],
                 'preserved_parameters': res['preserved_parameters'],
                 'bases': {

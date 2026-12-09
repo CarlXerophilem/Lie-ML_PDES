@@ -218,8 +218,87 @@ def _prove_hessian_zero(spec, exponent=None):
     return {'proved': False, 'surviving_functions': [str(f) for f in surviving_funcs]}
 
 
+def _same_scalar_chart(spec, expected):
+    return (spec.jets.independent == expected.jets.independent
+            and spec.jets.dependent == expected.jets.dependent
+            and spec.jets.jets == expected.jets.jets
+            and all(getattr(spec, key) == getattr(expected, key) for key in
+                    ('principal', 'parameters', 'conditions', 'positive', 'domain_exclusions')))
+
+
+def _unverified_scalar():
+    return {
+        'smooth_to_affine_proved': False,
+        'stratum_hessian_checks': {},
+        'strata_classification': None,
+        'unrestricted_method': 'no certificate for this equation/chart',
+    }
+
+
 def smooth_symmetries(spec, exponent=None):
-    """Derive point symmetries starting from unrestricted smooth coefficient functions on JetSpace."""
+    """Replay the positive-chart scalar proof, or try exploratory smooth elimination."""
+    if spec.name in {'P', 'M'}:
+        from .models import scalar_spec
+        from .scalar_certificate import verify_uniform_rows
+
+        if exponent is None:
+            # Do not let omitting the selector bypass the chart/rank checks.
+            power_symbols = {sym for eq in spec.equations for node in eq.atoms(sp.Pow)
+                             for sym in node.exp.free_symbols}
+            if power_symbols:
+                if len(power_symbols) != 1 or not power_symbols.issubset(spec.parameters):
+                    raise ValueError('symbolic scalar powers require a declared exponent Symbol')
+                exponent = next(iter(power_symbols))
+            else:
+                template = scalar_spec(spec.name, sp.Integer(2))
+                if not _same_scalar_chart(spec, template) or len(spec.equations) != 1:
+                    return _unverified_scalar()
+                p, q, g, k = template.positive
+                mixed = template.jets.jet(0, 1, 2)
+                # This coefficient at p=1 determines m for the registered equation.
+                coeff = sp.diff(spec.equations[0], mixed)
+                value = sp.cancel(-(coeff + g/q**2)*q/(g*k)).subs(p, 1)
+                if value.is_Rational is not True or value < 1:
+                    return _unverified_scalar()
+                if spec.equations != scalar_spec(spec.name, value).equations:
+                    return _unverified_scalar()
+                verify_uniform_rows('L' if spec.name == 'M' else 'P')
+                fixed = special_kernel(spec, degree=1)
+                expected_rank = 7 if value == 3 or (value == 1 and spec.name == 'P') else 8
+                if fixed['rank'] != expected_rank:
+                    raise ArithmeticError(f'{spec.name}: unexpected fixed-exponent rank at m={value}')
+                return {
+                    'smooth_to_affine_proved': True,
+                    'basis': fixed['basis'],
+                    'dimension': fixed['dimension'],
+                    'unrestricted_method': 'uniform scalar rows on the registered positive chart',
+                }
+
+    if exponent is not None and (not isinstance(exponent, sp.Symbol) or exponent not in spec.parameters):
+        raise ValueError('exponent must be a declared parameter Symbol; omit it for fixed-exponent equations')
+    if exponent is not None and spec.name in {'P', 'M'}:
+        template = scalar_spec(spec.name, exponent)
+        if not _same_scalar_chart(spec, template) or spec.equations != template.equations:
+            return _unverified_scalar()
+        certificate = verify_uniform_rows('L' if spec.name == 'M' else 'P')
+        strata_result = strata(spec, exponent, degree=1, exponent=True)
+        candidates = set(certificate['unrestricted_resonances'])
+        candidates.update(row['value'] for row in strata_result['strata']
+                          if row['value'].is_real is True and row['value'] >= 1)
+        # The uniform proof applies at these values, even when raw monomials coalesce.
+        # Also recompute the affine rank on each actual specialized equation.
+        for value in sorted(candidates):
+            expected_rank = 7 if value == 3 or (value == 1 and spec.name == 'P') else 8
+            actual = special_kernel(specialize(spec, {exponent: value}), degree=1)['rank']
+            if actual != expected_rank:
+                raise ArithmeticError(f'{spec.name}: unexpected rank {actual} at m={value}')
+        return {
+            'smooth_to_affine_proved': True,
+            'stratum_hessian_checks': {str(value): True for value in sorted(candidates)},
+            'strata_classification': strata_result,
+            'unrestricted_method': 'uniform scalar rows; no symbolic-power pivots to specialize',
+            'unrestricted_resonances': list(certificate['unrestricted_resonances']),
+        }
     generic_hess = _prove_hessian_zero(spec, exponent=exponent)
     if exponent is not None:
         strata_result = strata(spec, exponent, degree=1, exponent=True)

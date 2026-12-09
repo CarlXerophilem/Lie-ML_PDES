@@ -14,6 +14,7 @@ This dissertation studies Saint–Venant–Exner systems through exact symmetry 
 | [Manuscript workflow](draft/README.md) | Flowcharts connecting hypotheses, evidence, figures and slides. |
 | [Reproduction and verification](delivery/VERIFICATION.md) | Maintained entry points, hypothesis ledger, run logs and source checks. |
 | [Proof and benchmark repairs](delivery/mathematics_quality_repairs.md) | Corrected rank and saddle arguments, exact counterexamples, and the observation-only inverse replay. |
+| [Mathematical audit and correction disposition](delivery/thesis_math_audit.md) | Frozen-source counterexamples, revised uniform determining rows, proof scope, and receipt-backed numerical corrections. |
 | [Follow-up research](delivery/future_work/README.md) | Local critical points and jumps, a wet-wall prototype, and held-out tests on measured flume data. |
 | [References](ref/README.md) | Inventory of cited literature, publisher links and the literature audit. |
 | [Research path](delivery/research_path.md) | Commit chronology, past experiments, negative results and archive map. |

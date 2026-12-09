@@ -84,6 +84,7 @@
 \input{figures/planar/numbers.tex}
 \input{figures/planar/numbers_discovery.tex}
 \input{figures/planar/numbers_hardening.tex}
+\input{figures/planar/numbers_audit.tex}
 \newcommand{\doi}[1]{\href{https://doi.org/#1}{doi: #1}}
 \pagestyle{fancy}\fancyhf{}
 \renewcommand{\headrulewidth}{0pt}
@@ -160,7 +161,7 @@ I, the undersigned, hereby declare that this submission is entirely my own work,
 
 \medskip\noindent\textbf{Method.} After introducing Lie point symmetries for non-specialists, we audit coordinate compatibility among the $(1+1)$D Eulerian Saint--Venant--Exner (SVE) model $\mathcal E_1$, source scalar model $\mathcal E_P$, and compatible scalar $\mathcal E_L$. We classify parameter entry positions, reduce smooth point symmetries to finite affine determining matrices $M_i(m)$, and apply rank--nullity with real-power independence and exact specialization for all real $m\ge1$. Using a Grass-type bedload law and a downslope diffusion term, we formulate an idealized $(2+1)$D planar SVE model $\mathcal E_2$, reduce it under rotation and bed drift to $\Delta_c(r,H)H'=N(r,H)$, explain the frozen-bed unit-Froude crossing ($\mathrm{Fr}_r=1$), and prove Briot--Bouquet and Laurent solvability theorems. Supplementary benchmarks (Appendix~\ref{app:ml}) compare Chebyshev collocation against a crossing-exact neural remainder surrogate (\texttt{LNN-PINN}) forward and evaluate synthetic noisy inverse parameter estimation ($0\%$--$5\%$) and Lie equivariance.
 
-\medskip\noindent\textbf{Result.} Across all real $m\ge1$, rank--nullity proves symmetry jumps solely at $m=3$ (cubic scaling, $\dim\mathfrak g=5$ in $\mathcal E_1,\mathcal E_L,\mathcal E_P$) and, for $\mathcal E_P$ alone, at $m=1$ (Galilean boost $Y_6=t\partial_\phi$, absent from $\mathcal E_L$ and $\mathcal E_1$), with zero rank drop at $m=2$. Shared bed drift gives exact profiles for general monotone $C^2$ velocity fluxes. In the wet $(2+1)$D annular model, $\Delta_c=gH-V^2=0$ marks frozen-bed unit Froude number. At a compatible saddle ($\Delta_c=N=0$ and $\det\mathbf J_*<0$), exactly two local real-analytic depth profiles cross that level. On $\NumTestTuples$ held-out tuples ($r\in[0.85,2.0]$), 1D Chebyshev gives median sampled discrepancies of $\NumChebDiffMed$ in depth and $\NumChebZMed$ in bed elevation against a numerical ODE reference, outperforming forward \texttt{LNN-PINN} ($\NumLNNHMed$, $\NumLNNZMed$); device-dependent CPU timings are segregated in Appendix~\ref{app:ml}. The historical synthetic inverse comparison uses clean-reference normalization and scores at the fitted gauges; a separate check fits with observation-only normalization and scores at withheld midpoints. The radial representation preserves $SO(2)$ rotation invariance to roundoff. Overall, this dissertation establishes physically specified, conditionally proved, computationally checkable benchmark solution families, while corrected held-out outlet tests and a separate measured bed-map test do not support replacing classical controls with the tested nonlinear fits (Section~\ref{sec:future-work}).
+\medskip\noindent\textbf{Result.} Across all real $m\ge1$, rank--nullity proves symmetry jumps solely at $m=3$ (cubic scaling, $\dim\mathfrak g=5$ in $\mathcal E_1,\mathcal E_L,\mathcal E_P$) and, for $\mathcal E_P$ alone, at $m=1$ (Galilean boost $Y_6=t\partial_\phi$, absent from $\mathcal E_L$ and $\mathcal E_1$), with zero rank drop at $m=2$. Shared bed drift gives exact local profiles for $C^2$ velocity fluxes with $Q'(u_0)\ne0$. In the wet $(2+1)$D annular model, $\Delta_c=gH-V^2=0$ marks frozen-bed unit Froude number. At a compatible saddle ($\Delta_c=N=0$ and $\det\mathbf J_*<0$), exactly two local real-analytic depth profiles cross that level. On $\NumTestTuples$ held-out tuples ($r\in[0.85,2.0]$), 1D Chebyshev gives median sampled discrepancies of $\NumChebDiffMed$ in depth and $\NumChebZMed$ in bed elevation against a numerical ODE reference, outperforming forward \texttt{LNN-PINN} ($\NumLNNHMed$, $\NumLNNZMed$); device-dependent CPU timings are segregated in Appendix~\ref{app:ml}. The historical synthetic inverse comparison uses clean-reference normalization and scores at the fitted gauges; a separate check fits with observation-only normalization and scores at withheld midpoints. The radial representation preserves $SO(2)$ rotation invariance to roundoff. Overall, this dissertation establishes physically specified, conditionally proved, computationally checkable benchmark solution families, while corrected held-out outlet tests and a separate measured bed-map test do not support replacing classical controls with the tested nonlinear fits (Section~\ref{sec:future-work}).
 
 \medskip
 \noindent\textbf{Keywords:} Parameter-dependent Lie symmetries, rank--nullity stratification, Saint--Venant--Exner equations, Lagrangian bed reconstruction, unit-Froude crossing, Briot--Bouquet equations, Chebyshev collocation, physics-informed neural networks, inverse discovery, symmetry equivariance.
@@ -223,7 +224,7 @@ Figure~\ref{fig:workflow} summarizes our workflow: validate a compatible PDE cha
   lbl/.style={font=\tiny,inner sep=1.1pt,text=ink!85!black}]
 \node[fbox,text width=3.2cm] (pde) at (0,0) {\textbf{Compatible PDE}\\$\Delta_\mu(j^n U)=0$ on chart};
 \node[fbox,text width=3.4cm,right=5.5mm of pde] (lie) {\textbf{Determining kernel}\\$\mu\mapsto\mathfrak g_\mu=\ker\mathscr D_\mu$};
-\node[fbox,text width=3.3cm,right=5.5mm of lie] (ode) {\textbf{Regular invariant graph}\\$Q_X=0\implies\mathcal R_{\mathfrak h}[F]=0$};
+\node[fbox,text width=3.3cm,right=5.5mm of lie] (ode) {\textbf{Regular invariant graph}\\Lift from $Q_X=0$; impose $\mathcal R_{\mathfrak h}(F)=0$};
 \draw[arrs] (pde)--(lie);
 \draw[arrs] (lie)--(ode);
 
@@ -272,7 +273,7 @@ Chapter~\ref{ch:models} introduces Lie point symmetries, proves $(1+1)$D Euleria
 Before analyzing coupled shallow-water PDEs, we outline the geometric framework of Lie point symmetries~\cite{olver,oliveri} in self-contained terms for readers outside differential geometry.
 
 \paragraph{Point transformations and infinitesimal generators.}
-Consider a (generally nonlinear) system of $n$th-order PDEs in $p=d+1$ independent spacetime variables $x=(x^1,\ldots,x^p)\in\Omega\subset\mathbb R^p$ ($d$ spatial dimensions plus time) and $n_{\mathrm{dep}}$ dependent fields $U=(U^1,\ldots,U^{n_{\mathrm{dep}}}):\Omega\to\mathbb R^{n_{\mathrm{dep}}}$, defined on a local point chart $E\subset\Omega\times\mathbb R^{n_{\mathrm{dep}}}$. (Lie point-symmetry theory applies to both linear and nonlinear PDEs, and is especially valuable for nonlinear systems where linear superposition fails.) A smooth \emph{one-parameter local Lie group of point transformations} is a family of smooth invertible maps $\Phi_\varepsilon:E\to E$, written $(\tilde x,\tilde U)=\Phi_\varepsilon(x,U)$ for $|\varepsilon|<\varepsilon_0$, satisfying $\Phi_0=\mathrm{id}$ and the local group law $\Phi_{\varepsilon_1}\circ\Phi_{\varepsilon_2}=\Phi_{\varepsilon_1+\varepsilon_2}$. Geometrically, $\Phi_\varepsilon$ moves points of the $(x,U)$-space and hence deforms any solution graph $\Gamma_U=\{(x,U(x))\}$ into a new graph $\Gamma_{\tilde U_\varepsilon}=\Phi_\varepsilon(\Gamma_U)$.
+Consider a system of $n$th-order PDEs in $p=d+1$ independent spacetime variables $x\in\Omega\subset\mathbb R^p$ and $n_{\mathrm{dep}}$ dependent fields $U:\Omega\to\mathbb R^{n_{\mathrm{dep}}}$, on a local point chart $E\subset\Omega\times\mathbb R^{n_{\mathrm{dep}}}$. A smooth \emph{one-parameter local Lie group of point transformations} $\Phi_\varepsilon$ consists of local diffeomorphisms between open subsets of $E$, with $\Phi_0=\mathrm{id}$ and $\Phi_{\varepsilon_1}\circ\Phi_{\varepsilon_2}=\Phi_{\varepsilon_1+\varepsilon_2}$ wherever defined. The transformed graph $\Phi_\varepsilon(\Gamma_U)$ defines a new local field wherever its projection onto the transformed independent variables is invertible. Near the identity this holds after restricting to a neighborhood of the graph point in question.
 
 Rather than solving nonlinear finite-transformation identities directly, Sophus Lie observed that every smooth one-parameter group is determined locally by its velocity vector field at $\varepsilon=0$, called the \emph{infinitesimal generator}:
 \begin{equation}\label{eq:inf-gen}
@@ -288,7 +289,7 @@ A PDE relates not only $(x,U)$ but also partial derivatives $U_J^a=\partial_J U^
  \Delta_\mu\bigl(j^n U(x)\bigr)=0,\qquad
  \mathcal S_{\Delta_\mu}=\bigl\{q\in J^n(E):\Delta_\mu(q)=0\bigr\},
 \end{equation}
-assumed smooth and of maximal rank on $E$. By the chain rule, a point motion $(\tilde x,\tilde U)=\Phi_\varepsilon(x,U)$ induces a unique transformation of all derivatives $U_J^a$; differentiating at $\varepsilon=0$ yields the \emph{$n$th prolongation} $\pr^{(n)}X$ on $J^n(E)$, computed recursively via the total derivative $D_i=\partial_{x^i}+\sum_{a,J} U_{J+e_i}^a\partial_{U_J^a}$:
+where we restrict to regular jets of $\Delta_\mu$. By the chain rule on the graph chart, a point motion $(\tilde x,\tilde U)=\Phi_\varepsilon(x,U)$ induces a transformation of all derivatives $U_J^a$; differentiating at $\varepsilon=0$ yields the \emph{$n$th prolongation} $\pr^{(n)}X$ on $J^n(E)$, computed using $D_i=\partial_{x^i}+\sum_{a,J} U_{J+e_i}^a\partial_{U_J^a}$:
 \begin{equation}\label{eq:prolongation}
  \pr^{(n)}X=X+\sum_{a=1}^{n_{\mathrm{dep}}}\sum_{1\le|J|\le n}\eta^{a,J}\frac{\partial}{\partial U_J^a},
  \qquad \eta^{a,J}=D_J Q_X^a+\sum_{i=1}^p \xi^i U_{J+e_i}^a,
@@ -298,13 +299,13 @@ where $Q_X^a:=\eta^a-\sum_{i=1}^p\xi^i U_i^a$ is the \emph{evolutionary characte
 \paragraph{Two distinct tangency tests: equation symmetry vs.\ solution invariance.}
 A foundational point that prevents common misapplications of Lie methods is the separation between two geometric conditions (Figure~\ref{fig:orbit-geometry}):
 \begin{enumerate}
- \item \emph{Symmetry of the PDE (equation-locus tangency):} $\Phi_\varepsilon$ maps every local solution of $\Delta_\mu=0$ to another solution of $\Delta_\mu=0$ iff $\pr^{(n)}X$ is tangent to $\mathcal S_{\Delta_\mu}$, giving the \emph{linear} determining system
+ \item \emph{Symmetry of the PDE (equation-locus tangency):} We require the prolonged local flow to preserve the equation locus. This is equivalent to $\pr^{(n)}X$ being tangent to $\mathcal S_{\Delta_\mu}$ and gives the \emph{linear} determining system
  \begin{equation}\label{eq:det-op}
   \pr^{(n)}X(q)\in T_q\mathcal S_{\Delta_\mu}\ \Longleftrightarrow\
   \mathscr D_\mu X:=\left.\pr^{(n)}X(\Delta_\mu)\right|_{\Delta_\mu=0}=0,\qquad
   \keyeq{\boxed{\mathfrak g_\mu=\ker\mathscr D_\mu.}}
  \end{equation}
- Because $\pr^{(n)}X$ is linear in $(\xi^i,\eta^a)$ and their derivatives,~\eqref{eq:det-op} splits by independent free jet coordinates into an overdetermined linear PDE system for the generator coefficients, forming a Lie algebra $\mathfrak g_\mu$ under the commutator $[X,Y]=XY-YX$.
+ This condition implies preservation of local solutions. The converse follows by continuity if solution jets are dense in the locus, but need not hold otherwise. For example, the regular first-order system $u_x=0,\ u_y=xu$ has only the zero local solution by equality of mixed derivatives. The map $u\mapsto e^{\varepsilon x}u$ preserves it but its infinitesimal action on $u_x$ equals $u$ on the formal locus, where $u$ need not vanish. The classifications below use the equation-locus criterion. Prolongation is linear in the generator coefficients and their derivatives, so splitting by the free jets gives a linear determining system. The admitted fields form a Lie algebra under $[X,Y]=XY-YX$.
  \item \emph{Invariance of a specific solution (graph tangency):} A symmetry $X\in\mathfrak g_\mu$ does not by itself produce an ODE. To reduce the number of independent variables, one restricts attention to special solutions whose graphs are preserved setwise by a subalgebra $\mathfrak h\subset\mathfrak g_\mu$:
  \begin{equation}\label{eq:inv-surf}
   Q_X^a(x,U,U_{(1)})=\eta^a(x,U)-\sum_{i=1}^p\xi^i(x,U)U_i^a=0 \qquad \forall\,X\in\mathfrak h.
@@ -314,7 +315,7 @@ A foundational point that prevents common misapplications of Lie methods is the 
 \begin{example}[finite vs.\ infinite-dimensional symmetries]\label{ex:toy-lie}
 For the linear scalar advection PDE $\Delta=u_t+cu_x=0$ ($c\neq0$), the translation generator $X=\partial_t+c\partial_x$ ($\xi^t=1,\xi^x=c,\eta=0$) has zero first-order prolongation components $\eta^t=\eta^x=0$, so $\mathscr D X=\pr^{(1)}X(u_t+cu_x)=0$ identically. Imposing the invariant-surface condition $Q_X=-u_t-cu_x=0$ yields the orbit invariant $z=x-ct$, and any profile $u=F(x-ct)$ along the transverse section $t=0$ extends along orbits to a travelling wave. By contrast, a purely vertical translation $V=\partial_u$ ($\xi^t=\xi^x=0,\eta=1$) also satisfies $\mathscr D V=0$, yet $Q_V=1=0$ has no solution: a nowhere-vanishing vertical translation admits no invariant graph~\cite{anderson2000}.
 
-Moreover, because $u_t+cu_x=0$ is linear, its full symmetry algebra $\mathfrak g$ is \emph{infinite-dimensional}: every vector field $Y_\alpha=\alpha(x-ct)\partial_u$ (linear superposition of arbitrary smooth wave profiles $\alpha$) and $Z_\beta=\beta(x-ct,u)(\partial_t+c\partial_x)$ satisfies $\mathscr D Y_\alpha=\mathscr D Z_\beta=0$. How do we handle such infinite-dimensional algebras or subalgebras in practice? Attempting to quotient by an infinite-dimensional subgroup collapses the PDE or introduces arbitrary-function gauge freedom; instead, one first identifies whether infinite-dimensional components stem from linearity or coordinate relabelling (as in $(2+1)$D Lagrangian fluid maps~\cite{dorodnitsyn2023}), separates them from the finite-dimensional geometric symmetries, and performs invariant reduction using a \emph{finite-dimensional} subalgebra $\mathfrak h\subset\mathfrak g_\mu$ whose base and point orbit ranks both equal a constant $r_{\mathrm{orb}}<p$ (here $\mathfrak h=\langle\partial_t+c\partial_x\rangle$, $r_{\mathrm{orb}}=d=1$). For all three nonlinear $(1+1)$D SVE models $\mathcal E_1,\mathcal E_L,\mathcal E_P$ on positive charts, prolongation elimination proves that every smooth point generator is affine and rules out infinite-dimensional point algebras altogether (Theorem~\ref{thm:class} and Appendix~\ref{app:classproof}).
+Moreover, the full advection symmetry algebra is infinite-dimensional: every $Y_\alpha=\alpha(x-ct)\partial_u$ and $Z_\beta=\beta(x-ct,u)(\partial_t+c\partial_x)$ satisfies the determining test for arbitrary smooth $\alpha,\beta$. An infinite-dimensional algebra can have finite-rank orbits; for the reductions here we choose a finite-dimensional, regular subalgebra, in this example $\mathfrak h=\langle\partial_t+c\partial_x\rangle$. To see why invariance alone is not enough, take $c=1$ and instead use the admitted generator $\partial_t$. The graph $u=x$ is invariant but has residual $u_t+u_x=1$. For the three nonlinear $(1+1)$D SVE models on their positive charts, every smooth point generator is affine (Theorem~\ref{thm:class} and Appendix~\ref{app:classproof}).
 \end{example}
 
 \section{Eulerian and Lagrangian SVE equations}\label{sec:physical-models}
@@ -421,14 +422,16 @@ By the \textbf{Poincar\'e lemma} on simply connected $\Omega_L$, there exists $b
 Choose a finite-dimensional subalgebra $\mathfrak h\subset\mathfrak g_\mu=\ker\mathscr D_\mu$ of projectable generators whose base and point orbit ranks both equal a constant $r_{\mathrm{orb}}<p=d+1$ on the regular chart $E$, together with a transverse section $x_\Sigma(z)$ parametrized by $p-r_{\mathrm{orb}}$ quotient coordinates $z$.
 
 \begin{theorem}[Local invariant reduction]\label{prop:regular-reduction}\label{thm:regular-reduction}
-Suppose $\mathfrak h\subset\mathfrak g_\mu=\ker\mathscr D_\mu$ is a finite-dimensional subalgebra of projectable smooth point generators whose base-space orbit rank and total-space $(x,U)$ orbit rank are both constant and equal to $r_{\mathrm{orb}}<p=d+1$ on a chart $E$, and let $x_\Sigma(z)$ ($z\in\Omega_\Sigma\subset\mathbb R^{p-r_{\mathrm{orb}}}$) be a smooth transverse section to the base orbits. Then every sufficiently smooth section profile $F:\Omega_\Sigma\to\mathbb R^{n_{\mathrm{dep}}}$ extends uniquely along local $\mathfrak h$-orbits to an invariant graph $U=\ell[F]$ satisfying $Q_X[\ell[F]]=0$ for all $X\in\mathfrak h$. Restricting $\Delta_\mu$ to $x_\Sigma(z)$ defines the reduced residual
+Suppose $\mathfrak h\subset\mathfrak g_\mu=\ker\mathscr D_\mu$ is a finite-dimensional subalgebra of projectable smooth point generators whose base and point orbit ranks are both constant and equal to $r_{\mathrm{orb}}<p=d+1$ on a chart $E$. Let $x_\Sigma(z)$ be a smooth transverse section to the base orbits, with $z\in\Omega_\Sigma\subset\mathbb R^{p-r_{\mathrm{orb}}}$. Every sufficiently smooth $F$ with $(x_\Sigma(z),F(z))\in E$ extends to a unique local invariant graph germ $U=\ell[F]$ along the section. If $\Delta_\mu$ has $n_\Delta$ components, use the section restriction itself, or any pointwise invertible normalization $C_\Sigma\in\mathbb R^{n_\Delta\times n_\Delta}$ on the admitted section jets:
 \begin{equation}\label{eq:reduction-map}
- \keyeq{\boxed{\mathcal R_{\mathfrak h}[\Delta_\mu](F)(z)=c_\Sigma(z)\,\Delta_\mu\!\big(j^n\ell[F](x_\Sigma(z))\big),\qquad c_\Sigma(z)\ne0,}}
+ \keyeq{\mathcal R_{\mathfrak h}[\Delta_\mu](F)(z)
+ =C_\Sigma(z,j^nF)\,\Delta_\mu\!\big(j^n\ell[F](x_\Sigma(z))\big),\qquad
+ \det C_\Sigma\ne0.}
 \end{equation}
-in $p-r_{\mathrm{orb}}$ independent variables (an ODE system when $p-r_{\mathrm{orb}}=1$, i.e.\ $r_{\mathrm{orb}}=d$, and a lower-dimensional PDE when $r_{\mathrm{orb}}<d$), and $\mathcal R_{\mathfrak h}[\Delta_\mu](F)=0$ on $\Omega_\Sigma$ iff $\Delta_\mu(j^n\ell[F])=0$ throughout the local $\mathfrak h$-orbit tube.\footnote{In \code{delivery/reduce_pde.py}, affine generators construct the orbit chart via $(x,U)=\exp(v_1X_1)\cdots\exp(v_{r_{\mathrm{orb}}}X_{r_{\mathrm{orb}}})(x_\Sigma(z),F(z))$, verify $Q_{X_j}[\ell[F]]=0$, $\det(\partial x/\partial(z,v))\not\equiv0$, and $\Delta_\mu(j^n\ell[F])=\mathsf M(z,v)\mathcal R_{\mathfrak h}(z)$ ($\det\mathsf M\not\equiv0$), and export a JSON receipt. Search failure is not a proof of nonexistence.}
+The residual has $p-r_{\mathrm{orb}}$ independent variables; $r_{\mathrm{orb}}=d$ gives an ODE system. It vanishes on the section if and only if the lift solves the original PDE throughout the local orbit tube.\footnote{The implementation in \code{delivery/lie_reduce/multid.py} records required nonvanishing conditions for a regular base Jacobian and residual row transformations; restrict to where those conditions hold. In a factorization $\Delta_\mu(j^n\ell[F])=\mathsf M\,\mathcal R_{\mathfrak h}$, a defined $\mathsf M$ suffices for the implication from a zero reduced residual. An independent claim of pointwise equivalence via this factorization requires pointwise invertibility, not merely $\det\mathsf M\not\equiv0$. Search failure is not a proof of nonexistence.}
 \end{theorem}
 \begin{proof}
-Because the base-orbit rank and point-orbit rank both equal $r_{\mathrm{orb}}$, the projection $\pi:E\to\Omega$ restricts to a local diffeomorphism on each $r_{\mathrm{orb}}$-dimensional $\mathfrak h$-orbit, guaranteeing transversality to the vertical fiber. By the Frobenius theorem, local $\mathfrak h$-orbits foliate a neighborhood of $\Sigma=\{(x_\Sigma(z),F(z))\}$, so the graph $\ell[F]=\bigcup_{g\in H_{\rm loc}} g\cdot\Sigma$ is locally a unique smooth section over $\Omega$ satisfying $Q_X[\ell[F]]=0$. Because $\mathfrak h\subset\ker\mathscr D_\mu$, the prolonged local flows $\pr^{(n)}\exp(v_j X_j)$ preserve the equation locus $\mathcal S_{\Delta_\mu}$; thus $j^n\ell[F](x_\Sigma(z))\in\mathcal S_{\Delta_\mu}$ iff $j^n\ell[F](x)\in\mathcal S_{\Delta_\mu}$ on the entire local orbit tube.
+Equal ranks and projectability make $\pi$ a local diffeomorphism from a point orbit onto its \emph{base orbit}, not onto all of $\Omega$. Choose $r_{\mathrm{orb}}$ fields $X_j$ with independent base projections at the section point, and flow $(x_\Sigma(z),F(z))$ by their successive local flows with parameters $v_j$. At $v=0$, the derivative of the resulting base map $(z,v)\mapsto x(z,v)$ has complementary columns from the section and the base orbit. The inverse function theorem identifies the saturation of the section graph with a graph over a smaller base tube. For each fixed $z$ the flowed sheet is open in its point orbit near the section, by the constant rank assumption, so the graph satisfies all $Q_X=0$. Any invariant graph with the same section values contains those orbit germs, proving uniqueness. The prolonged flows and their inverses preserve $\mathcal S_{\Delta_\mu}$, so membership on the section is equivalent to membership on the whole tube. Pointwise invertibility of $C_\Sigma$ makes the section condition equivalent to $\mathcal R_{\mathfrak h}=0$. This is a local statement, not a claim about a global quotient~\cite{anderson2000}.
 \end{proof}
 
 Nowhere-vanishing purely vertical shifts admit no invariant graph ($Q_{\partial_B}^B=1\ne0$~\cite{anderson2000}). One-dimensional subalgebras correspond to lines in $\mathbb P(\mathfrak g_\mu)$; connected-adjoint classification is needed only when distinct orbit classes are compared (one worked step is given in Appendix~\ref{app:classproof}), whereas reduction by a verified shared symmetry requires no full catalogue.
@@ -528,7 +531,7 @@ Nowhere-vanishing purely vertical shifts admit no invariant graph ($Q_{\partial_
     \fill[ink] (Q) circle (1.8pt) node[below left, font=\scriptsize, text=ink, inner sep=1.5pt] {$q$};
   \end{scope}
 \end{tikzpicture}
-\caption[Local orbit geometry and equation-locus tangency]{Pure geometric view of Lie reduction: (a) local group flow $\exp(vX)$ sweeps a section profile $F(z)$ on $\Sigma$ along base orbits $\mathcal O_z$ into an invariant solution sheet $U=\ell[F]$ ($Q_X=0$); (b) in jet space $J^n(E)$, an admitted symmetry stays tangent to the equation locus ($\pr^{(n)}X(q)\in T_q\mathcal S_{\Delta_\mu}$), mapping solutions to solutions.}
+\caption[Local orbit geometry and equation-locus tangency]{(a) The flow sweeps section data $F(z)$ into an invariant graph $U=\ell[F]$; it is a solution only when the reduced residual vanishes. (b) An admitted symmetry preserves the equation locus in jet space because $\pr^{(n)}X(q)\in T_q\mathcal S_{\Delta_\mu}$.}
 \label{fig:orbit-geometry}
 \end{figure}
 
@@ -544,7 +547,7 @@ Parameter class & SVE examples \& entry position in $\mathscr D_\mu$ & Effect on
 \textbf{1. Positive multipliers} & \textbf{$g,\kappa>0$ (1D); $g,K,G>0$ (2D):} enter as positive multipliers on jet blocks & A known nonvanishing factor cannot make a pivot vanish on the positive chart; other factors must be tested.\\
 \textbf{2. Operator switches} & \textbf{Coriolis $f\ge0$, diffusion $G\ge0$, advection switch ($\mathcal E_L$ vs.\ $\mathcal E_P$):} weights of differential operator blocks & Switching off a block may remove terms or constraints; recompute the rank for the resulting operator.\\
 \textbf{3. Affine power exponents} & \textbf{Real $m\ge1$ in $u^m,\phi_t^{m-1},|\mathbf w|^{m-1}$:} enter nonlinearly inside powers differentiated by $\pr^{(n)}X$ & Generates algebraic pivot-minor factors ($m{-}3,m{-}1$) and exponent-collision resonances $\mathcal R_{\mathrm{res}}$ (Lemma~\ref{lem:rank-nullity}).\\
-\textbf{4. Non-power closures \& integrals} & \textbf{Thresholded $(u^2-u_c^2)_+^{3/2}$, $Q(u)=u^3+\tfrac12 ue^{-u/4}$; integrals $\alpha,c,C_1,C_2,C_3,\delta$:} non-power $Q(u)$ breaks scaling; integrals enter only $\mathcal R_{\mathfrak h}$, never $\mathscr D_\mu$ & Shared drift $T_\alpha,T_c$ survives; quotient integrals control $\det\mathbf J_*$ (crossing existence), not $\dim\mathfrak g_\mu$.\\\bottomrule
+\textbf{4. Non-power closures \& integrals} & \textbf{Thresholded $(u^2-u_c^2)_+^{3/2}$, $Q(u)=u^3+\tfrac12 ue^{-u/4}$; integrals $\alpha,c,C_1,C_2,C_3,\delta$:} nonhomogeneous flux can break velocity/amplitude scaling; integrals enter the quotient, not the parent determining operator & Uniform time--space dilation of $\mathcal E_1$ survives any velocity-only $Q$; shared drift survives as well. Quotient parameters govern the radial saddle test, not the Lie-algebra dimension.\\\bottomrule
 \end{tabularx}
 \caption[Taxonomy of parameter entry positions in SVE PDE families]{Structural classification of how parameters enter the determining operator $\mathscr D_\mu$ versus the reduced ODE $\mathcal R_{\mathfrak h}$ across the $(1+1)$D and $(2+1)$D Saint--Venant--Exner models.}
 \label{tab:param-entry}
@@ -600,33 +603,33 @@ $\mathcal E_P$ & $Y_1,\ Y_2,\ Y_3,\ Y_4$ & $+Y_6$ & $+Y_5$ & $5,\ 5$\\\bottomrul
 \begin{theorem}[Point-symmetry algebras and parameter strata for all real $m\ge1$]\label{thm:class}\label{def:parameter-symmetry}
 Let $\mu=(g,\kappa,m)\in(0,\infty)^2\times[1,\infty)$ be arbitrary with real $m\ge1$, and consider unrestricted smooth point generators on the positive charts $\phi_t,\phi_s>0$ for $\mathcal E_L,\mathcal E_P$ and $h,u>0$ for $\mathcal E_1$. Then:
 \begin{enumerate}
- \item For all three models, prolongation elimination collapses unrestricted smooth point generators to their finite-dimensional affine spaces ($N_L=N_P=12$ for $\mathcal E_L,\mathcal E_P$, and $N_1=30$ --- $5$ fields $\times$ $6$ affine monomials in $(t,x,h,u,B)$ --- for $\mathcal E_1$), yielding exact determining matrices $M_L(m)\in\mathbb R^{69\times 12}$, $M_P(m)\in\mathbb R^{61\times 12}$ (generic rank $r_{L,\mathrm{gen}}=r_{P,\mathrm{gen}}=8$), and $M_1(m)\in\mathbb R^{94\times 30}$ (generic rank $r_{1,\mathrm{gen}}=26$).
+ \item Every unrestricted smooth point generator is affine: the ambient coefficient counts are $N_L=N_P=12$ for $\mathcal E_L,\mathcal E_P$ and $N_1=30$ for $\mathcal E_1$ (five infinitesimal coefficient functions on $(t,x,h,u,B)$). The generic affine determining matrices have sizes $69\times12,\ 61\times12,\ 94\times30$ and respective ranks $8,\ 8,\ 26$. At a specialization, collect coincident powers and discard zero rows before taking the rank.
  \item For every real $m\ge1$, the complete local smooth point-symmetry algebras $\mathfrak g_{i,\mu}=\ker\mathscr D_{i,\mu}$ ($i=1,L,P$) are spanned by Table~\ref{tab:algebras}. Writing $X=\sum_j a_j X_j$ (or $\sum_j a_j Y_j$) on that basis, the Python symbolic engine forms and reduces the full determining matrices $M_i(m)$ directly, collapsing the admissibility constraints to
  \begin{equation}\label{eq:parameter-kernel}
   \keyeq{\mathcal E_1,\ \mathcal E_L:\ (m-3)a_5=0,\qquad
   \mathcal E_P:\ (m-3)a_5=(m-1)a_6=0.}
  \end{equation}
- \item In particular, across all real $m\ge1$, extra point symmetry is admitted \emph{if and only if} $m=3$ (for $\mathcal E_1,\mathcal E_L,\mathcal E_P$, where $\rank M_i$ drops by $1$ and $\dim\mathfrak g_{i,\mu}=5$) or $m=1$ (for $\mathcal E_P$ alone, where $\rank M_P(1)=7$ admits the boost $Y_6=t\partial_\phi$, whereas in $\mathcal E_L$ and $\mathcal E_1$ the fixed-bed advection constraint maintains full generic rank). The power resonances $m=2$ and $m=4$ produce zero rank drop.
+ \item Extra point symmetry occurs only at $m=3$ (all three models) and at $m=1$ (only $\mathcal E_P$, the boost $Y_6=t\partial_\phi$). The affine power collisions at $m=2,4$ cause no rank drop. In the unrestricted scalar residuals a further collision at $m=5$ causes no symmetry jump either.
 \end{enumerate}
 \end{theorem}
 \begin{proof}
 We apply Lemma~\ref{lem:rank-nullity} in four explicit steps (prolongation details and independent symbolic \texttt{JetSpace} verification are recorded in Appendices~\ref{app:classproof} and~\ref{app:reproducibility}).
 
 \emph{Step 1: Smooth-to-affine reduction.}
-For $\mathcal E_L$ and $\mathcal E_P$ on $p_1=\phi_t>0,q_1=\phi_s>0$, solving the PDE for $\phi_{ttt}$ and splitting $\pr^{(3)}X(\Delta)|_{\Delta=0}=0$ by free third- and second-order jets forces every second partial derivative of $\tau(t,s,\phi),\xi(t,s,\phi),\eta(t,s,\phi)$ to vanish ($D^2\Xi_k=0$). Hence every smooth generator lies in the $12$-dimensional affine space
+For $\mathcal E_L$ and $\mathcal E_P$ on $p_1=\phi_t>0,q_1=\phi_s>0$, solve for $\phi_{ttt}$. The explicit free-jet rows in Appendix~\ref{app:classproof} force the Hessians of $\tau,\xi,\eta$ to vanish uniformly in $m$, without first assuming distinct real powers. In particular the argument covers $m=5$, where distinct powers can merge in the unrestricted residual even though they do not merge in the affine one. Thus every such generator lies in
 \[
  \tau=\tau_0+\tau_t t+\tau_s s+\tau_\phi\phi,\quad
  \xi=\xi_0+\xi_t t+\xi_s s+\xi_\phi\phi,\quad
  \eta=\eta_0+\eta_t t+\eta_s s+\eta_\phi\phi.
 \]
-For the strictly hyperbolic $(1+1)$D Eulerian system $\mathcal E_1$ ($\mathbf U_t+A_E(\mathbf U)\mathbf U_x=0$) on $h,u,g,\kappa>0$, Appendix~\ref{app:classproof} proves directly from $\pr^{(1)}X(\mathcal E_1)|_{\mathcal E_1}=0$ that quadratic jet coefficients force $\tau=\tau(t,x)$ and $\xi=\xi(t,x)$, three left-nullspace combinations of the linear jet equations eliminate all $(h,u,B)$-partials of $(\eta^h,\eta^u,\eta^B)$ to force $\tau_x=\xi_t=0$ for all real $m\ge1$, and the remaining equations reduce $\tau,\xi$ to linear functions and $\eta^h,\eta^u,\eta^B$ to linear in $(h,u,B)$---embedding every smooth point generator inside the $30$-dimensional affine space ($94\times30$ matrix $M_1(m)$ in \code{symbolic_sv2022.py}, confirmed independently by \code{smooth_symmetries()}).
+For Eulerian $\mathcal E_1$, the quadratic jet rows give projectability. Three trace contractions of the linear coefficient matrix kill the commutator that contains the field derivatives. Appendix~\ref{app:classproof} derives $\tau_x=\xi_t=0$ separately at $m=1$ and for $m>1$, then uses the remaining jet equations to give the affine coefficients. This argument keeps $g$ arbitrary and positive rather than evaluating at $g=1$.
 
 \emph{Step 2: Reduced scaling--boost blocks for $\mathcal E_P$ vs.\ $\mathcal E_L$.}
-Because $\mathcal E_L$ and $\mathcal E_P$ are autonomous in $(t,s,\phi)$, the three translations $(\tau_0,\xi_0,\eta_0)$ corresponding to $\langle Y_1,Y_2,Y_3\rangle$ drop out identically (zero columns in $M_L,M_P$). After on-equation elimination, splitting over free jets and real powers of $p_1,q_1$ gives $61$ remaining rows of $M_P(m)$ and $69$ of $M_L(m)$. The split (valid outside the exponent-resonance set $\mathcal R_{\mathrm{res}}\cap[1,\infty)=\{1,2,3,4\}$) forces the five off-diagonal couplings
+The translations in $t,s,\phi$ are free. After on-equation elimination, the generic \emph{affine} power split has $61$ rows for $M_P$ and $69$ for $M_L$; its collision set on $[1,\infty)$ is $\{1,2,3,4\}$. The off-diagonal constraints, valid even at collisions by Appendix~\ref{app:classproof}, are
 \[
  \tau_\phi=\tau_s=\xi_\phi=\xi_t=\eta_s=0
 \]
-through $m$-independent nonzero pivots (e.g.\ $-2g\tau_s=0,-2\xi_\phi=0,-3\xi_t=0,-8g\eta_s=0$). Removing these $5$ forced zeros and the $3$ free translations leaves exactly $4$ surviving unknowns $v=(\tau_t,\xi_s,\eta_\phi,\eta_t)^{\!\top}$. Collecting the independent surviving rows yields the exact reduced $3\times 4$ block $B_P(m)$ for $\mathcal E_P$ and $4\times 4$ block $B_L(m)$ for $\mathcal E_L$:
+Removing these five zeros and three free translations leaves $v=(\tau_t,\xi_s,\eta_\phi,\eta_t)^{\!\top}$. The surviving conditions are equivalent to the following blocks (the extra boost row in $B_L$ may be redundant at a given $m$):
 \begin{equation}\label{eq:reduced-blocks}
  \keyeq{\begin{aligned}
  B_P(m)&=\begin{pmatrix}
@@ -642,7 +645,7 @@ through $m$-independent nonzero pivots (e.g.\ $-2g\tau_s=0,-2\xi_\phi=0,-3\xi_t=
  \end{pmatrix}.
  \end{aligned}}
 \end{equation}
-The extra fourth row $(0,0,0,1)$ in $B_L(m)$ (accompanied by $(0,0,0,-3g)$ in the full $69\times 12$ matrix) arises \emph{exclusively} from prolonging the fixed-station bed-advection correction $-D_s((\phi_t/\phi_s)\mathcal A)$ in~\eqref{eq:M}: under $\phi\mapsto\phi+\varepsilon t$ ($\eta_t=1$), $\phi_t$ shifts by $\varepsilon$ while $\mathcal A$ is unchanged, shifting $\mathcal E_L$ by $-\varepsilon D_s(\mathcal A/\phi_s)\not\equiv0$.
+The extra boost constraint in $\mathcal E_L$ comes from the fixed-station correction. Under $\phi\mapsto\phi+\varepsilon t$, $\mathcal A$ is unchanged; in addition to the change in the sediment-power term already present in $\mathcal E_P$, $\mathcal E_L$ gains $-\varepsilon D_s(\mathcal A/\phi_s)$. The collision-independent row calculation in Appendix~\ref{app:classproof} isolates the resulting constraint $\eta_t=0$. Conversely the translations and common scaling preserve both operators; the cubic scaling at $m=3$ makes all terms homogeneous with the same weight, and at $m=1$ the boost leaves $\mathcal A$ and $T_1$ unchanged in $\mathcal E_P$. Thus the surviving directions are sufficient as well as necessary.
 
 \emph{Step 3: Rank--nullity across all real $m\ge1$ for $\mathcal E_L$ and $\mathcal E_P$.}
 By rank--nullity on the $12$-dimensional affine space (with $5$ eliminated off-diagonal pivots and $3$ free translations),
@@ -673,10 +676,10 @@ In the $94\times 30$ affine matrix $M_1(m)$ of $\mathcal E_1$, the three autonom
  \end{cases}
  \end{aligned}}
 \end{equation}
-The pivot minor of $M_1(m)$ factors as $g,\kappa,m,(m-1),(m-3)$, flagging the candidate set $\mathcal R\cap[1,\infty)=\{1,2,3\}$. For $m\neq3$, the scaling block has rank $4$ (leaving only $\eta^u_u=0,\tau_t=\xi_x$, i.e.\ $X_4=t\partial_t+x\partial_x$). At $m=3$, the Exner scaling row $\kappa m(m-3)\eta^u_u=0$ vanishes, dropping $\rank M_1(3)$ from $26$ to $25$ and yielding $\dim\mathfrak g_1(3)=30-25=5$ with the extra cubic scaling $\eta^u_u=-1,\tau_t=1,\xi_x=0,\eta^h_h=\eta^B_B=-2$, i.e.\ $X_5$. At $m=1$, although $\kappa m(m-1)\eta^u_0=0$ vanishes (triggering the $(m-1)$ factor in one chosen pivot minor), the fixed-bed equation $-\xi_t=0$ together with $\eta^u_0-\xi_t=0$ keeps rank $2$ on the boost block and $\rank M_1(1)=26$ overall ($\dim\mathfrak g_1(1)=4$). Exact specialization at $m=2$ also maintains $\rank M_1(2)=26$. Restricting to the $5$- or $6$-generator span of Table~\ref{tab:algebras} collapses these rank drops cleanly to~\eqref{eq:parameter-kernel}, giving verified symbolic control over $(g,\kappa,m)$ in \code{symbolic_sv2022.py} and \code{symbolic_sve2026.py} before turning to Chapter~\ref{ch:computation}.
+The pivot minor of $M_1(m)$ factors as $g,\kappa,m,(m-1),(m-3)$, flagging the candidate set $\mathcal R\cap[1,\infty)=\{1,2,3\}$. For $m\neq3$, the scaling block has rank $4$ (leaving only $\eta^u_u=0,\tau_t=\xi_x$, i.e.\ $X_4=t\partial_t+x\partial_x$). At $m=3$, the Exner scaling row $\kappa m(m-3)\eta^u_u=0$ vanishes, dropping $\rank M_1(3)$ from $26$ to $25$ and yielding $\dim\mathfrak g_1(3)=30-25=5$ with the extra cubic scaling $\eta^u_u=-1,\tau_t=1,\xi_x=0,\eta^h_h=\eta^B_B=-2$, i.e.\ $X_5$. At $m=1$, although $\kappa m(m-1)\eta^u_0=0$ vanishes (triggering the $(m-1)$ factor in one chosen pivot minor), the fixed-station Exner equation $-\xi_t=0$ together with $\eta^u_0-\xi_t=0$ keeps rank $2$ on the boost block and $\rank M_1(1)=26$ overall ($\dim\mathfrak g_1(1)=4$). Exact specialization at $m=2$ also maintains $\rank M_1(2)=26$. Restricting to the $5$- or $6$-generator span of Table~\ref{tab:algebras} collapses these rank drops cleanly to~\eqref{eq:parameter-kernel}, giving verified symbolic control over $(g,\kappa,m)$ in \code{symbolic_sv2022.py} and \code{symbolic_sve2026.py} before turning to Chapter~\ref{ch:computation}.
 \end{proof}
 
-Physically, the two algebra jumps in Figure~\ref{fig:strata-1d}a correspond to \emph{scaling} and \emph{Galilean boost}: under $(t,x,u,h,B)\mapsto(Tt,Lx,(L/T)u,(L/T)^2 h,(L/T)^2 B)$, $\widetilde{g\kappa}=g\kappa(L/T)^{3-m}$ becomes scale-invariant precisely at $m=3$ (admitting $X_5,Y_5$); at $m=1$, a Galilean boost $\tilde x=x+\varepsilon t,\tilde u=u+\varepsilon$ preserves $(u)_x$ but turns stationary-bed $B_t$ into $B_{\tilde t}+\varepsilon B_{\tilde x}$, so boost $Y_6=t\partial_\phi$ survives only in $\mathcal E_P$ (which omitted bed advection) and is blocked in $\mathcal E_1,\mathcal E_L$.
+Physically, the two algebra jumps in Figure~\ref{fig:strata-1d}a correspond to \emph{scaling} and \emph{Galilean boost}: under $(t,x,u,h,B)\mapsto(Tt,Lx,(L/T)u,(L/T)^2 h,(L/T)^2 B)$, $\widetilde{g\kappa}=g\kappa(L/T)^{3-m}$ becomes scale-invariant precisely at $m=3$ (admitting $X_5,Y_5$); at $m=1$, a Galilean boost $\tilde x=x+\varepsilon t,\tilde u=u+\varepsilon$ preserves $(u)_x$ but turns fixed-station $B_t$ into $B_{\tilde t}+\varepsilon B_{\tilde x}$, so boost $Y_6=t\partial_\phi$ survives only in $\mathcal E_P$ (which omitted bed advection) and is blocked in $\mathcal E_1,\mathcal E_L$.
 
 \begin{figure}[!ht]\centering
 % --- Inlined from figures/planar/fig_strata_1d.tex ---
@@ -874,7 +877,7 @@ The momentum equation balances local and convective fluid acceleration against t
  \item \emph{Streamwise advective bedload} $K|\mathbf w|^{m-1}\mathbf w$, generalizing the Grass power-law closure~\cite{grass1981} to two horizontal dimensions so that sediment is dragged in the direction of mean flow at a rate scaling with speed $|\mathbf w|^m$ ($m\ge1$);
  \item \emph{Gravitational downslope bedload diffusion} $-G|\mathbf w|^{m-1}\nabla B$, reflecting the physical tendency of mobilized sediment grains on a sloping bed to roll preferentially down the steepest topographic gradient $-\nabla B$, motivated by Ikeda's classical lateral bedload deflection~\cite{ikeda1982} and the bed-slope morphological diffusion derived from quasi-two-layer bedload theory by Maldonado and Borthwick~\cite{maldonado2018}, and echoed in modern sloping-bed SVE models~\cite{fernandez2017,burger2025} and the USACE \texttt{HEC-RAS} 2D sediment module~\cite[Sec.~2.9, Eqs.~(2-46)--(2-48)]{hecras2019}.
 \end{enumerate}
-When $G=f=0$ in one spatial dimension,~\eqref{eq:planar} reduces identically to $\mathcal E_1$~\eqref{eq:E} with $K=\kappa$. Introducing $G>0$ supplies second-order topographic diffusion $-\nabla\cdot(G|\mathbf w|^{m-1}\nabla B)$ to Exner's balance, changing the PDE character from purely hyperbolic to mixed hyperbolic--parabolic~\cite{fernandez2017,burger2025,maldonado2018}.
+For $G=f=0$ and fields depending only on $t,x$ with $\mathbf w=(u,0)$ and $u>0$,~\eqref{eq:planar} reduces to $\mathcal E_1$ with $K=\kappa$; without the sign restriction the advective flux is $K|u|^{m-1}u$. Introducing $G>0$ adds the second-order bed diffusion operator $-\nabla\cdot(G|\mathbf w|^{m-1}\nabla B)$ to the left side of Exner's balance in the nonzero-speed chart~\cite{fernandez2017,burger2025,maldonado2018}.
 
 \paragraph{Comparison with realistic sediment-transport models.}
 In practical engineering codes such as USACE \texttt{HEC-RAS} 2D~\cite{hecras2019}, TELEMAC-2D/GAIA benchmarks~\cite{cao2026}, and laboratory flume experiments~\cite{zeng2008,goeury2025}, downslope deflection scales with a grain-class coefficient $\kappa_{b0}\approx 0.1$--$0.5$ modulated by bed shear stress, alongside turbulent bed friction, Shields critical shear thresholds, suspended-load exchange, and impermeable channel banks. Our model $\mathcal E_2$ is an \emph{idealized analytical testbed}---neither Exner's original linear law nor a site-calibrated river simulator---designed to retain nonlinear streamwise--downslope competition while remaining tractable for exact Lie reduction. Table~\ref{tab:realistic-comparison} records each modeling idealization alongside its realistic engineering counterpart. Inspired by the dimensionless slope-to-advection scales in~\cite{hecras2019,fernandez2017,burger2025,maldonado2018}, we adopt $m\in[1.5,3.5]$ and $k=K/G\in[2,10]$ as exploratory dimensionless parameter ranges, without equating $G/K$ directly to $\kappa_{b0}$ or calibrating to a specific river reach.
@@ -911,7 +914,7 @@ To ground the $(2+1)$D system~\eqref{eq:planar} concretely rather than leaving i
 \begin{tabularx}{\linewidth}{@{}p{.23\linewidth}X@{}}
 \toprule
 Configuration element & Exact specification in $\mathcal E_2$\\\midrule
-Spatial domain & Full concentric annulus $r_{\rm in}<r<r_{\rm out}$ (illustrated on $[0.62,1.38]$ in Fig.~\ref{fig:bend}; benchmarked on $[0.85,2.0]$); any $\Theta$-wedge is an open/periodic slice, never walled.\\
+Spatial domain & Full concentric annulus $r_{\rm in}<r<r_{\rm out}$ (illustrated on $[0.62,1.38]$ in Fig.~\ref{fig:bend}; benchmarked on $[0.85,2.0]$). An angular slice with nonzero swirl flux cannot have impermeable radial-cut walls.\\
 Flow field & Steady radial throughflow $V(r)$ ($C_1\neq0$) superimposed on swirl $W(r)=C_2/r-fr/2$.\\
 Bed \& surface motion & Rigid vertical bed translation $B(t,r)=Z(r)+ct$; steady water depth $h=H(r)$, while free surface $\eta(t,r)=H(r)+Z(r)+ct$ rises/falls uniformly at rate $c$.\\
 Boundary traces & Solution-induced compatible water flux, sediment flux, and head traces on $r=r_{\rm in},r_{\rm out}$ (constructed by the reduced ODE; does \emph{not} prove full IBVP well-posedness).\\
@@ -922,7 +925,7 @@ Physical scales & Length $L_0$, depth $H_0$, velocity $U_0=\sqrt{g_{\rm d}H_0}$ 
 \label{tab:phys-config}
 \end{table}
 
-Integrating~\eqref{eq:radial-integrals} over an annular slice of angular width $\Theta\in(0,2\pi]$ ($\Theta=2\pi$ for the full annulus) expresses two directly measurable global discharges (with porosity $1-\epsilon_{\rm bed}$ absorbed into $c,q_r$ per~\eqref{eq:dimensionless-params}):
+Integrating~\eqref{eq:radial-integrals} over an annular slice of angular width $\Theta\in(0,2\pi]$ gives dimensionless water and porosity-adjusted sediment discharges:
 \[
  Q_w(r):=\Theta r H(r)V(r)=\Theta C_1,\qquad
  Q_s(r):=\Theta r q_r(r)=\Theta\!\left(C_3-\frac{c r^2}{2}\right),
@@ -931,7 +934,7 @@ which obey the exact sediment mass balance between annulus boundaries and unifor
 \begin{equation}\label{eq:integral-flux}
  \keyeq{\boxed{Q_s(r_{\rm out})-Q_s(r_{\rm in})=-\frac{\Theta c}{2}\bigl(r_{\rm out}^2-r_{\rm in}^2\bigr).}}
 \end{equation}
-Thus global aggradation ($c>0$) corresponds strictly to net sediment trapping ($Q_s(r_{\rm out})<Q_s(r_{\rm in})$), while incision ($c<0$) corresponds to net sediment export ($Q_s(r_{\rm out})>Q_s(r_{\rm in})$).
+The dimensional solid-volume discharge is $(1-\epsilon_{\rm bed})H_0U_0L_0Q_s$; the dimensional bed-height rate is $H_0c/T_0$, with no porosity factor in the height conversion. Thus aggradation ($c>0$) gives net sediment trapping, and incision ($c<0$) gives net export.
 
 \paragraph{Admissible shallow-water scales and modeling scope.}
 Because $m\in[1.5,3.5]$, $k=K/G\in[2,10]$, and $\delta\in[1,3]$ define an exploratory computational box rather than calibrated site parameters, each benchmark profile is audited against four dimensionless physical indicators:
@@ -941,7 +944,7 @@ Because $m\in[1.5,3.5]$, $k=K/G\in[2,10]$, and $\delta\in[1,3]$ define an explor
  \mathrm{Fr}_r:=\frac{|V|}{\sqrt{gH}},\quad
  \chi_{\rm slope}:=\frac{G|\nabla B|}{K|\mathbf w|}.
 \]
-Table~\ref{tab:scale-audit} reports these indicators on $r\in[0.85,2.0]$ under the representative scale $(L_0,H_0)=(100\,\mathrm{m},0.5\,\mathrm{m})$ ($H_0/L_0=5\times10^{-3}$). Small aspect ratios ($\varepsilon_{\rm sh}\ll1$) and mild slopes ($s_{\rm bed}<0.07$) hold across this scale, whereas larger $H_0/L_0$ or steep outer diffusion tails ($\chi_{\rm slope}>1$) exceed hydrostatic shallow-slope assumptions; these checks therefore serve as necessary admissibility screens rather than sufficient validity proofs. Moreover, pairing frictionless momentum with an empirical Grass bedload closure defines an \emph{idealized one-way closure for structural analysis}, without claiming full mechanical energy consistency or calibrated river-bed dynamics.
+Table~\ref{tab:scale-audit} reports sampled values on $[0.85,2.0]$ under $(L_0,H_0)=(100\,\mathrm{m},0.5\,\mathrm{m})$. The aspect ratio and physical bed slope are geometric screens, not validity proofs. In contrast, $\chi_{\rm slope}>1$ means that the modeled downslope flux exceeds the advective bedload flux in magnitude; it does not imply a steep physical bed or a failure of the hydrostatic approximation. The bed feeds back into momentum through $g\nabla B$. The model omits drag and other feedback mechanisms and does not claim full mechanical energy consistency or calibration.
 
 \begin{table}[!ht]\centering\footnotesize
 \setlength{\tabcolsep}{2.2mm}
@@ -1235,10 +1238,10 @@ Nonzero $C_1$ guarantees radial water discharge; sediment discharge is set separ
       inner sep=1.2pt, row sep=-1pt, legend columns=2},
     legend cell align=left,
   ]
-    \draw[warm!80, densely dashed, line width=0.75pt] (axis cs:0.636,1e-14) -- (axis cs:0.636,1e-7);
+    \draw[warm!80, densely dashed, line width=0.75pt] (axis cs:\NumAuditSonicMonitorTestOneR,1e-14) -- (axis cs:\NumAuditSonicMonitorTestOneR,1e-7);
     \draw[keyred!70, densely dotted, line width=0.7pt] (axis cs:1.0,1e-14) -- (axis cs:1.0,1e-7);
     \node[font=\tiny, text=warm!90!black, anchor=south west, align=left, inner sep=1pt]
-      at (axis cs:0.645, 2e-14) {Tuple~1\\[-1pt]sonic stop};
+      at (axis cs:0.645, 2e-14) {Tuple~1\\[-1pt]threshold};
     \addplot[teal, line width=1.0pt] table[x=r, y=res_cont] {figures/planar/ch3_recon_conservation.dat};
     \addlegendentry{Cont.}
     \addplot[ink, line width=0.95pt] table[x=r, y=res_xmom] {figures/planar/ch3_recon_conservation.dat};
@@ -1249,14 +1252,14 @@ Nonzero $C_1$ guarantees radial water discharge; sediment discharge is set separ
     \addlegendentry{Exner}
   \end{axis}
 \end{tikzpicture}
-\caption[Physical reconstruction, flux conservation, and 2D Cartesian PDE verification]{Four-panel verification of the reconstructed $(2+1)$D benchmark solution for Showcase Tuple~0 ($m=1.60,k=6.05,\delta=2.04$) on $r\in[0.85,2.0]$: (a) 2D planform lift showing reconstructed spiral velocity vectors $(u,v)=V\mathbf e_r+W\mathbf e_\theta$, boundaries, and $r_*=1$; (b) radial cross-section ($H,Z,H+Z$) and boundary flux balance~\eqref{eq:integral-flux}; (c) machine-floor constancy of $|rHV/C_1-1|$ ($\sim 10^{-16}$) and $|(rq_r+\tfrac{c}{2}r^2-C_3)/|C_3||$ ($\sim 10^{-15}$); (d) all four 2D Cartesian PDE component residuals (continuity $\NumTZCartCont$, $x$/$y$-momentum $\NumTZCartMom$, Exner $\NumTZCartExner$) together with Tuple~1's inward sonic stop $r_{\rm stop}\approx\NumTupleOneSonicR$.}
+\caption[Physical reconstruction, flux conservation, and 2D Cartesian PDE verification]{Four-panel verification of the reconstructed $(2+1)$D benchmark solution for Showcase Tuple~0 ($m=1.60,k=6.05,\delta=2.04$) on $r\in[0.85,2.0]$: (a) 2D planform lift showing reconstructed spiral velocity vectors $(u,v)=V\mathbf e_r+W\mathbf e_\theta$, boundaries, and $r_*=1$; (b) radial cross-section ($H,Z,H+Z$) and boundary flux balance~\eqref{eq:integral-flux}; (c) machine-floor constancy of $|rHV/C_1-1|$ ($\sim 10^{-16}$) and $|(rq_r+\tfrac{c}{2}r^2-C_3)/|C_3||$ ($\sim 10^{-15}$); (d) all four 2D Cartesian PDE component residuals (continuity $\NumTZCartCont$, $x$/$y$-momentum $\NumTZCartMom$, Exner $\NumTZCartExner$) together with Tuple~1's inward near-sonic event $r_{\rm stop}\approx\NumAuditSonicMonitorTestOneR$.}
 \label{fig:recon-conservation}
 \end{figure}
 
 \section{Physical meaning of unit-Froude crossing and saddle theorem}\label{sec:saddle}
 
 \paragraph{Hydraulic interpretation of $\Delta_c=0$.}
-In open-channel hydraulics, small-amplitude surface gravity waves on a \emph{frozen} (fixed) bed propagate relative to a fluid moving at radial velocity $V$ with purely hydrodynamic characteristic speeds $c_\pm = V\pm\sqrt{gH}$. In the full time-dependent SVE PDE system~\eqref{eq:planar}, mobile-bed Exner coupling shifts the hyperbolic wave speeds (for instance, in $(1+1)$D~\eqref{eq:E}, $\det A_E=-ugq_u\neq0$). Here, however, eliminating the radial Exner flux integral algebraically solves for the bed slope $Z'=P_Z(r,H)$ directly in terms of $(r,H)$ and substitutes it into the radial momentum equation, leaving the pure frozen-bed hydrodynamic operator $\Delta_c(r,H)=gH-V^2$ as the leading derivative coefficient of the reduced ODE~\eqref{eq:DN}. Dividing the radial flow speed by the frozen-bed gravity-wave celerity defines the \emph{radial Froude number} $\mathrm{Fr}_r:=|V|/\sqrt{gH}$, so $\Delta_c=0$ occurs precisely at $\mathrm{Fr}_r=1$:
+On a frozen bed, radial gravity-wave speeds are $\pm\sqrt{gH}$ relative to the fluid and $V\pm\sqrt{gH}$ in the fixed radial coordinate. Do not identify a zero frozen-bed speed with a zero characteristic speed of a coupled SVE system: for example $\det A_E=-ug\,\partial_u(\kappa u^m)\ne0$ on the wet positive Eulerian chart, including at frozen-bed criticality. In the steady annular quotient the Exner integral instead determines $Z'=P_Z(r,H)$ algebraically, leaving $\Delta_c=gH-V^2$ as the coefficient of $H'$ in~\eqref{eq:DN}. Hence the radial Froude number gives the exact quotient equivalence
 \begin{equation}\label{eq:froude}
  \keyeq{\Delta_c(r,H)=gH-V^2=0\quad\Longleftrightarrow\quad \mathrm{Fr}_r:=\frac{|V|}{\sqrt{gH}}=1.}
 \end{equation}
@@ -1438,9 +1441,9 @@ where $\lambda_-<0<\lambda_+$ are the real hyperbolic saddle eigenvalues of $\ma
 \end{theorem}
 \begin{proof}
 Differentiating $\Delta_c=gH-C_1^2/(r^2H^2)$ at criticality ($gH_*=V_*^2$) yields $(\Delta_c)_H=g+2V_*^2/H_*=3g>0$. Because $\det\mathbf J_*<0$, $\mathbf J_*$ has two real eigenvalues of opposite sign, $\lambda_-<0<\lambda_+$, and $(\Delta_c)_H=3g>0$ guarantees that neither eigenvector is vertical; normalizing eigenvectors as $(1,\ell_\pm)^{\!\top}$ directly yields~\eqref{eq:slope-quad} with $\lambda_\pm=(\Delta_c)_r+3g\ell_\pm\neq0$.
-Any $C^1$ germ $H(r)=H_*+\ell\rho+o(\rho)$ ($\rho=r-r_*$) satisfies $\Delta_c(r,H)=(\lambda+o(1))\rho$ and $N(r,H)=(N_r+N_H\ell+o(1))\rho$, so substituting into $\Delta_c H'=N$ forces $\ell$ to satisfy~\eqref{eq:slope-quad}, leaving only $\ell\in\{\ell_+,\ell_-\}$. Setting $H(r)=H_*+\rho(\ell+w(\rho))$ with $w(0)=0$ cancels one factor of $\rho$ from both $\Delta_c$ and $N$ and transforms~\eqref{eq:DN} into the Briot--Bouquet normal form
+For any $C^1$ germ with slope $\ell$, put $\rho=r-r_*$ and $\lambda=(\Delta_c)_r+(\Delta_c)_H\ell$. The first-order terms of the \emph{undivided} equation give $N_r+N_H\ell=\lambda\ell$, even if $\lambda=0$. Thus $\mathbf J_*(1,\ell)^\top=\lambda(1,\ell)^\top$; if $\lambda=0$ then $\mathbf J_*$ has a nonzero kernel vector, contradicting $\det\mathbf J_*<0$. Therefore $\ell\in\{\ell_+,\ell_-\}$. Setting $H(r)=H_*+\rho(\ell+w(\rho))$ with $w(0)=0$ cancels one factor of $\rho$ from both $\Delta_c$ and $N$ in their analytic expressions in $(\rho,w)$, giving
 \[
- \rho w'=a w+\Psi(\rho,w),\qquad a=\frac{\lambda_o}{\lambda}-1<-1\notin\mathbb Z_+,
+ \rho w'=a w+\Psi(\rho,w),\qquad a=\frac{\lambda_o}{\lambda}-1<-1,
 \]
 where $\lambda_o$ is the opposite-sign eigenvalue of $\mathbf J_*$. Indeed the denominator at $(\rho,w)=(0,0)$ after removing $\rho$ is $\lambda\ne0$, and the derivative of $N/\Delta_c$ in the new $w$ variable at the origin is $(N_H-(\Delta_c)_H\ell)/\lambda=\lambda_o/\lambda$. Thus $\Psi$ is real-analytic and $\Psi(0,0)=\Psi_w(0,0)=0$.
 
@@ -1577,7 +1580,7 @@ Monotone quadrature ($\mathcal W'(p)=L_i(p)\ne0$ on $p,u>0$) & Exact implicit so
 Cubic scaling ($m=3,\ 4g\kappa<1$ on $x,t>0$) & Exact positive-depth similarity wave~\eqref{eq:cubic-wave}\\
 Analytic $MY'=N$ with $\det M(z_0,Y_0;\mu)\ne0$ & Unique convergent local Taylor series on $|z-z_0|<R_{\rm reg}$~\eqref{eq:regular-radius}\\
 Singular $M(z_0,Y_0)$ with $N(z_0,Y_0)\notin\operatorname{im}M(z_0,Y_0)$ & No $C^1$ solution through those data (incompatibility)\\
-Real-analytic $\rho w'=f_0(\rho,w)$, $f_0(0,0)=0$, $\operatorname{spec}\partial_w f_0\cap\mathbb Z_+=\varnothing$ & Unique convergent real-analytic Briot--Bouquet germ (Theorem~\ref{thm:bb})\\
+Real-analytic $\rho w'=f_0(\rho,w)$, $f_0(0,0)=0$, $\operatorname{spec}\partial_w f_0\cap\mathbb Z_{\ge1}=\varnothing$ & Unique convergent real-analytic Briot--Bouquet germ (Theorem~\ref{thm:bb})\\
 Compatible planar saddle ($\Delta_c=N=0,\ \det\mathbf J_*<0$) & Two local real-analytic crossing branches $\ell_\pm$ (Theorem~\ref{thm:critical})\\
 Compatible cubic balance ($m=3,\ g\kappa=1/4,\ w_0>0$) & Convergent simple-pole Laurent branch (Theorem~\ref{thm:laurent})\\
 No justified normal form or contraction bound & Record unresolved status (not a proof of nonexistence)\\\bottomrule
@@ -1601,24 +1604,26 @@ Let $f(z,Y):=M(z,Y)^{-1}N(z,Y)$ be real-analytic at $(z_0,Y_0)$, with convergent
 On~\eqref{eq:Lc} at $z_0=0$ and $(m,g,I_0,\kappa,F_0,p_0)=(2,1,1,1/2,1,1)$, taking $(R_0,a)=(1/16,1/16)$ yields exact rational majorant bounds $K_f=2$ ($\widetilde f\approx1.583$) and $L_f=16$ ($\partial_W\widetilde f\approx13.75$; Appendix~\ref{app:saddle-proof}), certifying $R_{\rm reg}=\min\{1/16,\,1/64,\,1/32\}=1/64$. At regular-singular points ($\det M=0$), two theorems govern our SVE reductions:
 
 \begin{theorem}[Real-analytic Briot--Bouquet germ~\cite{rong2013}]\label{prop:bb}\label{thm:bb}
-Let $f_0(\rho,w)$ be real-analytic (convergent multivariate power series) on $\{|\rho|\le R_0,\ \|w\|_\infty\le a\}\subset\mathbb R\times\mathbb R^{n_{\rm ode}}$ with $f_0(0,0)=0$, and let $J:=\partial_w f_0(0,0)$. If $\operatorname{spec}(J)\cap\mathbb Z_+=\varnothing$, then the singular differential system $\rho w'=f_0(\rho,w)$ admits a unique real-analytic solution germ $w(\rho)=\sum_{j=1}^\infty w_j\rho^j$ vanishing at $\rho=0$, whose coefficients are determined recursively by
+Let $f_0(\rho,w)$ be real-analytic near $(0,0)$ in $\mathbb R\times\mathbb R^{n_{\rm ode}}$ with $f_0(0,0)=0$, and let $J:=\partial_w f_0(0,0)$. If $\operatorname{spec}(J)\cap\mathbb Z_{\ge1}=\varnothing$, where $\mathbb Z_{\ge1}=\{1,2,\ldots\}$, then $\rho w'=f_0(\rho,w)$ admits a unique real-analytic germ $w(\rho)=\sum_{j\ge1}w_j\rho^j$ vanishing at zero, with coefficients
 \begin{equation}\label{eq:bb-rec}
  \keyeq{(jI-J)w_j=[\rho^j]\,f_0\!\left(\rho,\sum_{i=1}^{j-1}w_i\rho^i\right)\qquad(j\ge1).}
 \end{equation}
 \end{theorem}
 \begin{proof}
-Writing $f_0(\rho,w)=Jw+\Psi(\rho,w)$ with $\Psi(0,0)=\Psi_w(0,0)=0$, equating coefficients of $\rho^j$ in $\rho w'-Jw=\Psi(\rho,w)$ yields~\eqref{eq:bb-rec}; because $\operatorname{spec}(J)\cap\mathbb Z_+=\varnothing$, every matrix $jI-J$ ($j\ge1$) is invertible, fixing a unique formal power series. Splitting off terms up to degree $M>\max\operatorname{Re}\operatorname{spec}(J)$ shifts the remainder equation to negative real-part spectrum, where real Cauchy majorants and Banach contraction in the real power-series majorant algebra $\mathcal A_{\mathbb R}(R)$ prove real-analytic convergence on $|\rho|<R$ (the real-analytic restriction of~\cite[Prop.~2.1]{rong2013}; the scalar contraction with $J=-b<-1$ is proved explicitly in Appendix~\ref{app:saddle-proof}).
+Write $f_0=Jw+\Psi$ with $\Psi(0,0)=\Psi_w(0,0)=0$. For any vector norm and its induced operator norm, $C_J=\sup_{j\ge1}\|(jI-J)^{-1}\|$ is finite: the finitely many low modes are invertible by hypothesis, and for $j>2\|J\|$ the Neumann series gives $\|(jI-J)^{-1}\|\le2/j$. This does not require diagonalizing $J$. Let $\mathcal B_R$ multiply the $j$th coefficient by $(jI-J)^{-1}$ on the zero-constant coefficient space with norm $\sum_{j\ge1}\|w_j\|R^j$. It is bounded by $C_J$. Absolute convergence of the Taylor majorant for $\Psi$ gives a Lipschitz bound $L(R,M)$ for composition on the ball of radius $M$, with $L(R,M)\to0$ as $R,M\to0$. For instance with the vector $\ell^1$ norm this follows by telescoping products in each multivariate monomial. Choose $M,R$ so $C_J L(R,M)\le1/2$, then decrease $R$ so $C_J\|\Psi(\cdot,0)\|_R\le M/2$. The map $\mathcal B_R\Psi(\cdot,w)$ preserves the ball and is a contraction. Its fixed point solves the differential equation by termwise differentiation on $|\rho|<R$; any analytic germ has the same coefficients by~\eqref{eq:bb-rec}. This proves the real restriction of the nonresonant theorem of~\cite[Prop.~2.1]{rong2013}.
 \end{proof}
 
 \begin{theorem}[Convergent cubic Laurent branch at $m=3,\ g\kappa=1/4$]\label{prop:laurent}\label{thm:laurent}
-When $4g\kappa\to1$, the positive similarity wave~\eqref{eq:cubic-wave} degenerates ($H\to0$). For $\mathcal E_L$ at $m=3$ and $g\kappa=1/4$, let $w_0>0$ and $F_0\in\mathbb R$ be arbitrary constants, and define the scaled real variable $\xi:=g\sigma^4/w_0^3$ and profile $Y(\xi):=\sigma^2 F'(\sigma)/w_0$ in the $Y_5$-reduced equation~\eqref{eq:cubic-reduced}. Then~\eqref{eq:cubic-reduced} admits a unique real-analytic branch $Y(\xi)$ on $|\xi|<1/4$ with $Y(0)=1$ and an absolutely convergent series up to the endpoints, generating the convergent simple-pole Laurent series
+When $4g\kappa\to1^-$, the positive similarity wave~\eqref{eq:cubic-wave} tends to zero depth. For $\mathcal E_L$ at $m=3$ and $g\kappa=1/4$, let $w_0>0$ and $F_0\in\mathbb R$. On the $Y_5$ chart $t>0,\ \sigma=st^2>0$ define $\xi=g\sigma^4/w_0^3$ and $Y(\xi)=\sigma^2F'(\sigma)/w_0$. The scaled equation admits a unique real-analytic germ with $Y(0)=1$ which extends on $|\xi|<1/4$ and has an absolutely convergent series at $|\xi|=1/4$. On the interior chart it yields the simple-pole Laurent series
 \begin{equation}\label{eq:laurent-series}
  \keyeq{F(\sigma)=F_0-\frac{w_0}{\sigma}-\frac{g\sigma^3}{24w_0^2}-\frac{g^2\sigma^7}{512w_0^5}+O(\sigma^{11}),\qquad 0<\sigma<\left(\frac{w_0^3}{4g}\right)^{1/4},}
 \end{equation}
 together with the explicit truncation bound for the degree-$N$ Laurent partial sum $F^{[N]}(\sigma):=F_0-w_0\sigma^{-1}+w_0\sum_{n=1}^{N}\frac{c_n}{4n-1}\frac{g^n\sigma^{4n-1}}{w_0^{3n}}$\footnote{Tail-bound estimate suggested with Claude Opus~5.5 assistance and verified by hand and numerically in \code{planar_ode_experiments.py}; see Appendix~\ref{app:ai}.}
 \begin{equation}\label{eq:laurent-bound}
- \bigl|F(\sigma)-F^{[N]}(\sigma)\bigr|\le\frac{17w_0}{16\sigma}\frac{\vartheta^{N+1}}{(4N+3)(1-\vartheta)},\qquad
- \vartheta:=\frac{4g\sigma^4}{w_0^3}\in(0,1).
+ \bigl|F(\sigma)-F^{[N]}(\sigma)\bigr|
+ \le \frac{8611w_0}{216000\,\sigma}
+       \frac{\vartheta^{N+1}}{(N+1)(4N+3)},\qquad
+ \vartheta:=\frac{4g\sigma^4}{w_0^3}\in(0,1].
 \end{equation}
 \end{theorem}
 \begin{proof}
@@ -1626,7 +1631,7 @@ Substituting $F'(\sigma)=w_0 Y(\xi)/\sigma^2$ with $\xi=g\sigma^4/w_0^3$ into th
 \[
  (\mathcal T_L v)(\xi)=\int_0^1 q^{-2/3}\left[-\frac{1}{24Y(q\xi)^2}+q\xi\left(-\frac{v(q\xi)^2}{Y(q\xi)}+\frac{v(q\xi)}{12Y(q\xi)^3}\right)\right]\dd q.
 \]
-Appendix~\ref{app:saddle-proof} establishes the exact rational bounds $\|\mathcal T_L v\|_{1/4}\le 8611/54000<0.160$ and $\operatorname{Lip}(\mathcal T_L)\le 33547/236250<0.142<1$ on the ball $\|v\|_{1/4}\le1/4$ in the real power-series Banach algebra $\mathcal A_{\mathbb R}(1/4)$. The equation fixes $v(0)=-1/8$. Any analytic germ therefore enters the same coefficient ball after shrinking the radius, where the same contraction establishes germ uniqueness. Banach's theorem yields the convergent real series $Y(\xi)=1+\sum_{n\ge1} c_n\xi^n$ on $|\xi|\le1/4$ satisfying real majorant bounds $|c_n|\le(17/16)\,4^{n-1}/n$. Termwise integration of $w_0 Y(g\sigma^4/w_0^3)/\sigma^2$ yields~\eqref{eq:laurent-series} and~\eqref{eq:laurent-bound}.
+Appendix~\ref{app:saddle-proof} gives the exact self-map bound $C=8611/54000$ and the Lipschitz bound $33547/236250<1$ in the ball $\|v\|_{1/4}\le1/4$ in $\mathcal A_{\mathbb R}(1/4)$. The fixed point has $v(0)=-1/8$; any analytic germ with that constant term enters the same ball after shrinking the radius, giving uniqueness. Its coefficients satisfy $\sum_{n\ge1} n|c_n|4^{-(n-1)}=\|v\|_{1/4}\le C$. Substitution gives $c_1=-1/8$ and $c_2=-7/512$. Termwise integration gives~\eqref{eq:laurent-series}; in the tail factor out $w_0/(4\sigma)$ and bound $\vartheta^n/[n(4n-1)]$ by $\vartheta^{N+1}/[(N+1)(4N+3)]$ for $n\ge N+1$. This proves~\eqref{eq:laurent-bound}, including the endpoint for the sum, not an extension of the PDE chart. Finally $\|Y-1\|_{1/4}\le1/16$ makes $F'>0$ in the interior; there $\phi_s=t^2F'>0$ and $\phi_t=2\sigma F'/t>0$.
 \end{proof}
 
 \section{Reproducible numerical algorithm, three-layer data, and error bounds}\label{sec:classical}
@@ -1646,8 +1651,8 @@ $\to\text{Continuation / Cheb.\ collocation}\to\text{Lift }(h,\mathbf w,B)\to\te
 \end{center}
 Specifically:
 \begin{enumerate}
- \item \emph{Branch choice:} Theorem~\ref{thm:critical} guarantees both $\ell_+$ and $\ell_-$; the $56$-tuple benchmark evaluates the positive-slope branch $\ell_+$, along which radial flow transitions from supercritical to subcritical as $r$ increases (in the anchored family $\mathrm{Fr}_r^2=1/(r^2H^3)$, so $(\mathrm{Fr}_r^2)'|_{r=H=1}=-2-3\ell_+=-\lambda_+<0$; $\ell_-$ is computed explicitly on Tuple~1 in Figures~\ref{fig:froude-phase} and~\ref{fig:annulus-solvers}a).
- \item \emph{Two-sided Taylor initialization:} The exact recurrence is evaluated in floating-point \texttt{\_PolyJet} AST arithmetic to compute $w_1,\ldots,w_{16}$ via~\eqref{eq:bb-rec} to seed $H_\pm(1\pm\epsilon)$ at $\epsilon=10^{-3}$. Beyond a narrow neighborhood of $r=1$ (Table~\ref{tab:param-results}), truncated degree-$16$ Taylor polynomials suffer severe truncation breakdown over $[0.85,2.0]$ (Figure~\ref{fig:annulus-solvers}b).
+ \item \emph{Branch choice:} The full-window comparison continues only $\ell_+$ in the anchored family. At the anchor, $(\mathrm{Fr}_r^2)'=-2-3\ell_+=-\lambda_+<0$. Figure~\ref{fig:froude-phase} uses the phase example $(2.5,6,2)$; Figure~\ref{fig:annulus-solvers}a shows the local $\ell_-$ trajectory for held-out Tuple~1.
+ \item \emph{Two-sided Taylor initialization:} Compute $w_1,\ldots,w_{16}$ by evaluating the exact recurrence~\eqref{eq:bb-rec} with floating-point \texttt{\_PolyJet} arithmetic. For the selected branch the resulting degree-$16$ remainder polynomial seeds the two sides at $\rho=\pm10^{-3}$. Its lifted depth $1+\rho(\ell+w)$ can have degree $17$. The full-window Taylor discrepancy does not determine the convergence radius.
  \item \emph{Chebyshev spectral discretization (\code{planar/classical.py}):} On each half-domain $s=\pm\rho\in(0,s_{\max}]$ ($s_{\max,\rm in}=0.15$ with $N_{\rm in}=16$; $s_{\max,\rm out}=1.0$ with $N_{\rm out}=28$), we expand the crossing-exact remainder $w_C$ and evaluate its residual at interior Chebyshev--Gauss nodes $s_j=\frac{s_{\max}}{2}\bigl(1-\cos\frac{(2j+1)\pi}{2N}\bigr)$ ($j=0,\ldots,N-1$):
  \[
   \begin{gathered}
@@ -1657,7 +1662,7 @@ Specifically:
  \]
  enforcing $H(1)=1$ and $H'(1)=\ell_+$ identically.
  \item \emph{Nonlinear solver \& acceptance:} Starting from $c^{(0)}=0$, \code{scipy.optimize.least_squares(method='lm')} minimizes $\sum_j R_j(c)^2$ ($\mathrm{xtol}=\mathrm{ftol}=\mathrm{gtol}=10^{-15}$, $\max\mathrm{nfev}=400N$), accepting only converged runs with $\max_j|R_j(c)|<10^{-8}$.
- \item \emph{Continuation and explicit stop monitors:} From $s_0=10^{-3}$, adaptive \code{DOP853} ($\mathrm{rtol}=10^{-12},\mathrm{atol}=10^{-13}$) integrates $w'(s)=\mathfrak f(\pm s,w)/s$ while separately monitoring \code{sonic_event} ($\operatorname{sgn}(\Delta_{c,0})\Delta_c/s-10^{-6}=0$), \code{dry_event} ($H-10^{-3}=0$), and solver failures (\code{status != 0}). Continuation succeeds on all $\NumTotalTuples/\NumTotalTuples$ tuples across $r\in[0.85,2.0]$; probing inward toward $r=0.50$ locates physical sonic stops on $\NumSonicStopsTotal/\NumTotalTuples$ tuples ($r_{\rm stop}\le\NumMaxSonicStopR$, Table~\ref{tab:sonic-stops} and Figure~\ref{fig:annulus-solvers}a).
+ \item \emph{Continuation and stop monitors:} From $s_0=10^{-3}$, \code{DOP853} ($\mathrm{rtol}=10^{-12}$, $\mathrm{atol}=10^{-13}$) integrates $w'(s)=\mathfrak f(\pm s,w)/s$. The near-sonic monitor fires at $\operatorname{sgn}(\Delta_{c,0})\Delta_c/s=10^{-6}$, not at $\Delta_c=0$; the near-dry monitor uses $H=10^{-3}$. Status $0$ reaches the endpoint, $1$ is a terminal event, and $-1$ is solver failure. All $\NumTotalTuples$ sampled $\ell_+$ runs reached the benchmark endpoints. The inward probe toward $r=0.50$ recorded $\NumAuditSonicMonitorCount$ near-sonic events (largest $r_{\rm stop}\approx\NumAuditSonicMonitorMaxR$). These are event records, not validated roots or branch endpoints (Table~\ref{tab:sonic-stops}).
  \item \emph{Primitive lift and 4-component 2D PDE verification:} Lifting $h=H(r)$, $B=Z(r)+ct$, $u=V\cos\theta-W\sin\theta$, and $v=V\sin\theta+W\cos\theta$ permits direct 4th-order finite-difference auditing of all four Cartesian PDEs (Figure~\ref{fig:recon-conservation}d).
 \end{enumerate}
 
@@ -1685,7 +1690,7 @@ Specifically:
     ymajorgrids=true,
     grid style={black!7},
     title style={font=\footnotesize, yshift=-3pt},
-    title={(a) Saddle crossing \& sonic stop},
+    title={(a) Saddle crossing \& monitor},
     clip=true,
   ]
     % Shaded smooth annulus region r >= 0.85
@@ -1702,15 +1707,15 @@ Specifically:
     \addplot[ink!60, densely dashdotted, line width=0.95pt]
       table[x=r, y=H_minus] {figures/planar/annulus_branch_minus.dat};
 
-    % Primary crossing branch ell_+ down to inward sonic stop r_stop = 0.636
+    % Primary crossing branch ell_+ down to inward near-sonic event r_stop = 0.636
     \addplot[teal, line width=1.15pt]
       table[x=r, y=H_plus] {figures/planar/annulus_sonic.dat};
 
-    % Critical anchor (1, 1) and inward sonic stop marker
+    % Critical anchor (1, 1) and inward near-sonic event marker
     \fill[ink] (axis cs:1.0,1.0) circle (1.5pt);
     \fill[keyred] (axis cs:0.6361,1.352) circle (1.6pt);
     \node[font=\tiny, text=keyred, anchor=west, align=left, inner sep=1.2pt]
-      (soniclbl) at (axis cs:0.592,0.81) {sonic stop\\[-1pt]$\Delta_c\to 0$ ($r\approx 0.636$)};
+      (soniclbl) at (axis cs:0.592,0.81) {monitor event\\[-1pt]$r\approx\NumAuditSonicMonitorTestOneR$};
     \draw[-{Latex[length=1.1mm]}, keyred!80, line width=0.5pt]
       (axis cs:0.6361,0.88) -- (axis cs:0.6361,1.325);
     \node[font=\scriptsize, text=teal!90!black, anchor=south east, inner sep=1.5pt]
@@ -1793,7 +1798,7 @@ Specifically:
       (axis cs:1.70,2.05) -- (axis cs:1.66,5.15);
   \end{axis}
 \end{tikzpicture}
-\caption[Saddle crossing, sonic stop, and reconstructed water/sediment profiles]{(a) Held-out tuple $(2.03,3.03,1.04)$: local branches $\ell_\pm$ through $(1,1)$ and inward sonic stop $\Delta_c\to0$ at $r\approx\NumTupleOneSonicR$. (b) Held-out tuple $(\NumTupleZeroM,\NumTupleZeroK,\NumTupleZeroD)$ on $r\in[0.85,2.0]$: water depth $H(r)$ and mobile sediment bed $Z(r)$ from \code{DOP853}, 1D Chebyshev, and \texttt{LNN-PINN}, contrasted with outer truncation breakdown of the degree-$16$ Taylor polynomial.}
+\caption[Saddle crossing, near-sonic event, and reconstructed profiles]{(a) Held-out tuple $(2.03,3.03,1.04)$: sampled branches near $(1,1)$ and the inward near-sonic threshold event on $\ell_+$ at $r\approx\NumAuditSonicMonitorTestOneR$. (b) Held-out tuple $(\NumTupleZeroM,\NumTupleZeroK,\NumTupleZeroD)$: numerical depth and bed profiles on $[0.85,2.0]$ and the loss of accuracy of the order-$16$ remainder truncation away from the anchor.}
 \label{fig:annulus-solvers}
 \end{figure}
 
@@ -1806,7 +1811,7 @@ Table~\ref{tab:three-layers} separates physical flume measurements, cross-checke
 \toprule
 Data layer & Source in this thesis & Scope of justified conclusion\\\midrule
 1. Real flume/field datasets & Literature closures and measured flume tests (Sec.~\ref{sec:future-work}) & Physical motivation and held-out tests of outlet-mass and bed-map prediction; not a $(2+1)$D PDE calibration.\\
-2. Numerical reference profiles & AST-driven Taylor + \code{DOP853} / \code{Radau} cross-check & Cross-verified ODE benchmark trajectories within $\sim 10^{-11}$ solver consistency (numerical evidence, not interval enclosures).\\
+2. Numerical reference profiles & AST-driven Taylor + \code{DOP853} / \code{Radau} cross-check & Numerical ODE references with median sampled depth discrepancies of order $10^{-11}$ across solvers, not interval enclosures.\\
 3. Synthetic noisy gauges & \code{DOP853} + $0\%$--$5\%$ Gaussian noise (App.~\ref{sec:backward-exp}) & Evaluates inverse parameter estimation inside the $\mathcal E_2$ model class under controlled noise.\\\bottomrule
 \end{tabularx}
 \caption[Three-layer separation of physical, numerical, and synthetic data]{Explicit separation of physical experimental data, numerical ODE reference profiles, and synthetic noisy inverse benchmarks.}
@@ -1847,29 +1852,29 @@ Three quantitative safeguards govern its use:
 
 Appendix~\ref{app:ml} documents two reproducible CPU studies comparing the crossing-exact liquid residual ansatz (\texttt{LNN-PINN}~\cite{tao2026}) against 1D Chebyshev collocation on~\eqref{eq:DN}, followed by a real-flume power-law diagnostic:
 \begin{enumerate}
- \item \emph{Forward 1D reduced-ODE benchmark (Appendix~\ref{sec:comparison}, Table~\ref{tab:param-results}):} Hard-embedding $1+\ell_+(\nu)\rho$ lets \texttt{LNN-PINN} track depth and bed across parameters, yet 1D Chebyshev collocation is $8$--$9$ orders of magnitude more accurate with zero offline training; hardware-dependent CPU timings are tabulated in Table~\ref{tab:param-results}. Thus forward curve-fitting offers no accuracy or end-to-end cost advantage here.
+ \item \emph{Forward reduced-ODE benchmark (Table~\ref{tab:param-results}):} On the held-out profiles, the Chebyshev median sampled discrepancies to the numerical reference are about eight orders smaller for depth and nine for bed elevation. No advantage at matched accuracy is demonstrated for the neural fit. Hardware-dependent timings cover the operations stated in the table.
  \item \emph{Synthetic inverse estimation and equivariance (Appendix~\ref{sec:backward-exp}):} The historical inverse estimators are compared at their fitted gauges with clean-reference residual scales. A separate observation-only test scores withheld midpoints in the same known PDE family. Radial coordinates preserve $SO(2)$ invariance to roundoff ($\NumEqQuotMax$ vs.\ $\NumEqCartMax$ for a Cartesian MLP).
 \end{enumerate}
 \FloatBarrier
 
 \chapter{Conclusion, Limitations, and Future Work}\label{ch:conclusion}
 
-Parameters govern which Lie symmetries a PDE admits, symmetries fix the reduced ODE dimension, local solvability theorems determine real-analytic or exact branches inside the invariant reduction space, and explicit scale and PDE checks delimit physical validity.
+Parameters govern admitted symmetries. The chosen regular orbit rank fixes the number of reduced independent variables, local theorems determine the proved branches, and scale and residual checks screen the numerical profiles.
 
 \section{Summary of proved and observed results}\label{sec:summary}
 
 \paragraph{Proved analytically.}
 \begin{itemize}
  \item \emph{Lagrangian compatibility ($\mathcal E_L$ vs.\ $\mathcal E_P$):} In $(1+1)$D mass coordinates ($\phi_s,\phi_t>0$), Exner's fixed-station sediment law requires $-D_s((\phi_t/\phi_s)\mathcal A)$, separating compatible $\mathcal E_L$ (Theorem~\ref{thm:material}) from source $\mathcal E_P$.
- \item \emph{Rank--nullity symmetry strata ($m\ge1$):} Parameter-entry classification (Table~\ref{tab:param-entry}) and Lemma~\ref{lem:rank-nullity} establish Theorem~\ref{thm:class} across all three $(1+1)$D models $\mathcal E_1,\mathcal E_L,\mathcal E_P$ from unrestricted smooth point generators: extra symmetry enters iff $m=3$ ($X_5,Y_5$) or $m=1$ ($Y_6$ in $\mathcal E_P$ alone), with zero rank drop at $m=2,4$.
+ \item \emph{Rank--nullity symmetry strata ($m\ge1$):} Parameter-entry classification (Table~\ref{tab:param-entry}) and Lemma~\ref{lem:rank-nullity} establish Theorem~\ref{thm:class} across all three $(1+1)$D models $\mathcal E_1,\mathcal E_L,\mathcal E_P$ from unrestricted smooth point generators: extra symmetry enters iff $m=3$ ($X_5,Y_5$) or $m=1$ ($Y_6$ in $\mathcal E_P$ alone), and no symmetry jump at the other power collisions.
  \item \emph{Exact $(1+1)$D reductions:} Symbolic integration gives $LF''=I_0$, and $T_\alpha$ produces exact drift waves for $C^2$ velocity fluxes whenever $Q'(U_0)\neq0$ (Theorem~\ref{thm:general-flux}).
  \item \emph{$(2+1)$D annular crossings and series existence:} Under $\langle R,T_c\rangle$, $\mathcal E_2$ yields exact water/sediment balances~\eqref{eq:integral-flux} and $\Delta_c H'=N$, $Z'=P_Z$; $\Delta_c=0$ marks a frozen-bed unit-Froude control admitting two real-analytic crossings when $\Delta_c=N=0,\ \det\mathbf J_*<0$ (Theorems~\ref{thm:critical},~\ref{thm:bb}), complemented at $m=3,g\kappa=1/4$ by a convergent Laurent branch in $\mathcal A_{\mathbb R}(1/4)$ (Theorem~\ref{thm:laurent}).
 \end{itemize}
 
 \paragraph{Achieved computationally.}
 \begin{itemize}
- \item \emph{Global continuation and reference consistency:} Across $\NumTotalTuples$ sampled tuples ($m\in[1.5,3.5]$, $k\in[2,10]$, $\delta\in[1,3]$), continuation succeeds on $\NumTotalTuples/\NumTotalTuples$ over $r\in[0.85,2.0]$ while inward probing locates $\NumSonicStopsTotal$ sonic stops (Table~\ref{tab:sonic-stops}); held-out \code{DOP853}, tightened \code{DOP853}/\code{Radau}, and Chebyshev $2N$ refinement give the sampled discrepancies in Table~\ref{tab:ref-consistency}; on the single showcase Tuple~0, the four-component Cartesian finite-difference audit gives sampled residuals $\le\NumTZCartExner$ (Figure~\ref{fig:recon-conservation}d).
- \item \emph{Forward Chebyshev vs.\ \texttt{LNN-PINN}:} On held-out profiles, 1D Chebyshev ($N_r=44$) improves forward depth/bed accuracy by $8$--$9$ orders of magnitude over \texttt{LNN-PINN} ($\NumChebDiffMed$ vs.\ $\NumLNNHMed$, Table~\ref{tab:param-results}).
+ \item \emph{Numerical continuation and reference consistency:} All $\NumTotalTuples$ sampled anchored $\ell_+$ continuations reached $r=0.85$ and $r=2.0$ without a reported event on those windows. Inward probes recorded $\NumAuditSonicMonitorCount$ near-sonic thresholds. Table~\ref{tab:ref-consistency} reports sampled reference consistency and refinement, and Figure~\ref{fig:recon-conservation} reports a showcase Cartesian residual audit. None is a continuous error or existence enclosure.
+ \item \emph{Forward Chebyshev vs.\ \texttt{LNN-PINN}:} Chebyshev has smaller median sampled discrepancies to DOP853 on the held-out grids ($\NumChebDiffMed$ vs.\ $\NumLNNHMed$ in depth); no exact-profile accuracy ratio is inferred.
  \item \emph{Synthetic inverse estimation and equivariance:} Appendix~\ref{sec:backward-exp} distinguishes historical fitted-gauge scores from observation-only fits scored at withheld midpoints; neither identifies a PDE outside the prescribed model. Radial coordinates preserve $SO(2)$ invariance to $\NumEqQuotMax$ vs.\ $\NumEqCartMax$ in the sampled comparison.
  \item \emph{Benchmark status vs.\ real flumes:} This dissertation delivers \emph{physically specified, conditionally proved, computationally checkable benchmark families} (Appendix~\ref{app:catalog}). The measured-data follow-up tests conditional outlet and bed-map prediction, not a $(2+1)$D PDE calibration (Section~\ref{sec:future-work}).
 \end{itemize}
@@ -1890,14 +1895,14 @@ At $\delta=0$ the desingularized flow has $\dot x=y$ and
 $\dot y=T y+b x^2+O(x^3,xy,y^2)$ with $T=\operatorname{tr}\mathbf J_*>0$.
 The fast analytic graph crosses $y=0$; the slow center graph generically touches
 it as $y\sim-b x^2/T$. Varying $\delta$ keeps the anchor pinned and gives a
-transcritical equilibrium unfolding when $b\ne0$; varying $C_3$ independently
-instead gives a saddle-node. When $b=0$ on the cubic degeneracy curve in the
+transcritical equilibrium unfolding when $b\ne0$; at $\delta=0$ and $b\ne0$,
+varying $C_3$ independently gives a saddle-node. When $b=0$ on the cubic degeneracy curve in the
 declared box, the slow graph crosses with zero first derivative of $\Delta_c$.
 At a real node with $0<\lambda_s<\lambda_f$, slow resonances occur exactly when
 $\lambda_f/\lambda_s=q\in\{2,3,\ldots\}$. At $q=2$, the replay gives one
 nonzero obstruction (no $C^2$ slow germ) and one compatible example with an
 analytic one-parameter family. These are local results, not a classification
-of the higher-order obstructions.
+of the higher-order obstructions. Appendix~\ref{app:followup-proof} gives the local derivations.
 
 For a separate continuous-bed weak extension with depth-conservative momentum,
 a stationary radial hydraulic jump matches water mass, normal and tangential
@@ -1919,18 +1924,18 @@ common closure, geometry, data, and observables; the published one-dimensional
 configurations in~\cite{burger2025,ersing2026} were not replayed here.
 
 \paragraph{Measured data and the kernel gate.}
-The corrected $24$-run QM4ZOO join gives held-out upstream-configuration
-log-RMSE $0.604$ for a power law and $0.611$ for a discharge-threshold hybrid.
-On $21$ runs with sieve data the discharge-dependent composition learner does
+The corrected $\NumAuditFlumeRuns$-run QM4ZOO join gives held-out upstream-configuration
+log-RMSE $\NumAuditFlumePowerLogRMSE$ for a power law and $\NumAuditFlumeHybridLogRMSE$ for a discharge-threshold hybrid.
+On $\NumAuditFlumeSieveRuns$ runs with sieve data the discharge-dependent composition learner does
 not improve on the constant-composition control. These are conditional
 predictions of reported outlet observations from the same flume, not
 prospective forecasts or estimates of a local transport threshold.
 The outlet totals and screened DEM/tracer-video inputs do not identify a
 spatial PDE. A separate spatial prediction test used six measured Kinect
 dam-break cases~\cite{segovia2025data}, holding out each configuration family.
-Across 12 next-event bed maps, linear ridge gave $4.395\,\mathrm{mm}$ mean
-map RMSE, versus $4.548\,\mathrm{mm}$ for persistence and
-$4.561$--$4.580\,\mathrm{mm}$ for three nonlinear random-feature fits.
+Across $\NumAuditKinectMaps$ next-event bed maps, linear ridge gave $\NumAuditKinectRidgeMm\,\mathrm{mm}$ mean
+map RMSE, versus $\NumAuditKinectPersistenceMm\,\mathrm{mm}$ for persistence and
+$\NumAuditKinectTanhMinMm$--$\NumAuditKinectTanhMaxMm\,\mathrm{mm}$ for three nonlinear random-feature fits.
 These forecasts condition on previous measured bed maps, not on the
 shallow-water equations. A spatial fit needs co-registered bed and wet-depth observations,
 a validated surface-to-depth velocity observation operator, and matched
@@ -1942,11 +1947,10 @@ parameter-independent affine generators shared across the exponent family,
 not a fixed-tuple or unrestricted Lie classification. The cubic dilation
 does not survive the exponent sweep. For $f=0$, positive constant depth and
 nonzero uniform velocity on a flat bed, the linearized $\mathcal E_2$ Fourier
-symbol admits an $L^2$ bound uniform in frequency and time on the plane or a periodic domain: a positive diagonal
+symbol admits an $L^2$ bound uniform in frequency and forward time $t\ge0$ on the plane or a periodic domain: a positive diagonal
 symmetrizer controls the longitudinal subsystem and a bounded particular
 solution accounts for the transverse advection. This result does not include
-the critical annular profiles or the active Shields closure. The derivations,
-commands and receipts are in \code{delivery/future_work/}.
+the critical annular profiles or the active Shields closure. Appendix~\ref{app:followup-proof} states the estimates; the scripts and receipts are in \code{delivery/future_work/}.
 
 \chapter*{Acknowledgement}
 \addcontentsline{toc}{chapter}{Acknowledgement}
@@ -2073,16 +2077,51 @@ Zenodo, version 2, 2025. \doi{10.5281/zenodo.17777387}.
 
 \section{Smooth-to-affine prolongation details, adjoint step, and source audit}\label{app:classproof}\label{app:audit}
 
-\paragraph{Smooth-to-affine prolongation for $\mathcal E_L$, $\mathcal E_P$, and $\mathcal E_1$.}
-In Theorem~\ref{thm:class}, Step~1 invokes Hessian elimination ($D^2\Xi_k=0$) for $\mathcal E_L$ and $\mathcal E_P$ on $p_1=\phi_t>0,q_1=\phi_s>0$. Eliminating $\phi_{ttt}$ via the PDE and splitting the coefficients of free third-order jets ($\phi_{tts},\phi_{tss},\phi_{sss}$) and quadratic second-order jets ($\phi_{tt}^2,\phi_{tt}\phi_{ts},\phi_{ss}^2$) forces $\tau=\tau(t)$, $\xi=\xi(s)$, and $\eta=A(t)\phi+C(t)$ with $3A(t)=\xi'(s)+2\tau'(t)$, which separates to $\xi''(s)=0$ and $3A'(t)=2\tau''(t)$. Extracting the $\phi_s\phi_{tt}$ coefficient of $\pr^{(3)}X(\Delta)|_{\Delta=0}$ supplies the additional linear constraint $3A'(t)-3\tau''(t)=0$ in $\mathcal E_L$ and $4A'(t)-3\tau''(t)=0$ in $\mathcal E_P$, which combined with $3A'(t)=2\tau''(t)$ forces $\tau''(t)=A'(t)=0$, proving that $A,\xi',\tau'$ are all constant. Next, $(m-3)(A-\tau')=0$; in $\mathcal E_P$, $(m-1)C'(t)=0$ with $C''(t)=0$ at $m=1$ (admitting $C(t)=a_{11}t$, i.e.\ $Y_6$), whereas in $\mathcal E_L$ the advection term forces $C'(t)=0$ identically for all $m\ge1$.
+\paragraph{Uniform scalar elimination.}
+Put $p=\phi_t$, $q=\phi_s$, $(a,b,c)=(\phi_{tt},\phi_{ts},\phi_{ss})$, $e=\phi_{tts}$, and $j=\phi_{tss}$. In each scalar operator the coefficient of $\phi_{ttt}$ is $q>0$. Compute the prolongation before solving for that jet, substitute it, then clear the residual by $p^3q^Q$, with $Q=4$ for $\mathcal E_P$ and $Q=5$ for $\mathcal E_L$. These factors are nonzero on the chart. Group by the other jets and integer powers of $q$, leaving functions of $p>0$ intact. The selected rows are:
+\[
+\begin{array}{c|l@{\qquad}c|l}
+\multicolumn{2}{c}{\mathcal E_P}&\multicolumn{2}{c}{\mathcal E_L}\\
+a^2q^5&-4p^3\tau_\phi & a^2q^6&-3p^3\tau_\phi\\
+a^2q^4&-p^3\tau_s & acq^2&-3gp^3\tau_s\\
+eq^5&-3p^3(p\xi_\phi+\xi_t) & eq^6&-2p^3(p\xi_\phi+\xi_t)\\
+bc&8gp^3(p\tau_s-\eta_s) & eq^4&2g\kappa mp^{m+2}\tau_s+2gp^3\tau_\phi+p^4\eta_s\\
+&& eq^5&2g\kappa mp^{m+2}\tau_\phi-p^3\eta_t
+\end{array}
+\]
+Their vanishing gives $\tau=\tau(t)$, $\xi=\xi(s)$ and $\eta_s=0$; in $\mathcal E_L$ it also gives $\eta_t=0$. For both operators the $jq^{Q-2}$ row then equals $gp^3(3\eta_\phi-2\tau'-\xi')$, so $\eta=A(t)\phi+C(t)$, $\xi''=0$ and $3A'=2\tau''$. The $aq^{Q+1}$ row becomes $p^3(4A'-3\tau'')$ for $\mathcal E_P$ and $p^3(3A'-3\tau'')$ for $\mathcal E_L$. Hence $A'=\tau''=0$. After these eliminations the $jq^{Q-1}$ row is
+\[
+ -g\kappa m p^{m+1}\big[(m-3)p(A-\tau')+(m-1)C'\big].
+\]
+Only the ordinary powers $1,p$ are split here, after division by a nonzero factor. In $\mathcal E_P$ the $bq^Q$ row is now $p^3 C''$; in $\mathcal E_L$ we already have $C'=0$. Thus the Hessians vanish for every $m\ge1$ and the surviving conditions are exactly the scaling--boost constraints in~\eqref{eq:reduced-blocks}.
 
-For Eulerian $\mathcal E_1$ ($\mathbf U_t+A_E(\mathbf U)\mathbf U_x=0$, strictly hyperbolic on $h,u,g,\kappa>0$), start with an unrestricted smooth point generator $X=\tau\partial_t+\xi\partial_x+\eta^h\partial_h+\eta^u\partial_u+\eta^B\partial_B$, substitute $h_t=-uh_x-hu_x$, $u_t=-uu_x-g(h_x+B_x)$, and $B_t=-qu_x$ ($q:=m\kappa u^{m-1}>0$) into $\pr^{(1)}X(\mathcal E_1)|_{\mathcal E_1}=0$, and split by the spatial jets $(h_x,u_x,B_x)$. Six quadratic jet coefficients---$B_x^2,u_xB_x$ in Eq.~1, $B_x^2$ in Eq.~2, and $h_x^2,h_xu_x,B_x^2$ in Eq.~3---give $gh\tau_B=0$, $h(2u\tau_B-\xi_B)=0$, $g(-g\tau_u+u\tau_B-\xi_B)=0$, $gq\tau_h=0$, $-q\xi_h=0$, and $g(q\tau_B+\xi_u)=0$, forcing $\tau=\tau(t,x)$ and $\xi=\xi(t,x)$. Viewing the nine linear jet coefficients $E_1[B_x],E_1[u_x],E_1[h_x],E_2[B_x],E_2[u_x],E_2[h_x],E_3[B_x],E_3[u_x],E_3[h_x]$ as a linear system in $\partial_{(h,u,B)}(\eta^h,\eta^u,\eta^B)$ yields rank~$6$; its three left-nullspace combinations $E_1[h_x]+E_2[u_x]+E_3[B_x]=0$, $gu\,E_1[u_x]+u^2(E_1[h_x]+E_2[u_x])+qu\,E_2[B_x]+ghu\,E_2[h_x]+gu\,E_3[u_x]=0$, and $qu\,E_1[B_x]+u^2E_1[u_x]+(hu-qu)E_1[h_x]+hu\,E_2[u_x]+hu^2E_2[h_x]+hu\,E_3[h_x]=0$ eliminate all nine dependent-variable partials without zero divisors, solve uniquely for $\eta^u$ and $\eta^h$, and leave a compatibility equation linear in $h$ whose $h^1$ coefficient is $-2gu(g\kappa m^2\tau_x u^m+u\xi_t)=0$. For $m>1$, linear independence of $\{u^m,u\}$ on $u>0$ forces $\tau_x=\xi_t=0$; for $m=1$, substituting $\xi_t=-g\kappa\tau_x$ leaves $-3g^2\kappa^2\tau_x u^2+4g\kappa(\tau_t-\xi_x)u^3=0$, whose $u^2$ coefficient again forces $\tau_x=\xi_t=0$. Consequently $\tau=\tau(t)$, $\xi=\xi(x)$, $\eta^u=(\xi'-\tau')u$, and $\eta^h=2(\xi'-\tau')h$ for all real $m\ge1$. Finally, the jet-free continuity term forces $h(3u\xi''(x)-2\tau''(t))=0\implies\xi''=\tau''=0$, while Eqs.~2--3 enforce $\eta^B_h=\eta^B_u=\eta^B_x=\eta^B_t=0$ and $\eta^B_B=2(\xi'-\tau')$. Every smooth point symmetry of $\mathcal E_1$ is therefore affine (matching \code{smooth_symmetries()} in \code{symbolic_sv2022.py}) and obeys~\eqref{eq:E1-block}.
+The generic unrestricted $bq^Q$ row illustrates why the order of elimination matters: it contains both $p^6\tau_{\phi\phi}$ (coefficient $-1$ for $\mathcal E_P$, $3$ for $\mathcal E_L$) and $-2g\kappa m(m-1)p^{m+1}(\eta_{\phi t}-\xi_{st})$. The powers coincide at $m=5$ before the affine conditions are imposed. Splitting the raw powers there would add spurious constraints. The exact replay \code{delivery/check_thesis_scalar_resonances.py} enumerates the within-row collisions $\{1,2,3,4,5\}$ on $m\ge1$, checks the selected rows above, and at $m=5$ obtains affine rank eight for both operators. The unrestricted argument uses those rows, not the affine collision set.
+
+\paragraph{Unrestricted Eulerian elimination.}
+Write $\mathbf U=(h,u,B)$, $q=m\kappa u^{m-1}$, and
+$A_E=\left(\begin{smallmatrix}u&h&0\\g&u&g\\0&q&0\end{smallmatrix}\right)$, so $\mathbf U_t=-A_E\mathbf U_x$ on the equation. For a general point field $X=(\tau,\xi,\boldsymbol\eta)$ substitute these on-equation jets into $\pr^{(1)}X(\mathcal E_1)$. In the respective residuals, the quadratic coefficients of $B_x^2,u_x B_x$ (mass), $B_x^2$ (momentum), and $h_x^2,h_x u_x,B_x^2$ (Exner) are
+\[
+ gh\tau_B,\quad h(2u\tau_B-\xi_B),\quad g(-g\tau_u+u\tau_B-\xi_B),
+ \quad gq\tau_h,\quad -q\xi_h,\quad g(q\tau_B+\xi_u).
+\]
+Since $h,g,q>0$, their vanishing forces $\tau,\xi$ to depend only on $t,x$. In the resulting linear jet part let $C$ have three residual components as rows and $(h_x,u_x,B_x)$ as columns. With $J=D_{\mathbf U}\boldsymbol\eta$ this part has coefficient matrix
+\[
+ C=[A_E,J]+(\boldsymbol\eta\cdot\nabla_{\mathbf U})A_E
+             +(\tau_t-\xi_x)A_E+\tau_x A_E^2-\xi_t I .
+\]
+Contract with $I$, $uA_E$, and $W_E=(u/g)A_E^2-(u^2/g)A_E-quI$ using $\operatorname{tr}(D C)$. Each $D$ commutes with $A_E$, so the commutator cancels by cyclicity of trace. In particular the weights on the momentum row's $h_x$ coefficient in the second and third contractions are $hu$ and $hu^2/g$, respectively.
+
+The first two traces solve for $\eta^u,\eta^h$, with respective pivots $2$ and $gu$. Substituting them into the third trace multiplied by $-2gu$ yields an expression affine in $h$ with $h$ coefficient $-2gu^2(gm q\,\tau_x+\xi_t)$. For $m>1$, $q=m\kappa u^{m-1}$ varies on the open velocity chart, so $\tau_x=\xi_t=0$. At $m=1$ use $\xi_t=-g\kappa\tau_x$ in the constant term, obtaining
+\[
+ -3g^2\kappa^2\tau_x u^2+4g\kappa(\tau_t-\xi_x)u^3=0.
+\]
+It gives the same projectability restrictions by splitting in $u$. With $\tau=\tau(t)$ and $\xi=\xi(x)$ the residual compatibility reduces to $(m-3)(\tau'-\xi')=0$, and the first two traces give $\eta^u=(\xi'-\tau')u$, $\eta^h=2(\xi'-\tau')h$. The zero-jet mass equation is $h(3u\xi''-2\tau'')=0$, hence $\tau'',\xi''=0$. The remaining momentum and Exner rows require $\eta^B_h=\eta^B_u=\eta^B_x=\eta^B_t=0$ and $\eta^B_B=2(\xi'-\tau')$. This establishes affinity and reproduces~\eqref{eq:E1-block}. Sufficiency follows by substitution of the translations and scalings, or their finite actions. The corrected trace identities and compatibility coefficients are replayed in \code{delivery/check_thesis_math_audit.py}.
 
 \paragraph{One worked connected-adjoint step.}
-In the generic 4D algebra $\mathfrak g_1=\langle X_1,X_2,X_3,X_4\rangle$ ($m\ne3$), $X_3=\partial_B$ is central while $[X_1,X_4]=X_1$ and $[X_2,X_4]=X_2$. For any line $X=a_1X_1+a_2X_2+a_3X_3+X_4$ with nonzero scaling component, conjugating by inner translations $\operatorname{Ad}(\exp(\varepsilon_1X_1)\exp(\varepsilon_2X_2))X=X-\varepsilon_1X_1-\varepsilon_2X_2$ at $\varepsilon_1=a_1,\varepsilon_2=a_2$ eliminates both spacetime translations in one continuous step, leaving the canonical representative $X_4+a_3X_3$ ($a_3\in\mathbb R$). Remaining optimal-system branches are checked automatically with \code{Python}.
+In the generic four-dimensional Eulerian algebra $X_3=\partial_B$ is central, while $[X_1,X_4]=X_1$ and $[X_2,X_4]=X_2$. Use the flow push-forward convention for the adjoint: the push-forward by time and space translations of size $\varepsilon_1,\varepsilon_2$ sends $X_4$ to $X_4-\varepsilon_1X_1-\varepsilon_2X_2$. Normalize a line with nonzero $X_4$ component as $X_4+a_1X_1+a_2X_2+a_3X_3$ and use $\varepsilon_i=a_i$ for $i=1,2$. The remaining coefficient $a_3$ is unchanged by connected inner automorphisms, since commutators can only change the $X_1,X_2$ components. This step does not require an automated classification of all adjoint orbits.
 
 \paragraph{Source-equation discrepancies in~\cite{sve2022,sve2026}.}
-Direct symbolic auditing records the following specific discrepancies against the cited parent papers: in~\cite{sve2022}, Eq.~(25) leaves a water-continuity residual $-(hu)_x$ and Eq.~(78) swaps depth and bed scaling weights at $\zeta=3\kappa$ (where $\zeta$ denotes Paliathanasis's~\cite{sve2022} raw sediment-parameter symbol); in~\cite{sve2026}, Eq.~(7) omits the fixed-station advection correction $-D_s((\phi_t/\phi_s)\mathcal A)$, Proposition~1 omits the Galilean boost $Y_6=t\partial_\phi$ admitted by $\mathcal E_P$ at $m=1$, Table~3 omits $\delta Y_2$ in $Y_5+\delta Y_2$ at $m=3$ (since $[Y_2,Y_5]=0$, $[Y_1,Y_5]=Y_1$, $[Y_3,Y_5]=-2Y_3$, $[Y_4,Y_5]=0$, and $[Y_4,Y_2]=-Y_2$, connected inner translations shift only $Y_1,Y_3$ while $\operatorname{Ad}(\exp(\varepsilon Y_4))(Y_5+\delta Y_2)=Y_5+\delta e^\varepsilon Y_2$ preserves the sign and nonvanishing of $\delta$, proving $\delta Y_2$ cannot be removed by connected inner automorphisms and scales only to $\delta\in\{0,\pm1\}$), and the cubic amplitude relation $(1-12g\kappa)A^3=27g$ replaces the compatible relation $(1-4g\kappa)A^3=27g$ (verified at Taylor order~$6$ in \code{reproduce_sve2026.py}).
+In~\cite{sve2022}, Eq.~(25) fails the continuity tangency test with residual $-(hu)_x$, and Eq.~(78) interchanges the depth and bed \emph{amplitudes} (the time weights are equal) at the source normalization $\zeta=3\kappa$. In~\cite{sve2026}, Eq.~(7) lacks the fixed-station correction and Proposition~1 omits the boost $Y_6=t\partial_\phi$ at $m=1$ for that printed equation. At $m=3$, Table~3 lacks the connected orbit types $Y_5+\delta Y_2$ with $\delta\ne0$: $[Y_2,Y_5]=[Y_4,Y_5]=0$, translations can shift only the $Y_1,Y_3$ components of this line, and the $Y_4$ flow rescales $\delta$ by a positive number. After normalizing the $Y_5$ component to one, the choices $0,+1,-1$ are distinct. For $\phi=A s^{1/3}t^{2/3}$ on $s,t,A>0$, direct substitution gives the printed-model amplitude condition $(1-12g\kappa)A^3=27g$ (source \cite[Sec.~3.4, after Eq.~(24)]{sve2026}, with $\beta=3\kappa$) and the distinct compatible condition $(1-4g\kappa)A^3=27g$. This check does not validate the other printed reductions.
 
 \section{Potential equivalence and series contraction proofs}\label{app:potential-proof}\label{app:saddle-proof}
 
@@ -2127,7 +2166,7 @@ Setting $v(\xi)=Y'(\xi)$ and $Y(\xi)=1+\int_0^\xi v(\zeta)\dd\zeta$ casts the eq
 \[
  (\mathcal T_L v)(\xi)=\int_0^1 q^{-2/3}\left[-\frac{1}{24\,Y(q\xi)^2}+q\xi\left(-\frac{v(q\xi)^2}{Y(q\xi)}+\frac{v(q\xi)}{12\,Y(q\xi)^3}\right)\right]\dd q.
 \]
-Working in the real power-series majorant Banach algebra $\mathcal A_{\mathbb R}(R)$ on the ball $\|v\|_R\le M$ with $R=M=1/4$, every $v\in\overline B_M$ satisfies $|Y(q\xi)|\ge a:=1-RM=15/16$ and $|Y_1(q\xi)-Y_2(q\xi)|\le qR\|v_1-v_2\|_R$. Using the exact beta integrals $\int_0^1 q^{-2/3}\dd q=3$, $\int_0^1 q^{1/3}\dd q=3/4$, and $\int_0^1 q^{4/3}\dd q=3/7$, termwise majorant bounds establish both self-mapping and strict contraction:
+Set $Y_q(\xi)=Y(q\xi)$ for $0\le q\le1$. In the coefficient algebra with $R=M=1/4$, the integral defining $Y$ gives $\|Y_q-1\|_R\le qRM$ and $\|Y_{1,q}-Y_{2,q}\|_R\le qR\|v_1-v_2\|_R$. By the algebra geometric series $\|Y_q^{-1}\|_R\le 1/a$, $a=1-RM=15/16$; this is a coefficient bound, not a pointwise estimate. Telescoping the differences of inverse powers and using $\int_0^1 q^{-2/3}\dd q=3$, $\int_0^1 q^{1/3}\dd q=3/4$, and $\int_0^1 q^{4/3}\dd q=3/7$ gives
 \begin{align*}
  \|\mathcal T_L v\|_{1/4}
  &\le \frac{3}{24a^2}+\frac{3}{4}R\left(\frac{M^2}{a}+\frac{M}{12a^3}\right)
@@ -2142,6 +2181,58 @@ Finally, at $V=0$ the azimuthal equation in Section~\ref{sec:radial} does not de
 \end{equation}
 strictly convex ($Z',Z''>0$) for $c>0,1\le m<2$ (verified to residual $\NumBowlMaxRes$).
 
+\section{Local non-saddle regimes, jumps, and the common kernel}\label{app:followup-proof}
+
+\paragraph{Threshold and node tests.}
+In the anchored $f=0$ family let $x=r-1,\ y=\Delta_c(r,H)$, and put $\alpha=3\cdot2^{(1-m)/2}$ and $T=2+(m+1)(k-2)/2>0$. Since $(\Delta_c)_H=3$ at the anchor, $(x,y)$ is a local analytic coordinate system. The auxiliary flow is $\dot x=y,\ \dot y=\mathcal F(x,y)=\Delta_{c,r}\Delta_c+\Delta_{c,H}N$. Its Jacobian at the pinned equilibrium is
+$\left(\begin{smallmatrix}0&1\\\alpha\delta&T\end{smallmatrix}\right)$.
+Along $y=0$ one has $H=r^{-2/3}$ and $\mathcal F(x,0)=3N(r,r^{-2/3})$. Expanding this expression at $\delta=0$ (for example, in $r^{1/3}$ first) gives
+\[
+ \mathcal F(x,0)=b x^2+d x^3+O(x^4),\qquad
+ b=\frac{4m^2+22m+18-k(2m^2-m-5)}{3}.
+\]
+In $m\in[1.5,3.5],\ k\in[2,10]$, $b=0$ requires $m>3$: for $m\le3$ the numerator is positive trivially when $2m^2-m-5\le0$, and otherwise it is at least $84-16(m-1)^2>0$. Substitution of $b=0$ into the cubic coefficient gives
+\[
+ d=-\frac{4(m+1)(12m^3+44m^2-47m-169)}{27(2m^2-m-5)}<0 ;
+\]
+the numerator polynomial in parentheses is positive at $3$ and increasing for $m\ge3$. These coefficients are replayed in \code{delivery/future_work/critical.py}.
+
+At $\delta=0$ the fast graph $y=x(T+w)$ has Briot--Bouquet index $-1$ and is analytic by Theorem~\ref{thm:bb}. The center-manifold theorem gives a local $C^1$ slow graph tangent to $y=0$.\footnote{T.\ C.\ Sideris, \emph{Ordinary Differential Equations and Dynamical Systems}, Corollary 9.1, \href{https://web.math.ucsb.edu/~sideris/pdffiles/BookPublishedComplete.pdf}{author's text}. Analyticity or uniqueness of this center graph is not needed.} On any $C^1$ slow graph,
+$y y'=\mathcal F(x,0)+(T+o(1))y$ and $y'(0)=0$. Hence $y=-\mathcal F(x,0)/(T+o(1))$, giving quadratic contact if $b\ne0$ and a cubic crossing if $b=0$. For the pinned $\delta$ path and $b\ne0$, the equation $\mathcal F(x,0;\delta)=0$ has the pinned root $x=0$ and a second root $x=-\alpha\delta/b+O(\delta^2)$, by dividing out $x$ and using the implicit function theorem. Their determinants have opposite leading signs and their traces stay positive, so they exchange saddle/node type. In contrast an independent change $\epsilon$ of $C_3/G$ at fixed drift gives $\mathcal F_\epsilon(0,0;0)=\alpha\ne0$; a saddle-node requires also $\mathcal F_{xx}(0,0;0)=2b\ne0$. At $(m,k)=(7/2,9)$, $b=0$ and $d=-30$, so this independent path is not a quadratic fold.
+
+At a distinct real unstable node $0<\lambda_s<\lambda_f$, normalizing a slow depth graph to its slope gives index $\lambda_f/\lambda_s-1$. A positive integer index signals resonance, not necessarily an obstruction. In the undivided residual $\Delta_c H'-N$, the multiplier of the order-$j$ coefficient of a proposed slow graph is $j\lambda_s-\lambda_f$: differentiation contributes $j\lambda_s$, and variation in $H$ contributes $(\Delta_c)_H\ell_s-N_H=-\lambda_f$. At a resonance $\lambda_f/\lambda_s=q\ge2$, the lower coefficients are fixed, and their order-$q$ residual $R_q\ne0$ rules out a $C^q$ slow graph. If $R_q=0$, write $H=P_{q-1}+x^q v(x)$ with the lower polynomial $P_{q-1}$. The residual is divisible by $x^{q+1}$, with coefficient of $v'$ after division equal to $\lambda_s$ at zero. A regular analytic IVP then gives one germ for each $v(0)$. At $m=3,\ q=2$ on $\delta=-2T^2/(9\alpha)$, the residue is $R_2=2(3k^3-4k^2+14k-508)/81$. It is $160/81$ at $k=6$ and has a unique zero in $(5,6)$ (the cubic is strictly increasing there and changes sign). This accounts for the two examples, not for all higher-resonance loci.
+
+\paragraph{Continuous-bed stationary jump.}
+In this separate weak formulation, use water mass and conservative momentum with flux $h\mathbf w\otimes\mathbf w+gh^2 I/2$ and source $-gh\nabla B-fh\mathcal J\mathbf w$. Retain the total Exner flux from~\eqref{eq:planar}. Assume wet, piecewise classical traces and locally Lipschitz $B$ across the ring; then the momentum source has no surface measure. With $[A]=A_+-A_-$ and $j=HV\ne0$, a shrinking radial strip gives
+\[
+ [HV]=0,\qquad [HV^2+gH^2/2]=0,\qquad [jW]=0,\qquad [q_r]=0,\qquad [B]=0.
+\]
+Bed continuity is imposed by the function class, not derived from a separate conservation jump. The bed slope may jump. For distinct trace depths, the momentum condition gives $j^2=gH_-H_+(H_-+H_+)/2$. The flux $j^2/H+gH^2/2$ has a strict minimum at $(j^2/g)^{1/3}$, so the two traces straddle that value and neither is sonic. For outward $j>0$ and $H_-<H_+$ the drop in water specific mechanical energy is
+\[
+ \mathcal E_- -\mathcal E_+=\frac{g(H_+-H_-)^3}{4H_-H_+}>0,
+ \qquad \mathcal E_\pm=\tfrac12(V_\pm^2+W^2)+g(H_\pm+B).
+\]
+The corresponding energy flux is $j$ times this specific energy; the bounded energy source $ghB_t$ has no jump measure, even though it can change across the ring. At $r=1$ take $g=G=C_1=C_2=1,\ f=0,\ m=3,\ k=6$, $C_3=20/3,\ c=-8/3$, and depths $1/2$ and $(\sqrt{65}-1)/4$. They satisfy the momentum identity, have $q_r=8$ on both sides when the bed slopes are set by $P_Z$, and allow a common bed datum. Because their $\Delta_c$ are nonzero, regular IVPs give local smooth pieces satisfying the stated jump and water entropy conditions. This does not select an interface radius, prove a total coupled entropy, or supply a general IBVP.
+
+\paragraph{Shared affine directions.}
+Time and space translations, a constant bed shift, and simultaneous spatial and velocity rotation preserve both interior templates: the drag and mobility are scalar functions of rotational invariants, gradients and fluxes transform as vectors, and $\mathcal J$ commutes with planar rotation. A general affine field on $(t,x,y,h,u,v,B)$ has $56$ coefficients. The exact rational on-equation rows in \code{delivery/future_work/verify_kernel.py} have rank $50$ on the cubic $\mathcal E_2$ sample, with $B_{ti}$ taken from $D_i(B_t)$ on the evolution equation. Each row is a necessary constraint for an identity on the whole declared parameter family, so this exact rank gives an upper bound of six, not a numerical estimate of the dimension. The five displayed directions and the dilation $(\mathbf x,\mathbf w,h,B)\mapsto(\lambda\mathbf x,\lambda\mathbf w,\lambda^2h,\lambda^2B)$ supply six independent cubic directions. The two terms in Exner scale as $\lambda^2$ and $\lambda^{m-1}$; the flux divergence is not the zero jet function, so the dilation fails at any other exponent. The intersection across exponents and both templates has exactly the five common directions. The rank test varies the permitted coefficients and is not a fixed-tuple or a wall-symmetry classification.
+
+\paragraph{Forward linear Fourier bound.}
+At $f=0$ fix constant depth $h_0>0$, velocity $\mathbf U$ of speed $s_0>0$, and flat bed on the plane or a periodic domain. For a nonzero wave number $\kappa_{\rm F}$ in direction $\mathbf n$, put $a=\mathbf U\cdot\mathbf n$, $a_\perp=\mathbf U\cdot\mathcal J\mathbf n$, $D=Gs_0^{m-1}$ and
+\[
+ b=Ks_0^{m-1}\bigl(1+(m-1)a^2/s_0^2\bigr)>0,\qquad
+ \chi=K(m-1)s_0^{m-3}aa_\perp .
+\]
+In the transversely advected frame the transverse amplitude $v_\perp$ is constant. The depth, longitudinal velocity and bed amplitudes $z$ satisfy $\dot z=Lz-i\kappa_{\rm F}\chi e_3v_\perp$, with
+\[
+ \begin{aligned}
+ L&=-i\kappa_{\rm F}(A-aI)-D\kappa_{\rm F}^2 E,\qquad
+ A=\begin{pmatrix}a&h_0&0\\ g&a&g\\0&b&0\end{pmatrix},\\
+ E&=\operatorname{diag}(0,0,1),\qquad P=\operatorname{diag}(g/h_0,1,g/b).
+ \end{aligned}
+\]
+Since $PA=A^\top P$ and $PE=EP$, the homogeneous evolution is contractive in $\|\cdot\|_P$ for $t\ge0$. A constant particular solution is $(-q,0,q)v_\perp$ with $q=\chi/(a+i\kappa_{\rm F}D)$; use $q=0$ if $a=0$. Indeed $L(-q,0,q)^\top=i\kappa_{\rm F}\chi e_3$. The bound $|q|\le K(m-1)s_0^{m-2}$ follows by cancelling $|a|$ when nonzero. Subtract this solution and apply the homogeneous estimate. Since $b$ has positive, direction-uniform lower and upper bounds, the resulting amplitude bound is uniform in wave number, direction and forward time. The zero mode is constant. Plancherel gives the claimed linear $L^2$ bound, not decay of the transverse mode or boundary or nonlinear stability.
+
 \chapter{Constructed Solution Families and Reconstruction}\label{app:catalog}
 
 Table~\ref{tab:catalog} indexes all six reconstructible solution families constructed across Chapters~\ref{ch:models}--\ref{ch:computation}. Because nonlinear PDEs admit broader initial--boundary regimes beyond invariant manifolds, this catalog documents the \emph{constructed benchmark families} rather than claiming a complete solution set of the full SVE system. Each entry follows the same six-part template: parameters, primitive PDE formula, valid domain, induced boundary/initial trace, verification method, and remaining limits. Note that the audited source scalar model $\mathcal E_P$~\cite{sve2026} is segregated below so its advected-bed expressions never mix with compatible Eulerian SVE solutions.
@@ -2153,9 +2244,9 @@ Table~\ref{tab:catalog} indexes all six reconstructible solution families constr
 Constructed family & Model & Primitive reconstruction & Defining conditions \& domain\\\midrule
 1. General-flux bed drift & $\mathcal E_1$ & $Q(U)=Q(U_0)-\alpha(x{-}x_0)$, $H=C/U$, $Z=E-H-U^2/(2g)$, $B=Z(x)+\alpha t$ & $U_0\in I$, $H_0>0$, $Q'(U_0)\neq0$; open $x$-interval keeping $Q(U_0)-\alpha(x{-}x_0)\in Q(I_0)$\\
 2. Cubic similarity wave & $\mathcal E_1$ & $u=\frac{2x}{3t}$, $h=\frac{(1-4g\kappa)x^2}{9gt^2}$, $B=\frac{4\kappa x^2}{9t^2}$ & $m=3$, $4g\kappa<1$; $x,t>0$ positive quadrant\\
-3. Common-scale \& travelling integrals & $\mathcal E_L$ & $h=1/\phi_s$, $u=\phi_t$, $b$ via closed 1-form $\omega_{\mathcal E_L}$~\eqref{eq:bed-form}; $L(z)F''=I_0$ & $\phi_t,\phi_s>0$, $L\neq0$ (no characteristic tangency), simply connected $\Omega_L$\\
-4. Cubic Laurent branch & $\mathcal E_L$ & Real series $F'(\sigma)=\frac{w_0}{\sigma^2}(1+\sum_{n\ge1} c_n\xi^n)$, $\xi=g\sigma^4/w_0^3$, lifted via~\eqref{eq:bed-form} & $m=3$, $g\kappa=1/4$, $w_0>0$, $\sigma=st^2\in(0,(w_0^3/(4g))^{1/4})$\\
-5. Radial critical crossings ($H_\pm$) & $\mathcal E_2$ & $h=H(r)$, $B=Z(r)+ct$, $u=V\frac{x}{r}-W\frac{y}{r}$, $v=V\frac{y}{r}+W\frac{x}{r}$ & $C_1\neq0$, $\Delta_c(r_*,H_*)=N(r_*,H_*)=0$, $\det\mathbf J_*<0$ ($\delta>0$); local germ + $[0.85,2.0]$ continuation\\
+3. Common-scale \& travelling integrals & $\mathcal E_L$ & $h=1/\phi_s$, $u=\phi_t$ and the closed bed form \eqref{eq:bed-form}; coupled common-scale IVP or separate travelling-wave quadrature & $\phi_t,\phi_s>0$, nonzero divided coefficient, simply connected $\Omega_L$\\
+4. Cubic Laurent branch & $\mathcal E_L$ & $F'(\sigma)=\frac{w_0}{\sigma^2}(1+\sum_{n\ge1} c_n\xi^n)$, $\xi=g\sigma^4/w_0^3$, lifted via~\eqref{eq:bed-form} & $m=3$, $g\kappa=1/4$, $w_0>0$, $t>0$, $0<st^2<(w_0^3/(4g))^{1/4}$\\
+5. Radial critical crossings ($H_\pm$) & $\mathcal E_2$ & $h=H(r)$, $B=Z(r)+ct$, $u=V\frac{x}{r}-W\frac{y}{r}$, $v=V\frac{y}{r}+W\frac{x}{r}$ & Two local germs under $\Delta_c=N=0$, $\det\mathbf J_*<0$ on the wet throughflow chart; benchmark continuation is only sampled on the anchored $\ell_+$ branch\\
 6. Pure-swirl bowl & $\mathcal E_2$ & $V=0$, $W=-fr/2$, $Z,H$ via~\eqref{eq:bowl-app}, $B=Z(r)+ct$ & $f>0$, $C_2=C_3=0$, $H(r)>0$ (strictly convex $Z$ for $c>0,1\le m<2$); \emph{swirl prescribed when $C_1=0$}\\\bottomrule
 \end{tabularx}
 \caption[Catalog of constructed SVE benchmark solution families]{Unified catalog of all six reconstructed solution families in $\mathcal E_1,\mathcal E_L,\mathcal E_2$.}
@@ -2164,16 +2255,16 @@ Constructed family & Model & Primitive reconstruction & Defining conditions \& d
 
 \paragraph{Unified reconstruction specifications.}
 \begin{enumerate}
- \item \emph{General-flux bed drift ($\mathcal E_1$, Theorem~\ref{thm:general-flux}):} Parameters $(g>0,Q\in C^2(I),\alpha,x_0,U_0,H_0,Z_0)$; primitive fields~\eqref{eq:general-flux} and~\eqref{eq:global-drift}; valid where $Q(U_0)-\alpha(x-x_0)\in Q(I_0)$; trace $(u,h,B)|_{x=x_0}=(U_0,H_0,Z_0+\alpha t)$; verified symbolically and on non-power flux to $\NumFluxDriftRes$; fails if $Q'\to0$ or $U\to0$.
+ \item \emph{General-flux bed drift ($\mathcal E_1$, Theorem~\ref{thm:general-flux}):} Use~\eqref{eq:general-flux}, with the explicit Grass case~\eqref{eq:global-drift}, on the inverse chart $Q(U_0)-\alpha(x-x_0)\in Q(I_0)$. The trace is $(U_0,H_0,Z_0+\alpha t)$ at $x=x_0$. For $\alpha\ne0$, a point with $Q'=0$ precludes a $C^1$ drift profile; it does not preclude constant profiles when $\alpha=0$.
  \item \emph{Cubic similarity wave ($\mathcal E_1$,~\eqref{eq:cubic-wave}):} Parameters $(g,\kappa>0,m=3,4g\kappa<1)$; $(u,h,B)=(2x/(3t),(1-4g\kappa)x^2/(9gt^2),4\kappa x^2/(9t^2))$; domain $x,t>0$; trace prescribed at $t=t_0>0$; verified by exact substitution in~\eqref{eq:eulerian-cubic}; degenerates ($h\to0$) as $4g\kappa\to1^-$.
- \item \emph{Common-scale $Y_4$ and travelling waves ($\mathcal E_L$,~\eqref{eq:Lc}):} Parameters $(g,\kappa,m\ge1,I_0)$; reduced first-order implicit quadrature for $p=F'$, reconstructed to $(h,u,B)$ via Theorem~\ref{thm:material}; domain $\phi_t,\phi_s>0,L\neq0$ on simply connected $\Omega_L$; verified by Euler operator in \code{symbolic_sve2026.py}; breaks down at characteristic tangency $L=0$.
- \item \emph{Cubic Laurent branch ($\mathcal E_L$, Theorem~\ref{thm:laurent}):} Parameters $(g,\kappa,m=3,g\kappa=1/4,w_0>0,F_0)$; series~\eqref{eq:laurent-series} lifted via $\omega_{\mathcal E_L}$; domain $\sigma=st^2\in(0,(w_0^3/(4g))^{1/4})$ on $|\xi|\le1/4$; verified by real-algebra contraction $\mathcal A_{\mathbb R}(1/4)$ and the analytical tail bound~\eqref{eq:laurent-bound}; numerical defect sampling is not part of this certificate.
- \item \emph{Radial critical crossings ($\mathcal E_2$, Theorems~\ref{thm:critical},~\ref{thm:bb}):} Parameters $(g,f,m,K,G,c)$, $(C_1\neq0,C_2,C_3)$ with $\delta>0$; Cartesian reconstruction $h(t,x,y)=H(r)$, $B(t,x,y)=Z(r)+ct$, $u(x,y)=V(r)\frac{x}{r}-W(r)\frac{y}{r}$, $v(x,y)=V(r)\frac{y}{r}+W(r)\frac{x}{r}$ ($r=\sqrt{x^2+y^2}$, $V=C_1/(rH)$, $W=C_2/r-fr/2$); local analytic germ near $r_*$ + numerical continuation on $[0.85,2.0]$; induced fluxes~\eqref{eq:integral-flux} at $r_{\rm in},r_{\rm out}$; verified by reference consistency and 4-component Cartesian PDE audit ($\le\NumTZCartExner$, Figure~\ref{fig:recon-conservation}); ceases at inward sonic/dry events ($\delta\le0$ excluded).
+ \item \emph{Common-scale $Y_4$ and travelling waves ($\mathcal E_L$,~\eqref{eq:Lc}):} The common-scale first integral gives $F'=p,\ p'=I_0/L(z,F,p)$ on $L\ne0$; the travelling-wave reduction instead yields a separated quadrature in $p$. At $L=0$ the divided common-scale system is unavailable; the undivided equation still applies and requires $I_0=0$ there. Use Theorem~\ref{thm:material} on a simply connected positive chart for either bed lift.
+ \item \emph{Cubic Laurent branch ($\mathcal E_L$, Theorem~\ref{thm:laurent}):} Choose $g\kappa=1/4$, $m=3$, $w_0>0$, $F_0\in\mathbb R$ and $t>0$ with $0<st^2<(w_0^3/(4g))^{1/4}$. Use the bed form on a simply connected chart and the inverse coordinate map where injective. The coefficient sum and tail bound remain valid at the series endpoint but do not assert a PDE solution beyond the interior chart.
+ \item \emph{Radial critical crossings ($\mathcal E_2$):} Theorem~\ref{thm:critical} gives two local analytic germs at a compatible wet saddle. The equivalent margin $\delta>0$ in~\eqref{eq:bend-det} is for the anchored $f=0$ family, not arbitrary rotation. The full-annulus numerical benchmark on $[0.85,2.0]$ continues the $\ell_+$ branch for the sampled tuples, with induced fluxes from~\eqref{eq:integral-flux}; it is not a uniform continuation theorem for either branch. Figure~\ref{fig:recon-conservation} gives the Cartesian residual audit for its showcase, not a global bound.
  \item \emph{Pure-swirl bowl ($\mathcal E_2$,~\eqref{eq:bowl-app}):} Parameters $(g,f>0,K,G,c,m\ge1,Z_0,E)$ with $V=C_2=C_3=0$ ($W=-fr/2$); explicit~\eqref{eq:bowl-app} lifted as $u=fy/2,v=-fx/2,h=H(r),B=Z(r)+ct$; domain $H(r)>0$; induced solid-body rotation on annulus boundaries; verified to $\NumBowlMaxRes$ residual (Figure~\ref{fig:bowl}). This prescribed zero-throughflow solution agrees with the specialization of the formulas in~\eqref{eq:DN} at $C_1=C_2=C_3=0$ and $f>0$. The distinction is that azimuthal momentum does not require the inherited swirl law when $V=0$.
 \end{enumerate}
 
 \paragraph{Segregated source-model audit ($\mathcal E_P$).}\label{sec:ep-audit}
-In the audited source scalar $\mathcal E_P$~\cite{sve2026}, solutions satisfy the unphysical advected-sediment PDE $B_t+uB_x+\kappa(u^m)_x=0$, admitting an extra Galilean boost $Y_6=t\partial_\phi$ at $m=1$ and the altered $m=3$ amplitude condition $(1-12g\kappa)A^3=27g$~\cite[Sec.~4]{sve2026}. In general, $\mathcal E_P$ formulas do not satisfy Eulerian SVE $\mathcal E_1$~\eqref{eq:E} (except on special subfamilies where $D_s((\phi_t/\phi_s)\mathcal A)=0$ identically); they are documented solely in Appendix~\ref{app:audit} and \code{reproduce_sve2026.py}.
+The bed lift using $\dd b_P=-(\mathcal A/g)\dd s-m\kappa T_m\dd t$ for a printed scalar solution yields the different law $B_t+uB_x+\kappa(u^m)_x=0$. The condition $D_s((\phi_t/\phi_s)\mathcal A)=0$ guarantees overlap of the \emph{scalar} solution sets; it does not make the two reconstructed beds coincide. For example $\phi=s+t+t^2/2$ on $t>0$ solves both scalar equations. With zero additive datums, $B_P=-(x-t-t^2/2)/g$ leaves Eulerian Exner residual $(1+t)/g$, whereas the compatible reconstruction is $B_L=-x/g$. On this positive chart a single bed can solve both laws only when $uB_x=0$, equivalently $\mathcal A=0$ with the shared momentum balance. This local witness is not a continuation or classification of common $P$--$M$ solutions; source-model reductions remain segregated in Appendix~\ref{app:audit} and \code{reproduce_sve2026.py}.
 
 \begin{figure}[!ht]\centering
 % --- Inlined from figures/planar/fig_bowl.tex ---
@@ -2349,41 +2440,33 @@ At the anchored planar crossing $(r_*,H_*)=(1,1)$ with $r=1+\rho$, $u_w=\ell+w(\
  d(0,0)&=2+3\ell=\lambda\ne0,
  \end{aligned}
 \]
-and \code{planar/model.py} compiles the live \texttt{SymPy} \texttt{ReducedODE} syntax tree from \code{discover_planar_e2()} directly in memory while switching smoothly to the order-$16$ Taylor jet for $|\rho|<10^{-7}$.
+This identity is regular at the anchor but is not the numerical continuation evaluator. The live \texttt{SymPy} AST in \code{planar/model.py} evaluates $N/\Delta_c$ away from the anchor. Profile evaluation uses the Taylor polynomial for $s\le10^{-3}$ and the dense DOP853 output above it. They share the initialization value; derivative matching at the splice is not asserted.
 
 \paragraph{56-tuple benchmark dataset manifest.}
-All numerical experiments sample $(m,k,\delta)\in[1.5,3.5]\times[2,10]\times[1,3]$ via \code{planar.bench.sample} on the positive-slope supercritical-to-subcritical branch $\ell_+$ and evaluation domain $r\in[0.85,2.0]$: $48$ training tuples (seed~$27$, indices $0$--$47$) and $8$ held-out test tuples (seed~$29$, indices $0$--$7$). Zero cases fail or are excluded on $[0.85,2.0]$. When probing inward beyond $r=0.85$ down to $r=0.50$, exactly $10/56$ tuples trigger \code{sonic_critical_point} stops inside $r<0.85$ (Table~\ref{tab:sonic-stops}), leaving $[0.85,2.0]$ unaffected.
+The forward benchmark samples $(m,k,\delta)\in[1.5,3.5]\times[2,10]\times[1,3]$ via \code{planar.bench.sample}: $48$ training tuples (seed $27$) and $8$ held-out tuples (seed $29$). Numerical $\ell_+$ continuations reached the endpoints on $[0.85,2.0]$ in this sweep. Extending the inward monitor probe toward $0.50$ recorded $\NumAuditSonicMonitorCount$ events below $0.85$; these are not certified singular radii.
 
 \begin{table}[!ht]\centering\footnotesize
 \begin{tabular}{@{}lrrrrl@{\hspace{8mm}}lrrrrl@{}}
 \toprule
 Split & Idx & $m$ & $k$ & $\delta$ & $r_{\rm stop}$ & Split & Idx & $m$ & $k$ & $\delta$ & $r_{\rm stop}$\\\midrule
-Train & $2$ & $1.520$ & $3.591$ & $1.586$ & $0.512$ & Train & $29$ & $3.447$ & $2.065$ & $2.304$ & $0.812$\\
-Train & $7$ & $3.290$ & $2.235$ & $1.690$ & $0.798$ & Train & $37$ & $1.971$ & $3.582$ & $2.267$ & $0.507$\\
-Train & $13$ & $2.619$ & $2.044$ & $2.989$ & $0.722$ & Train & $42$ & $3.281$ & $2.058$ & $2.781$ & $0.786$\\
-Train & $16$ & $2.745$ & $3.420$ & $1.281$ & $0.578$ & Train & $44$ & $2.893$ & $2.243$ & $1.428$ & $0.786$\\
-Train & $19$ & $3.072$ & $2.761$ & $2.086$ & $0.680$ & Test & $1$ & $2.030$ & $3.034$ & $1.041$ & $0.636$\\\bottomrule
+\AuditSonicMonitorRows\bottomrule
 \end{tabular}
-\caption[Inward sonic stops below $r=0.85$ across the 56-tuple dataset]{All $10/56$ tuples hitting \code{sonic_critical_point} stops when probing inward to $r=0.50$. The benchmark domain $[0.85,2.0]$ avoids all stops cleanly.}
+\caption[Inward near-sonic monitor records]{These $\NumAuditSonicMonitorCount$ records are threshold detections, not exact sonic points. Tabulated radii are rounded; the largest recorded radius is approximately $\NumAuditSonicMonitorMaxR$.}
 \label{tab:sonic-stops}
 \end{table}
 
-\enlargethispage{3\baselineskip}
-All symbolic proofs, hardening audits, real-flume checks, numerical/ML runs, and PDF builds execute deterministically on CPU from \code{delivery/} (Python~3.12, \texttt{SymPy}~1.14, \texttt{NumPy}, \texttt{SciPy}, \texttt{PyTorch}):
+The publication build checks the frozen receipt bindings without retraining.
 \begin{verbatim}
-python3 delivery/symbolic_sv2022.py
-python3 delivery/symbolic_sve2026.py
-python3 delivery/verify_planar.py
-python3 delivery/reproduce_sve2026.py --order 6
-python3 delivery/verify_hardening_and_realdata.py
-bash delivery/reproduce_ml.sh
-bash delivery/build_pdfs.sh
+python3 delivery/check_thesis_math_audit.py
+python3 delivery/check_thesis_scalar_resonances.py --repo-m5
+bash delivery/reproduce_all.sh
+bash delivery/build_pdfs.sh --compact-only
 \end{verbatim}
-Running \texttt{verify\_hardening\_and\_realdata.py} writes \code{hardening_audit.json}, \code{qm4zoo_audit.json}, \code{ch3_recon_conservation.dat}, \code{real_flume_qm4zoo.dat}, and \code{numbers_hardening.tex}. Archived historical and interval-barrier scripts remain preserved in the pinned Git snapshot (\code{.old/CoT.json}).
+See \code{delivery/VERIFICATION.md} for optional numerical replays; different hosts need not reproduce timings or byte-identical numerical receipts. The supplementary \code{delivery/formal/CompactArithmetic.lean} checks selected rational bounds and the Eulerian row counterexample, not the analytic theorems or global continuations.
 
 \chapter{AI Assistance Disclosure}\label{app:ai}
 
-In accordance with Wenzhou-Kean University academic integrity guidelines, Table~\ref{tab:ai-disclosure} records the exact research, coding, and drafting steps in which generative AI systems were used, together with the independent human and programmatic verification performed by the author at each step. Each mathematical proof was reviewed by the author and supported by symbolic checks in \code{delivery/symbolic_sv2022.py}, \code{symbolic_sve2026.py}, \code{verify_planar.py}, and \code{reproduce_sve2026.py}, while reported computational metrics are generated deterministically from committed scripts and JSON receipts in \code{delivery/} as itemized per step in Table~\ref{tab:ai-disclosure}. The complete development chronology and research archive are preserved publicly at \url{https://github.com/CarlXerophilem/Lie-ML_PDES}.
+Table~\ref{tab:ai-disclosure} identifies the steps assisted by generative AI and the corresponding checks. Proofs and exact symbolic replays are distinguished from numerical and empirical observations. Tables based on frozen JSON receipts can be checked with \code{delivery/emit_compact_receipt_macros.py}; hardware timings are not deterministic scientific quantities.
 
 \begin{table}[!ht]\centering\footnotesize
 \renewcommand{\arraystretch}{1.18}
@@ -2392,7 +2475,7 @@ In accordance with Wenzhou-Kean University academic integrity guidelines, Table~
 Dissertation step & AI tool(s) used & Specific AI contribution & Author verification \& control\\\midrule
 $(1+1)$D Lagrangian compatibility ($\mathcal E_P$ vs.\ $\mathcal E_L$) & ChatGPT; Claude & Organized the cross-differentiation check revealing the omitted advection term $-D_s((\phi_t/\phi_s)\mathcal A)$ & Verified by hand via~\eqref{eq:chain}, Counterexample~\ref{ex:p-neq-m}, and exact \texttt{SymPy} assertions in \code{symbolic_sve2026.py}\\
 $(2+1)$D model declaration, potential lift, $\det\mathbf J_*$ & ChatGPT & Assisted in formulating $\mathcal E_2$, checking potential equivalence~\eqref{eq:potential-pde}, and deriving $\det\mathbf J_*$~\eqref{eq:bend-det} & Re-derived by hand; all $42$ symbolic identities independently verified in \code{verify_planar.py}\\
-Cubic Laurent tail bound~\eqref{eq:laurent-bound} & Claude Opus~5.5 & Suggested the explicit contraction ball $\|v\|_\infty\le1/4$ and tail estimate for Theorem~\ref{thm:laurent} & Checked contraction bounds analytically and numerically against order-$18$ series in \code{planar_ode_experiments.py}\\
+Cubic Laurent tail bound~\eqref{eq:laurent-bound} & Claude Opus~5.5 & Suggested a contraction and tail estimate; the archived suggestion used a sup-norm ball & The analytic proof uses the weighted coefficient norm $\|v\|_{1/4}\le1/4$; rational bounds checked separately\\
 \texttt{SymPy} Lie reducer, numerical \& ML scripts & Claude Opus~5.5; Gemini; Grok & Implemented \code{delivery/lie_reduce/} and \code{planar_ode_experiments.py} (consolidating figure macro export and backward discovery); Grok independently audited Python code & Author specified scope, verified all symbolic assertions, inspected fair baseline scaling, and re-ran deterministic CPU receipts\\
 Prose editing, LaTeX formatting, TikZ/PGFPlots figures & Gemini; Claude (interactive \texttt{/grill-me}) & Assisted with academic prose refinement, background exposition, vector diagrams, and post-defense revision structure from author's handwritten outlines & Author reviewed all prose, terminology, references/DOIs, and compiled PDF pages directly against supervisor feedback\\\bottomrule
 \end{tabularx}
@@ -2416,13 +2499,13 @@ where $(\widehat\rho,\widehat\nu)\in[-1,1]^4$ and $R_\theta$ is a width-$32$ gat
 \setlength{\tabcolsep}{1.0mm}
 \begin{tabularx}{\linewidth}{@{}Xrrrrrr@{}}
 \toprule
-Method on $r\in[0.85,2.0]$ & Train & Solve & Med.\ $|\Delta H|$ & Max $|\Delta H|$ & Med.\ $|\Delta Z|$ & Max PDE\\\midrule
-Taylor ($K=16$, $[0.9,1.1]$) & $0$\,s & $17.7$\,ms & $\NumTayNearMed$ & $\NumTayNearMax$ & $\NumTayNearZMed$ & $2.71\times10^{-11}$\\
-Taylor ($K=16$, $[0.85,2.0]$) & $0$\,s & $17.7$\,ms & $\NumTayGlobMed$ & $\NumTayGlobMax$ & breakdown & breakdown\\
+Method on $r\in[0.85,2.0]$ & Train & Solve & Med.\ $|\Delta H|$ & Max $|\Delta H|$ & Med.\ $|\Delta Z|$ & Max mom.\\\midrule
+Taylor ($K=16$, $[0.9,1.1]$) & $0$\,s & $\NumAuditTaylorBuildMeanMs$\,ms & $\NumTayNearMed$ & $\NumTayNearMax$ & $\NumTayNearZMed$ & $\NumAuditTaylorNearMomentumMax$\\
+Taylor ($K=16$, $[0.85,2.0]$) & $0$\,s & $\NumAuditTaylorBuildMeanMs$\,ms & $\NumTayGlobMed$ & $\NumTayGlobMax$ & breakdown & breakdown\\
 1D Chebyshev ($N_r=44$) & $0$\,s & $\NumChebMs$\,ms & $\NumChebDiffMed$ & $\NumChebDiffMax$ & $\NumChebZMed$ & $\NumChebPDEMax$\\
 Forward \texttt{LNN-PINN} & $\NumLNNTrainSec$\,s & $\NumLNNQueryMs$\,ms & $\NumLNNHMed$ & $\NumLNNHWorst$ & $\NumLNNZMed$ & $\NumLNNPDEWorst$\\\bottomrule
 \end{tabularx}
-\caption[Held-out water-depth and sediment-bed forward comparison]{Held-out forward comparison across $\NumTestTuples$ unseen $(m,k,\delta)$ tuples relative to \code{DOP853} ($\NumDOPMs$\,ms/tuple single-thread CPU; wall-clock timings depend on host hardware), reporting water-depth error $|\Delta H|$, reconstructed sediment-bed error $|\Delta Z|$, and radial-momentum PDE residual $\max_r|(\Delta_c\widehat H'-N)/\widehat H|$. Finite-degree Taylor breakdown over $[0.85,2.0]$ reflects truncation loss rather than proving the exact convergence radius.}
+\caption[Held-out water-depth and sediment-bed forward comparison]{Medians and maxima over $\NumTestTuples$ held-out tuples of per-tuple sampled discrepancies to DOP853. For momentum use $\max_{r\in\mathcal G}|(\Delta_c\widehat H'-N)/\widehat H|$ with coefficients evaluated at $\widehat H$. The grid has 360 points for the full window (120 inward, 240 outward) and 200 for the near window (100 per side), each side starting at $|r-1|=10^{-3}$. Times are mean recorded coefficient construction for Taylor, inner solves for Chebyshev, and surrogate profile query for LNN; these are not matched end-to-end reconstruction times. The worst near-window Taylor momentum residual is on test Tuple~\NumAuditTaylorNearMomentumWorstTuple.}
 \label{tab:param-results}
 \vspace{-2.5mm}
 \end{table}
@@ -2445,7 +2528,7 @@ Forward \texttt{LNN-PINN} & $\NumLNNTrainSec$\,s & $\NumLNNQueryMs$\,ms & $\NumL
     tick label style={font=\scriptsize},
     label style={font=\footnotesize},
     xlabel={saddle margin $\delta=\gamma_*(m,k)-\gamma$},
-    ylabel={$\max_{r\in[0.85,2]}\lvert\widehat H - H_{\mathrm{ref}}\rvert$},
+    ylabel={$\max_{r\in\mathcal G}\lvert\widehat H - H_{\mathrm{ref}}\rvert$},
     ylabel style={yshift=-2pt},
     xlabel style={yshift=2pt},
     axis line style={ink!75},
@@ -2495,7 +2578,7 @@ Forward \texttt{LNN-PINN} & $\NumLNNTrainSec$\,s & $\NumLNNQueryMs$\,ms & $\NumL
     tick label style={font=\scriptsize},
     label style={font=\footnotesize},
     xlabel={saddle margin $\delta=\gamma_*(m,k)-\gamma$},
-    ylabel={$\max_r\lvert(\Delta_c\widehat H'-N)/\widehat H\rvert$},
+    ylabel={$\max_{r\in\mathcal G}\lvert(\Delta_c\widehat H'-N)/\widehat H\rvert$},
     ylabel style={yshift=-2pt},
     xlabel style={yshift=2pt},
     axis line style={ink!75},
@@ -2519,11 +2602,11 @@ Forward \texttt{LNN-PINN} & $\NumLNNTrainSec$\,s & $\NumLNNQueryMs$\,ms & $\NumL
   \end{axis}
 \end{tikzpicture}
 \vspace{-2mm}
-\caption[Held-out depth errors and parent-PDE residuals]{Held-out forward comparison across the $\NumTestTuples$ test tuples versus saddle margin $\delta$: (a) maximum water-depth discrepancy against \code{DOP853}; (b) reconstructed $(2+1)$D radial-momentum residual.}
+\caption[Held-out sampled depth and momentum discrepancies]{The held-out tuples shown against saddle margin $\delta$. (a) Maximum sampled depth discrepancy to DOP853, on each method's stated evaluation grid $\mathcal G$; (b) maximum sampled reconstructed radial-momentum residual. These are not uniform error bounds.}
 \label{fig:annulus-errors}
 \end{figure}
 
-Table~\ref{tab:param-results} and Figure~\ref{fig:annulus-errors} show that hard-embedding $1+\ell_+(\nu)\rho$ enables \texttt{LNN-PINN} to track both water depth and mobile sediment bed across unseen parameters at millisecond query speed. Nevertheless, 1D Chebyshev collocation is $8$--$9$ orders of magnitude more accurate on depth and bed elevation with zero offline training; amortizing $\NumLNNTrainSec$\,s of training alone requires over $630$ queries at substantially lower accuracy. \textbf{Forward finding:} \emph{In the forward 1D reduced-ODE setting, \texttt{LNN-PINN} demonstrates no overall accuracy or end-to-end cost advantage over classical Chebyshev collocation.}
+The hard prefix $1+\ell_+(\nu)\rho$ sets the anchor and slope exactly. In this comparison Chebyshev has about $5.7\times10^7$ and $1.3\times10^9$ times smaller median sampled discrepancies to DOP853 in depth and bed, respectively. Comparing training cost with the difference in raw online times would compare unequal errors and omit reconstruction work. The study does not demonstrate an end-to-end neural advantage at matched accuracy.
 
 \section{Bidirectional architecture, synthetic inverse estimation, and equivariance}\label{sec:data-ml-workflow}
 
@@ -2573,11 +2656,11 @@ Neural-PDE methods use symmetry in forward prediction~\cite{brandstetter2022mp,b
 
   % === TOP CHANNEL: FORWARD SOLVERS & EQUIVARIANCE ===
   \node[fwd, text width=3.25cm] (f_base) at (1.42, 2.52)
-    {\textbf{Classical baseline}\\Taylor germ + \texttt{DOP853}\\+ 1D Chebyshev ($10^{-11}$ err)};
+    {\textbf{Classical baseline}\\Taylor germ + \texttt{DOP853}\\+ 1D Chebyshev (sampled)};
   \node[fwd, text width=3.45cm] (f_ml) at (6.40, 2.52)
     {\textbf{Supplementary ML surrogate}\\crossing-exact \texttt{LNN-PINN}\\(physics-only AST defect; fast query)};
   \node[fwd, text width=3.45cm] (f_aud) at (11.35, 2.52)
-    {\textbf{Equivariance \& PDE audit}\\$SO(2)$ / $X_5$ equivariance error,\\tail bounds, lift $(h,\mathbf w,B)$};
+    {\textbf{Equivariance \& PDE audit}\\$SO(2)$ / $X_4-X_5$ checks,\\tail bounds, lift $(h,\mathbf w,B)$};
 
   \draw[farr] ([xshift=-0.4cm]int.north) -- ++(0,0.68) -| (f_base.south);
   \draw[farr] (f_base) -- node[above, lbl, text=teal!85!ink]{benchmark} (f_ml);
@@ -2605,7 +2688,7 @@ Neural-PDE methods use symmetry in forward prediction~\cite{brandstetter2022mp,b
 
 \subsection{Synthetic inverse parameter estimation under gauge noise}\label{sec:backward-exp}
 
-To test the backward inverse channel quantitatively on CPU without fabricating field claims, we construct a controlled synthetic gauge experiment in \code{delivery/planar_ode_experiments.py} (\texttt{-{}-mode discovery}). Across all $\NumTestTuples$ held-out test tuples on $r\in[0.85,2.0]$, we sample $M_{\rm obs}=25$ radial measurement stations and corrupt the \code{DOP853} numerical reference water depth and mobile bed profiles with zero-mean i.i.d.\ Gaussian measurement noise at five relative levels $\sigma\in\{0\%,0.5\%,1\%,2\%,5\%\}$ scaled to each field's RMS magnitude (two deterministic seeds per positive noise level, $72$ inverse trials in total):
+The historical \code{delivery/planar_ode_experiments.py} discovery run uses 25 fitted locations per test tuple on $[0.85,2.0]$. Within each field, standardized Gaussian draws are independent and scaled by that field's clean RMS for five noise levels $\sigma\in\{0,0.005,0.01,0.02,0.05\}$. Two seeds per positive level and one zero-noise case give $72$ trials across the eight tuples:
 \[
  H_j^{\rm obs}=H(r_j)+\varepsilon_{H,j},\qquad Z_j^{\rm obs}=Z(r_j)+\varepsilon_{Z,j},\qquad
  \varepsilon_{H,j}\sim\mathcal N\!\big(0,(\sigma\norm{H}_{\rm rms})^2\big).
@@ -2614,8 +2697,10 @@ In this historical comparison, the fit uses $(r_j,H_j^{\rm obs},Z_j^{\rm obs})$,
 \begin{enumerate}
  \item \emph{Data-only smooth NN + raw ODE/Exner derivative matching (\texttt{NN-Raw}):} A normalized width-$20$ two-layer $\tanh$ MLP trained with Adam $+$ L-BFGS and mild $L^2$ regularization ($10^{-4}$) fits $(H_j^{\rm obs},Z_j^{\rm obs})$; automatic differentiation supplies $(\widehat H',\widehat Z')$, and bounded least squares selects $\hat\nu$ minimizing the raw radial momentum and Exner bed-slope residuals.
  \item \emph{Lie-backbone \texttt{LNN-PINN} inverse estimator (\texttt{Lie-LNN}):} Reusing the frozen forward weights from Appendix~\ref{sec:comparison} (zero retraining), bounded least squares fits $\hat\nu\in[1.5,3.5]\times[2,10]\times[1,3]$ directly to $(H_j^{\rm obs},Z_j^{\rm obs})$ through the crossing-exact Lie-quotient map~\eqref{eq:lnn-trial} and bed quadrature---completely avoiding numerical differentiation of noisy data.
- \item \emph{Lie-backbone classical Chebyshev estimator (\texttt{Lie-Cheb}, warm-started by \texttt{Lie-LNN}):} Starting from the fitted \texttt{Lie-LNN} estimate $\hat\nu_0$, bounded least squares refines $\hat\nu$ using 1D Chebyshev spectral collocation on the Lie-reduced ODE~\eqref{eq:DN}.
+ \item \emph{Lie-backbone classical Chebyshev estimator (\texttt{Lie-Cheb}, warm-started by \texttt{Lie-LNN}):} Starting from the fitted \texttt{Lie-LNN} estimate $\hat\nu_0$, bounded least squares refines $\hat\nu$ using Chebyshev collocation on~\eqref{eq:DN}. The historical inverse uses orders $(12,20)$ for the fit and $(16,28)$ for the scored reconstruction.
 \end{enumerate}
+
+In the historical code, the derivative baseline floors depth at $0.10$ in the residual; the two Lie reconstructions use a $0.05$ depth floor in bed quadrature. The historical Chebyshev helper evaluates finite profiles without enforcing all its collocation-success flags. The historical results therefore describe evaluated outputs, not a set of certified or necessarily converged solves.
 
 \begin{table}[!ht]\centering\footnotesize
 \setlength{\tabcolsep}{1.8mm}
@@ -2624,10 +2709,7 @@ In this historical comparison, the fit uses $(r_j,H_j^{\rm obs},Z_j^{\rm obs})$,
 Noise $\sigma$ & \multicolumn{3}{c}{Median scaled param.\ RMS} & \multicolumn{3}{c}{Median fitted-gauge $\max_j|\widehat Z_j{-}Z_{\rm ref}(r_j)|$}\\
 \cmidrule(lr){2-4}\cmidrule(lr){5-7}
  & \texttt{NN-Raw} & \texttt{Lie-LNN} & \texttt{Lie-Cheb} & \texttt{NN-Raw} & \texttt{Lie-LNN} & \texttt{Lie-Cheb}\\\midrule
-$0.0\%$ & $\NumDiscNNZeroP$ & $\NumDiscLNNZeroP$ & $\NumDiscChebZeroP$ & $3.45\times10^{-2}$ & $8.52\times10^{-4}$ & $2.05\times10^{-7}$\\
-$1.0\%$ & $\NumDiscNNOneP$ & $\NumDiscLNNOneP$ & $\NumDiscChebOneP$ & $5.18\times10^{-2}$ & $1.68\times10^{-2}$ & $1.67\times10^{-2}$\\
-$2.0\%$ & $\NumDiscNNTwoP$ & $\NumDiscLNNTwoP$ & $\NumDiscChebTwoP$ & $\NumDiscNNTwoZ$ & $\NumDiscLNNTwoZ$ & $\NumDiscChebTwoZ$\\
-$5.0\%$ & $\NumDiscNNFiveP$ & $\NumDiscLNNFiveP$ & $\NumDiscChebFiveP$ & $\NumDiscNNFiveZ$ & $\NumDiscLNNFiveZ$ & $\NumDiscChebFiveZ$\\\bottomrule
+\AuditHistoricalInverseRows\bottomrule
 \end{tabular}
 \caption[Historical synthetic inverse estimation at fitted gauges]{Historical synthetic comparison across $\NumTestTuples$ held-out parameter tuples, with clean-reference residual scales. The parameter error is $\bigl(\frac{1}{3}\sum_i((\hat\nu_i-\nu_i)/s_i)^2\bigr)^{1/2}$ where $s=(2,8,2)$ is the box span. Bed errors compare predictions against the numerical reference at the same 25 fitted positions: \texttt{NN-Raw} predicts with its smoother, the other two with their forward maps. Historical optimizer runtimes at $2\%$ are $\NumDiscNNMs$, $\NumDiscLNNMs$ and $\NumDiscChebMs$ ms; the third includes its LNN initializer. The Lie timings exclude final profile reconstruction.}
 \label{tab:discovery-results}
@@ -2636,30 +2718,25 @@ $5.0\%$ & $\NumDiscNNFiveP$ & $\NumDiscLNNFiveP$ & $\NumDiscChebFiveP$ & $\NumDi
 In this historical experiment the Lie-quotient pipelines produce smaller bed discrepancies at the fitted gauges than the unconstrained smoother. The protocols differ in more than the use of derivatives, so this comparison does not isolate a causal mechanism. The outer optimizer uses finite differences in the parameters. Neither the timing ratio nor the fact that one fit initializes another establishes an acceleration over a matched cold-start Chebyshev fit. Larger parameter errors alongside smaller bed discrepancies are a sensitivity observation, not evidence for a proved curved identifiability ridge.
 
 \paragraph{Observation-only normalization and midpoint validation.}
-The separate replay \code{delivery/check_inverse_protocol.py} generates synthetic measurements from independently integrated reference profiles at the eight fixed test tuples. It uses 25 fit gauges at noise levels $0\%$ and $2\%$ (one fixed realization per tuple and level). The RMS of each \emph{noisy fitted field}, floored at $0.25$, is used in the loss. Clean-reference RMS is used solely to simulate noise. The test scores 24 interleaved midpoints not passed to the fit; all reported spatial errors are discrete maxima, not uniform enclosures. It compares the frozen LNN with two Chebyshev fits using the same resolution and tolerances, initialized respectively at the parameter box center and at the LNN estimate. This is an in-model interpolation check, not field calibration.
+The separate \code{delivery/check_inverse_protocol.py} replay uses tighter-tolerance reference integration. It fits $\NumAuditObsFitGauges$ gauges at $0\%$ and $2\%$ noise (one fixed realization per level and tuple), uses each noisy fitted field's RMS floored at $0.25$ in the loss, and uses clean RMS only in noise generation. It scores $\NumAuditObsWithheldMidpoints$ interleaved midpoints not passed to the fit. Both classical fits enforce the collocation checks and use the same resolution and tolerances, starting either at the parameter-box center or at the LNN estimate. This is an in-model interpolation test, not field calibration.
 
 \begin{table}[!ht]\centering\footnotesize
 \begin{tabular}{@{}llrrr@{}}
 \toprule
 Noise & Estimator & Scaled param.\ RMS & Midpoint depth & Midpoint bed\\\midrule
-$0\%$ & Frozen LNN & $0.0145$ & $8.66\times10^{-4}$ & $6.14\times10^{-4}$\\
-$0\%$ & Cheb., box start & $3.38\times10^{-8}$ & $5.92\times10^{-10}$ & $1.04\times10^{-9}$\\
-$0\%$ & Cheb., LNN start & $2.04\times10^{-9}$ & $1.42\times10^{-10}$ & $1.12\times10^{-10}$\\
-$2\%$ & Frozen LNN & $0.246$ & $0.03350$ & $0.03351$\\
-$2\%$ & Cheb., box start & $0.355$ & $0.03356$ & $0.03355$\\
-$2\%$ & Cheb., LNN start & $0.311$ & $0.03347$ & $0.03346$\\\bottomrule
+\AuditObservationRows\bottomrule
 \end{tabular}
-\caption[Observation-only inverse checks at withheld midpoints]{Medians over eight synthetic cases at each noise level. The depth and bed columns use the maximum absolute difference from the numerical reference over the 24 withheld midpoints, calculated separately for each case. All 48 returned profiles were evaluable; one noiseless LNN fit and one noiseless box-start Chebyshev fit reached the evaluation limit and are included, not counted as converged. The receipt \code{observation_only.json} gives per-case results.}
+\caption[Observation-only inverse checks at withheld midpoints]{Medians over eight cases at each level; depth and bed use per-case maximum discrepancies from the numerical reference at the $\NumAuditObsWithheldMidpoints$ withheld locations. All $\NumAuditObsEvaluated$ returned profiles were evaluable. The $\NumAuditObsEvalLimit$ work-limit cases (one noiseless LNN and one noiseless box-start Chebyshev fit) remain in the table; they are not among the $\NumAuditObsOptimizerSuccesses$ successful optimizer returns.}
 \label{tab:inverse-observation-only}
 \end{table}
 At $2\%$ noise, Table~\ref{tab:inverse-observation-only} shows nearly equal median midpoint bed discrepancies even though the median parameter errors differ. This small synthetic comparison gives neither an identifiability theorem nor a warm-start speed claim.
 
 \subsection{Lie-equivariance error audit}\label{sec:equivariance-exp}
 
-Finally, we quantify Lie-equivariance error $E_{\mathrm{equiv}}(g):=\|\mathcal S(g\cdot y_0)-g\cdot\mathcal S(y_0)\|_2/\|\mathcal S(g\cdot y_0)\|_2$ directly on two exact SVE symmetries (Figure~\ref{fig:discovery-equivariance}b):
+These discrete tests use different normalizations. For the scale test, with group action $a$, compare $\mathcal S(a y_0)$ with $a\mathcal S(y_0)$ on corresponding grid points, divided by $\|\mathcal S(a y_0)\|_2$. The scalar rotation test compares $\widehat H(R_\theta P)$ with $\widehat H(P)$ for probe points $P$, divided by $\|\widehat H(P)\|_2$.
 \begin{enumerate}
  \item \emph{Classical ODE solver equivariance under the exceptional $m=3$ scaling symmetry:} At $m=3$, the difference $X_4-X_5=x\partial_x+u\partial_u+2h\partial_h+2B\partial_B$ induces an exact scaling group $g_\varepsilon:(x,U,H,Z)\mapsto(e^\varepsilon x,e^\varepsilon U,e^{2\varepsilon}H,e^{2\varepsilon}Z)$ of the Eulerian cubic ODE~\eqref{eq:eulerian-cubic}. Integrating~\eqref{eq:eulerian-cubic} with \texttt{RK45} from a non-trivial state at $x_0=1$ across $\varepsilon\in[-1,1]$ confirms Brandstetter et al.'s observation~\cite{brandstetter2022lpsda} on SVE: classical integration incurs nonzero equivariance error that scales systematically with solver tolerance, dropping from $\NumEqScaleLoose$ at $\mathrm{tol}=10^{-4}$ to $\NumEqScaleTight$ at $\mathrm{tol}=10^{-10}$.
- \item \emph{Architectural invariance check: radial quotient vs.\ unreduced Cartesian network under $SO(2)$ rotation:} On $(2+1)$D planar $\mathcal E_2$, training a normalized Adam $+$ L-BFGS Cartesian MLP $\widehat H_{\rm Cart}(x,y)$ on $96$ gauges distributed uniformly across the full $360^\circ$ annulus still yields $\NumEqCartMax$ ($4.24\%$) maximum $SO(2)$ rotation equivariance error purely from its unreduced coordinate representation. By contrast, as an architectural property of representing profiles directly in the radial symmetry coordinate $r=\sqrt{x^2+y^2}$, any solver built on the Lie quotient (whether 1D Chebyshev or \texttt{LNN-PINN}) preserves $SO(2)$ rotation invariance to machine precision ($\NumEqQuotMax$) across all $360^\circ$ without data augmentation.
+ \item \emph{Scalar rotation check:} The Cartesian MLP was trained on $96$ locations sampled uniformly in radius and angle separately, not uniformly by area. On $30$ probes and $\NumAuditRotationAngles$ sampled angles its maximum relative change was $\NumAuditRotationCartMax$ (\NumAuditRotationCartPercent), versus $\NumAuditRotationRadialMax$ for the radial predictor. These are sampled maxima for the particular fits. In exact arithmetic $H(|\mathbf x|)$ is rotation-invariant by construction; the reconstructed Cartesian velocity vector is rotation-\emph{equivariant}.
 \end{enumerate}
 
 \begin{figure}[!ht]\centering
@@ -2679,7 +2756,7 @@ Finally, we quantify Lie-equivariance error $E_{\mathrm{equiv}}(g):=\|\mathcal S
     tick label style={font=\scriptsize},
     label style={font=\footnotesize},
     xlabel={relative gauge noise $\sigma$ (\%)},
-    ylabel={median $\max_r\lvert\widehat Z - Z_{\mathrm{true}}\rvert$},
+    ylabel={median $\max_j\lvert\widehat Z(r_j)-Z_{\rm ref}(r_j)\rvert$},
     ylabel style={yshift=-2pt},
     xlabel style={yshift=2pt},
     axis line style={ink!75},
@@ -2737,15 +2814,15 @@ Finally, we quantify Lie-equivariance error $E_{\mathrm{equiv}}(g):=\|\mathcal S
   ]
     % Unreduced Cartesian MLP SO(2) max equivariance error reference band
     \draw[keyred, densely dashdotted, line width=0.9pt]
-      (axis cs:-1.0, 4.244e-2) -- (axis cs:1.0, 4.244e-2);
+      (axis cs:-1.0,\NumAuditRotationCartBand) -- (axis cs:1.0,\NumAuditRotationCartBand);
     \node[font=\tiny, text=keyred, anchor=south west, inner sep=1.2pt]
-      at (axis cs:-1.02, 5.2e-2) {Cartesian MLP $SO(2)$ max ($4.24\times 10^{-2}$)};
+      at (axis cs:-1.02, 5.2e-2) {Cartesian MLP $SO(2)$ max ($\NumAuditRotationCartMax$)};
 
     % Exact Lie-backbone quotient SO(2) floor (~3.31e-16), compact 2-line label cleanly right of V-dip
     \draw[teal, line width=1.05pt]
-      (axis cs:-1.0, 3.306e-16) -- (axis cs:1.0, 3.306e-16);
+      (axis cs:-1.0,\NumAuditRotationRadialBand) -- (axis cs:1.0,\NumAuditRotationRadialBand);
     \node[font=\tiny, text=teal!90!black, anchor=south east, align=right, fill=white, fill opacity=0.88, text opacity=1, inner sep=1.0pt]
-      at (axis cs:0.99, 5.0e-16) {Lie $SO(2)$ quotient\\[-1pt]($3.31{\times}10^{-16}$)};
+      at (axis cs:0.99, 5.0e-16) {Lie $SO(2)$ quotient\\[-1pt]($\NumAuditRotationRadialMax$)};
 
     % Classical RK45 m=3 scaling equivariance error across tolerances
     \addplot[warm, line width=0.95pt]
@@ -2776,8 +2853,8 @@ in-sample integral mass--discharge regression on the Johannot et~al.\
 flume~\cite{johannot2026} as a historical control. The original join associates
 three clips from run 33 with run 34; the catalog and availability table instead
 assign them to run 33. The corrected join in \code{flume.py} replaces 34 by
-33, retaining 24 run units. Its pooled in-sample exponent is $1.614$
-($R^2_{\log}=0.336$), rather than the values in the historical table.
+33, retaining $\NumAuditFlumeRuns$ run units. Its pooled in-sample exponent is $\NumAuditFlumeCorrectedBeta$
+($R^2_{\log}=\NumAuditFlumeCorrectedRSquared$), rather than the values in the historical table.
 Clip-associated discharge is not a time-weighted run mean, and the response is
 summed reported dry mass, not an imputed complete time series. The corrected
 held-out tests are reported in Section~\ref{sec:future-work}. Neither regression
@@ -2789,10 +2866,7 @@ establishes a causal source of the scatter.
 \begin{tabular}{@{}lrrrrrr@{}}
 \toprule
 Config. & Runs $n$ & $Q$ (L/s) & Exponent $\beta$ & $R^2_{\log}$ & Med.\ err. & Max err.\\\midrule
-Pooled (\code{ALL}) & $\NumQMAllN$ & $1.20$--$2.30$ & $\NumQMAllBeta$ & $\NumQMAllRsq$ & $\NumQMAllMRE$ & $\NumQMAllMaxRE$\\
-\code{UC1} & $8$ & $1.20$--$2.20$ & $\NumQMUCOneBeta$ & $\NumQMUCOneRsq$ & $\NumQMUCOneMRE$ & $91\%$\\
-\code{UC2} & $6$ & $1.30$--$2.00$ & $\NumQMUCTwoBeta$ & $\NumQMUCTwoRsq$ & $\NumQMUCTwoMRE$ & $139\%$\\
-\code{UC3} & $10$ & $1.20$--$2.30$ & $\NumQMUCThreeBeta$ & $\NumQMUCThreeRsq$ & $\NumQMUCThreeMRE$ & $60\%$\\\bottomrule
+\AuditLegacyFlumeRows\bottomrule
 \end{tabular}
 \caption[Historical flume power-law regression]{Legacy $24$-row integral mass--discharge regression on the data of Johannot et~al.~\cite{johannot2026}, retained as an in-sample control. One discharge--mass pair is misjoined; use the corrected join for new inference.}
 \label{tab:real-flume}
@@ -2832,21 +2906,22 @@ Pooled (\code{ALL}) & $\NumQMAllN$ & $1.20$--$2.30$ & $\NumQMAllBeta$ & $\NumQMA
     \addplot[only marks, teal, mark=*, mark size=2.1pt,
       restrict expr to domain={\thisrow{uc}}{1:1}]
       table[x=Q_Ls, y=Ms_out_kg] {figures/planar/real_flume_qm4zoo.dat};
-    \addlegendentry{\texttt{UC1} ($n=8$, $\beta=1.38$)}
+    \addlegendentry{\texttt{UC1} ($n=\NumAuditLegacyFlumeUCOneN$, $\beta=\NumQMUCOneBeta$)}
 
     \addplot[only marks, warm, mark=square*, mark size=2.0pt,
       restrict expr to domain={\thisrow{uc}}{2:2}]
       table[x=Q_Ls, y=Ms_out_kg] {figures/planar/real_flume_qm4zoo.dat};
-    \addlegendentry{\texttt{UC2} ($n=6$, $\beta=2.22$)}
+    \addlegendentry{\texttt{UC2} ($n=\NumAuditLegacyFlumeUCTwoN$, $\beta=\NumQMUCTwoBeta$)}
 
     \addplot[only marks, ink, mark=triangle*, mark size=2.3pt,
       restrict expr to domain={\thisrow{uc}}{3:3}]
       table[x=Q_Ls, y=Ms_out_kg] {figures/planar/real_flume_qm4zoo.dat};
-    \addlegendentry{\texttt{UC3} ($n=10$, $\beta=1.47$)}
+    \addlegendentry{\texttt{UC3} ($n=\NumAuditLegacyFlumeUCThreeN$, $\beta=\NumQMUCThreeBeta$)}
 
     \addplot[keyred, densely dashed, line width=1.15pt]
-      coordinates {(1.20, 24.1846) (2.30, 67.6551)};
-    \addlegendentry{Pooled fit $M_{s,\mathrm{out}}\propto Q^{1.58}$ ($R^2_{\log}=0.38$)}
+      coordinates {(\NumAuditLegacyFlumeQMin,\NumAuditLegacyFlumeFitAtMin)
+                    (\NumAuditLegacyFlumeQMax,\NumAuditLegacyFlumeFitAtMax)};
+    \addlegendentry{Pooled fit $M_{s,\mathrm{out}}\propto Q^{\NumQMAllBeta}$ ($R^2_{\log}=\NumQMAllRsq$)}
 
     \node[font=\tiny, text=ink!85, fill=white, fill opacity=0.9, text opacity=1,
       anchor=south east, align=right, inner sep=1.8pt]
