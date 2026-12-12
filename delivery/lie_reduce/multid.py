@@ -4,6 +4,7 @@ Jets are computed on the complete JetSpace via the inverse Jacobian of the matri
 orbit chart (z, v) -> x, verified via Q_X[U] = 0 and Delta(z, v) = M(z, v) E(z) with det M != 0,
 followed by deterministic multi-profile first-integral elimination preserving all parameters.
 """
+
 from dataclasses import dataclass, field
 from itertools import product
 import sympy as sp
@@ -55,8 +56,10 @@ def _section(base, n, z):
             for axis in range(n):
                 point = [sp.Integer(c) for c in x0]
                 point[axis] = z
-                rows = [[sp.sympify(c).subs(dict(zip(base[0][1], point)), simultaneous=True) for c in X]
-                        for X, _ in base]
+                rows = [
+                    [sp.sympify(c).subs(dict(zip(base[0][1], point)), simultaneous=True) for c in X]
+                    for X, _ in base
+                ]
                 det = sp.simplify(sp.Matrix(rows + [[int(k == axis) for k in range(n)]]).det())
                 if det != 0:
                     return point, axis, det
@@ -76,16 +79,22 @@ def orbit_graph(spec, fields):
     for X, s in reversed(list(zip(fields, v))):
         state = flow(X, coords, s) * state
     state = state.applyfunc(sp.simplify)
-    xs, us = tuple(state[:n]), tuple(state[n:n + len(j.dependent)])
+    xs, us = tuple(state[:n]), tuple(state[n : n + len(j.dependent)])
     orbit = (z, *v)
     J = sp.Matrix(xs).jacobian(orbit)
     detJ = sp.simplify(J.det())
     return OrbitGraph(
-        z, orbit, xs, profiles, us,
+        z,
+        orbit,
+        xs,
+        profiles,
+        us,
         {x: p for x, p in zip(j.independent, point)},
         detJ,
-        (f'section {dict(zip(map(str, j.independent), map(str, point)))} along {j.independent[axis]}',
-         f'orbit chart det {detJ} != 0'),
+        (
+            f'section {dict(zip(map(str, j.independent), map(str, point)))} along {j.independent[axis]}',
+            f'orbit chart det {detJ} != 0',
+        ),
         orbit_coordinates=dict(zip(j.independent, xs)),
     )
 
@@ -110,8 +119,11 @@ def _profile_symbols(exprs, profiles):
     for e in exprs:
         atoms |= {d for d in e.atoms(sp.Derivative) if d.expr in profiles}
         atoms |= {f for f in e.atoms(AppliedUndef) if f in profiles}
-        atoms |= {pw for pw in e.atoms(sp.Pow)
-                  if not pw.exp.is_Integer and any(pw.base.has(p) for p in profiles)}
+        atoms |= {
+            pw
+            for pw in e.atoms(sp.Pow)
+            if not pw.exp.is_Integer and any(pw.base.has(p) for p in profiles)
+        }
     ordered = sorted(atoms, key=lambda d: (-len(str(d)), sp.default_sort_key(d)))
     return {d: sp.Dummy('J') for d in ordered}
 
@@ -135,11 +147,13 @@ def weight_matrix(raw, odes, profiles):
         return M, 'diagonal'
 
     from .hidden import normalize_powers
+
     for a in coupled_rows:
         # Candidate columns b: exclude odes[b] introducing symbolic powers absent from raw[a]
         raw_pows = {p.exp for p in raw[a].atoms(sp.Pow) if not p.exp.is_Integer}
         cand_cols = [
-            b for b in range(m)
+            b
+            for b in range(m)
             if {p.exp for p in odes[b].atoms(sp.Pow) if not p.exp.is_Integer} <= raw_pows
         ] or list(range(m))
         w_syms = [sp.Symbol(f'w_{a}_{b}') for b in cand_cols]
@@ -148,8 +162,14 @@ def weight_matrix(raw, odes, profiles):
         num, _, _, _ = normalize_powers(diff_expr, None, store, roots, seen)
         rep = _profile_symbols((num,), profiles)
         extra_syms = [
-            s for s in (*store.values(), *roots.values())
-            if any(b_expr.has(p) for (b_expr, _), sym in (*store.items(), *roots.items()) if sym == s for p in profiles)
+            s
+            for s in (*store.values(), *roots.values())
+            if any(
+                b_expr.has(p)
+                for (b_expr, _), sym in (*store.items(), *roots.items())
+                if sym == s
+                for p in profiles
+            )
         ]
         num_rep = sp.expand(num.xreplace(rep))
         gens = (*rep.values(), *extra_syms)
@@ -177,9 +197,13 @@ def reduce_nd(spec, fields, verify_symmetry=True):
     if verify_symmetry:
         shell, _ = spec.shell()
         for X in fields:
-            if any(zero_record(j.act(eq, X).subs(shell, simultaneous=True))['status'] != 'proved_zero'
-                   for eq in spec.equations):
-                return ReducedODE(spec.name, 'rejected', reason='generator fails on-shell symmetry identity')
+            if any(
+                zero_record(j.act(eq, X).subs(shell, simultaneous=True))['status'] != 'proved_zero'
+                for eq in spec.equations
+            ):
+                return ReducedODE(
+                    spec.name, 'rejected', reason='generator fails on-shell symmetry identity'
+                )
     try:
         graph = orbit_graph(spec, fields)
     except (NotImplementedError, ValueError) as exc:
@@ -197,11 +221,14 @@ def reduce_nd(spec, fields, verify_symmetry=True):
                 for i in range(n)
             )
             if zero_record(q)['status'] != 'proved_zero':
-                return ReducedODE(spec.name, 'rejected', reason='invariant-surface condition Q_X = 0 fails')
+                return ReducedODE(
+                    spec.name, 'rejected', reason='invariant-surface condition Q_X = 0 fails'
+                )
+
     def _norm_orbit_expr(expr):
         expr = expr.replace(
             lambda e: e.is_Pow and not e.exp.is_Integer,
-            lambda e: sp.trigsimp(sp.expand(e.base))**e.exp,
+            lambda e: sp.trigsimp(sp.expand(e.base)) ** e.exp,
         )
         expr = sp.expand_power_base(expr, force=True)
         return sp.trigsimp(sp.powsimp(sp.expand(expr)))
@@ -219,16 +246,21 @@ def reduce_nd(spec, fields, verify_symmetry=True):
         return ReducedODE(spec.name, 'rejected', reason='weight identity fails')
     det = nonzero_record(sp.simplify(M.det()), spec.positive)
     if det['status'] == 'zero':
-        return ReducedODE(spec.name, 'rejected', reason='singular weight matrix loses the reverse implication')
+        return ReducedODE(
+            spec.name, 'rejected', reason='singular weight matrix loses the reverse implication'
+        )
 
     elim = integrate_and_eliminate(odes, graph.profiles, graph.z, spec.positive, graph.lifts)
-    preserved = tuple(sorted(
-        {s for eq in (*odes, *elim['reduced_equations']) for s in eq.free_symbols if s != graph.z},
-        key=sp.default_sort_key,
-    ))
+    preserved = tuple(
+        sorted(
+            {s for eq in (*odes, *elim['reduced_equations']) for s in eq.free_symbols if s != graph.z},
+            key=sp.default_sort_key,
+        )
+    )
 
     return ReducedODE(
-        spec.name, 'verified',
+        spec.name,
+        'verified',
         graph=graph,
         equations=odes,
         reduced_equations=elim['reduced_equations'],

@@ -1,4 +1,5 @@
 """Fetch selected CC-BY bed and water-surface HDF5 members from pinned public ZIPs."""
+
 from __future__ import annotations
 
 import argparse
@@ -15,13 +16,20 @@ import zipfile
 
 RECORD = "https://zenodo.org/api/records/17777387"
 DOI = "10.5281/zenodo.17777387"
-CASES = {"O2":249901221, "C2":246931303, "O4":158070327, "C4":206177451,
-         "P1":263066628, "P2":262321176}
+CASES = {
+    "O2": 249901221,
+    "C2": 246931303,
+    "O4": 158070327,
+    "C4": 206177451,
+    "P1": 263066628,
+    "P2": 262321176,
+}
 MAX_CASE_DOWNLOAD = 32 * 1024**2
 
 
 class RangeZip(io.RawIOBase):
     """Read only explicit verified HTTP range responses (never a fallback full GET)."""
+
     def __init__(self, url, size):
         self.url, self.size, self.pos, self.downloaded = url, size, 0, 0
         self.window = (0, b"")
@@ -44,30 +52,31 @@ class RangeZip(io.RawIOBase):
 
     def read(self, n=-1):
         a = self.pos
-        stop = self.size if n < 0 else min(a+n, self.size)
+        stop = self.size if n < 0 else min(a + n, self.size)
         if stop <= a:
             return b""
         start, window = self.window
-        if start <= a and stop <= start+len(window):
+        if start <= a and stop <= start + len(window):
             self.pos = stop
-            return window[a-start:stop-start]
+            return window[a - start : stop - start]
         data = self.get(a, stop)
         self.pos = stop
         return data
 
     def get(self, a, stop):
-        amount = stop-a
-        if self.downloaded+amount > MAX_CASE_DOWNLOAD:
+        amount = stop - a
+        if self.downloaded + amount > MAX_CASE_DOWNLOAD:
             raise OSError("per-case retrieval cap exceeded")
-        end = stop-1
-        req = urllib.request.Request(self.url, headers={"Range":f"bytes={a}-{end}",
-                                                       "Accept-Encoding":"identity"})
+        end = stop - 1
+        req = urllib.request.Request(
+            self.url, headers={"Range": f"bytes={a}-{end}", "Accept-Encoding": "identity"}
+        )
         for attempt in range(2):
             try:
                 with urllib.request.urlopen(req, timeout=22) as r:
                     if r.status != 206 or r.headers["Content-Range"] != f"bytes {a}-{end}/{self.size}":
                         raise OSError("server did not prove the exact bounded range")
-                    data = r.read(amount+1)
+                    data = r.read(amount + 1)
                 if len(data) != amount:
                     if attempt:
                         raise EOFError("truncated or oversized response")
@@ -91,12 +100,15 @@ class RangeZip(io.RawIOBase):
             try:
                 return self.get(lo, hi)
             except EOFError:
-                if hi-lo < 65536:
+                if hi - lo < 65536:
                     raise
-                mid = (lo+hi)//2
+                mid = (lo + hi) // 2
                 return read_chunk(lo, mid) + read_chunk(mid, hi)
 
-        self.window = (a, b"".join(read_chunk(lo, min(stop, lo+chunk)) for lo in range(a, stop, chunk)))
+        self.window = (
+            a,
+            b"".join(read_chunk(lo, min(stop, lo + chunk)) for lo in range(a, stop, chunk)),
+        )
 
 
 def fetch(cache, cases, list_only=False, surface=False):
@@ -104,7 +116,7 @@ def fetch(cache, cases, list_only=False, surface=False):
     cache.mkdir(parents=True, exist_ok=True)
     for case in cases:
         backing = RangeZip(f"{RECORD}/files/{case}.zip/content", CASES[case])
-        backing.prefetch(backing.size-131072, backing.size)
+        backing.prefetch(backing.size - 131072, backing.size)
         with zipfile.ZipFile(backing) as z:
             chosen = {}
             for info in z.infolist():
@@ -132,13 +144,21 @@ def fetch(cache, cases, list_only=False, surface=False):
                 raise ValueError(f"not enough bed snapshots in {case}")
             members[case] = {}
             for name, info in sorted(chosen.items()):
-                record = {"zip_member": info.filename, "crc32": f"{info.CRC:08x}",
-                          "compressed_bytes": info.compress_size, "uncompressed_bytes": info.file_size}
+                record = {
+                    "zip_member": info.filename,
+                    "crc32": f"{info.CRC:08x}",
+                    "compressed_bytes": info.compress_size,
+                    "uncompressed_bytes": info.file_size,
+                }
                 if not list_only:
-                    if info.file_size > 8*1024**2:
+                    if info.file_size > 8 * 1024**2:
                         raise ValueError("survey member exceeds 8 MiB uncompressed safety cap")
-                    dest = cache/case/name
-                    b = dest.read_bytes() if dest.exists() and dest.stat().st_size == info.file_size else None
+                    dest = cache / case / name
+                    b = (
+                        dest.read_bytes()
+                        if dest.exists() and dest.stat().st_size == info.file_size
+                        else None
+                    )
                     if b is None or zlib.crc32(b) != info.CRC:
                         a = info.header_offset
                         backing.prefetch(a, a + info.compress_size + 4096)
@@ -147,10 +167,20 @@ def fetch(cache, cases, list_only=False, surface=False):
                     dest.write_bytes(b)
                     record["sha256"] = hashlib.sha256(b).hexdigest()
                 members[case][name] = record
-        print(case, len(chosen), sum(i.compress_size for i in chosen.values()), f"fetched {backing.downloaded}")
+        print(
+            case,
+            len(chosen),
+            sum(i.compress_size for i in chosen.values()),
+            f"fetched {backing.downloaded}",
+        )
     if not list_only:
-        (cache/"members.json").write_text(json.dumps({"record": RECORD, "doi":DOI, "license":"CC-BY-4.0",
-                                                        "members":members}, indent=2)+"\n", encoding="utf-8")
+        (cache / "members.json").write_text(
+            json.dumps(
+                {"record": RECORD, "doi": DOI, "license": "CC-BY-4.0", "members": members}, indent=2
+            )
+            + "\n",
+            encoding="utf-8",
+        )
 
 
 if __name__ == "__main__":

@@ -1,4 +1,5 @@
 """Replay the unrestricted scalar support and uniform Hessian rows; read-only."""
+
 import argparse
 from dataclasses import replace
 
@@ -12,7 +13,9 @@ from lie_reduce.scalar_certificate import verify_uniform_rows
 
 def main():
     p = argparse.ArgumentParser(description=__doc__)
-    p.add_argument("--repo-m5", action="store_true", help="also check the classification entry point at m=5")
+    p.add_argument(
+        "--repo-m5", action="store_true", help="also check the classification entry point at m=5"
+    )
     args = p.parse_args()
     if not __debug__:
         raise RuntimeError("run without -O: certificate checks use assertions")
@@ -34,7 +37,12 @@ def main():
             invalid = replace(spec, positive=spec.positive[1:])
             assert smooth_symmetries(invalid, exponent=m)["smooth_to_affine_proved"] is False
             assert smooth_symmetries(invalid)["smooth_to_affine_proved"] is False
-            assert smooth_symmetries(replace(fixed, positive=fixed.positive[1:]))["smooth_to_affine_proved"] is False
+            assert (
+                smooth_symmetries(replace(fixed, positive=fixed.positive[1:]))[
+                    "smooth_to_affine_proved"
+                ]
+                is False
+            )
             try:
                 smooth_symmetries(spec, exponent=m + 1)
             except ValueError as exc:

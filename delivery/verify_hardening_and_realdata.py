@@ -4,6 +4,7 @@ test (Johannot et al., 2026, doi:10.57745/QM4ZOO).
 
 Does NOT modify delivery/planar/ solvers or retrain neural surrogates.
 """
+
 import hashlib
 import json
 import math
@@ -37,7 +38,7 @@ def sci_tex(x, digits=2):
     if x == 0.0:
         return '0'
     exp = int(math.floor(math.log10(abs(x))))
-    mant = x / (10.0 ** exp)
+    mant = x / (10.0**exp)
     if round(abs(mant), digits) >= 10.0:
         mant /= 10.0
         exp += 1
@@ -117,21 +118,23 @@ def run_real_flume_test():
 
     runs = []
     for rid in sorted(set(ms_by_run) & set(q_by_run)):
-        runs.append({
-            'run_id': rid,
-            'uc': f'UC{uc_by_run[rid]}',
-            'flood_type': ft_by_run[rid],
-            'Q_L_s': float(np.mean(q_by_run[rid])),
-            'Ms_out_kg': float(np.sum(ms_by_run[rid])),
-            'n_segments': len(ms_by_run[rid]),
-        })
+        runs.append(
+            {
+                'run_id': rid,
+                'uc': f'UC{uc_by_run[rid]}',
+                'flood_type': ft_by_run[rid],
+                'Q_L_s': float(np.mean(q_by_run[rid])),
+                'Ms_out_kg': float(np.sum(ms_by_run[rid])),
+                'n_segments': len(ms_by_run[rid]),
+            }
+        )
 
     def fit_group(sub):
         Q = np.array([r['Q_L_s'] for r in sub])
         M = np.array([r['Ms_out_kg'] for r in sub])
         beta, log_a = np.polyfit(np.log(Q), np.log(M), 1)
         a = float(np.exp(log_a))
-        pred = a * (Q ** beta)
+        pred = a * (Q**beta)
         ss_res = float(np.sum((np.log(M) - (log_a + beta * np.log(Q))) ** 2))
         ss_tot = float(np.sum((np.log(M) - np.mean(np.log(M))) ** 2))
         r2_log = 1.0 - ss_res / ss_tot if ss_tot > 0 else 0.0
@@ -161,7 +164,9 @@ def run_real_flume_test():
         fh.write('run_id uc Q_Ls Ms_out_kg fit_all_kg\n')
         for r in runs:
             fit_all = groups['ALL']['a'] * (r['Q_L_s'] ** groups['ALL']['beta'])
-            fh.write(f"{int(r['run_id'])} {r['uc'][-1]} {r['Q_L_s']:.4f} {r['Ms_out_kg']:.4f} {fit_all:.4f}\n")
+            fh.write(
+                f"{int(r['run_id'])} {r['uc'][-1]} {r['Q_L_s']:.4f} {r['Ms_out_kg']:.4f} {fit_all:.4f}\n"
+            )
 
     payload = {
         'dataset_doi': '10.57745/QM4ZOO',
@@ -231,7 +236,7 @@ def eval_cartesian_residuals(M, cheb_coeffs, smax, side, r_pts, theta):
 
 def eval_laurent_aposteriori():
     """Evaluate Eq. (4.6) directly on Theorem 4.2's real contraction T_L for v^[2]."""
-    #Exact Taylor coeff from Eq (4.4): F'(s) = w0/s^2 (1 + c1*xi + c2*xi^2 + ...)
+    # Exact Taylor coeff from Eq (4.4): F'(s) = w0/s^2 (1 + c1*xi + c2*xi^2 + ...)
     # F(s) = F0 - w0/s - g*s^3/(24*w0^2) - g^2*s^7/(512*w0^5) => c1/3 = -1/24 -> c1 = -1/8, c2/7 = -1/512 -> c2 = -7/512
     # Wait: let's compute exact power series of Y(xi) and v(xi) = Y'(xi) from ODE by recurrence!
     # 24 xi Y^3 Y'' + 24 xi Y^2 (Y')^2 - 2 xi Y' + 8 Y^3 Y' + Y = 0
@@ -246,6 +251,7 @@ def eval_laurent_aposteriori():
         Y_deg[0] = 1.0
         for k in range(1, N):
             Y_deg[k] = c[k]
+
         # Build T_L(v) series up to deg N-1
         def poly_inv(p, order):
             q = np.zeros(order + 1)
@@ -253,12 +259,14 @@ def eval_laurent_aposteriori():
             for k in range(1, order + 1):
                 q[k] = -sum(p[i] * q[k - i] for i in range(1, min(k, len(p) - 1) + 1)) / p[0]
             return q
+
         def poly_mul(a, b, order):
             res = np.zeros(order + 1)
             for i in range(min(len(a), order + 1)):
                 for j in range(min(len(b), order + 1 - i)):
                     res[i + j] += a[i] * b[j]
             return res
+
         invY = poly_inv(c[:N], N - 1)
         invY2 = poly_mul(invY, invY, N - 1)
         invY3 = poly_mul(invY2, invY, N - 1)
@@ -285,20 +293,20 @@ def eval_laurent_aposteriori():
     # Substitute u = q^(1/3) so dq q^{-2/3} = 3 du on u in [0, 1]!
     u_pts = 0.5 * (q_nodes + 1.0)
     u_w = 0.5 * q_weights * 3.0
-    q_pts = u_pts ** 3
+    q_pts = u_pts**3
 
     def eval_v2(z):
         return v2_approx[0] + v2_approx[1] * z
 
     def eval_Y2(z):
-        return 1.0 + v2_approx[0] * z + 0.5 * v2_approx[1] * (z ** 2)
+        return 1.0 + v2_approx[0] * z + 0.5 * v2_approx[1] * (z**2)
 
     TL_v2 = np.zeros_like(xi_grid)
     for i, xi in enumerate(xi_grid):
         z = q_pts * xi
         vv = eval_v2(z)
         YY = eval_Y2(z)
-        ig = -1.0 / (24.0 * YY ** 2) + z * (-vv ** 2 / YY + vv / (12.0 * YY ** 3))
+        ig = -1.0 / (24.0 * YY**2) + z * (-(vv**2) / YY + vv / (12.0 * YY**3))
         TL_v2[i] = float(np.sum(u_w * ig))
 
     defect_sup = float(np.max(np.abs(v2_vals - TL_v2)))
@@ -335,16 +343,20 @@ def run_hardening_audit():
         ell, _, a = br[1]
         r_in = reference(M, ell, a, -1, 0.15)
         r_out = reference(M, ell, a, +1, 1.00)
-        H_dop = np.concatenate([
-            1.0 + (-s_in[::-1]) * (ell + reference_w(r_in, s_in[::-1])),
-            1.0 + s_out * (ell + reference_w(r_out, s_out)),
-        ])
+        H_dop = np.concatenate(
+            [
+                1.0 + (-s_in[::-1]) * (ell + reference_w(r_in, s_in[::-1])),
+                1.0 + s_out * (ell + reference_w(r_out, s_out)),
+            ]
+        )
         rt_in = reference(M, ell, a, -1, 0.15, rtol=1e-13, atol=1e-14)
         rt_out = reference(M, ell, a, +1, 1.00, rtol=1e-13, atol=1e-14)
-        H_tight = np.concatenate([
-            1.0 + (-s_in[::-1]) * (ell + reference_w(rt_in, s_in[::-1])),
-            1.0 + s_out * (ell + reference_w(rt_out, s_out)),
-        ])
+        H_tight = np.concatenate(
+            [
+                1.0 + (-s_in[::-1]) * (ell + reference_w(rt_in, s_in[::-1])),
+                1.0 + s_out * (ell + reference_w(rt_out, s_out)),
+            ]
+        )
         w_c = taylor(M, ell, a, K=16)
 
         def radau_side(side, smax):
@@ -352,27 +364,44 @@ def run_hardening_audit():
             w0 = float(taylor_eval(w_c, side * s0))
             return solve_ivp(
                 lambda s, y: [M.frak_undivided(side * s, y[0], ell) / s],
-                (s0, smax), [w0], method='Radau', rtol=1e-12, atol=1e-13, dense_output=True,
+                (s0, smax),
+                [w0],
+                method='Radau',
+                rtol=1e-12,
+                atol=1e-13,
+                dense_output=True,
             )
 
         rad_in, rad_out = radau_side(-1, 0.15), radau_side(+1, 1.00)
-        H_rad = np.concatenate([
-            1.0 + (-s_in[::-1]) * (ell + rad_in.sol(s_in[::-1])[0]),
-            1.0 + s_out * (ell + rad_out.sol(s_out)[0]),
-        ])
+        H_rad = np.concatenate(
+            [
+                1.0 + (-s_in[::-1]) * (ell + rad_in.sol(s_in[::-1])[0]),
+                1.0 + s_out * (ell + rad_out.sol(s_out)[0]),
+            ]
+        )
         dop_vs_tight.append(float(np.max(np.abs(H_dop - H_tight))))
         dop_vs_radau.append(float(np.max(np.abs(H_dop - H_rad))))
 
         c1_in, c1_out = collocate(M, ell, -1, 0.15, 16), collocate(M, ell, +1, 1.00, 28)
         c2_in, c2_out = collocate(M, ell, -1, 0.15, 32), collocate(M, ell, +1, 1.00, 56)
-        H1 = 1.0 + rho_eval * (ell + np.concatenate([
-            eval_cheb_side(c1_in['coeffs'], 0.15, -1, -s_in[::-1])[0],
-            eval_cheb_side(c1_out['coeffs'], 1.00, +1, s_out)[0],
-        ]))
-        H2 = 1.0 + rho_eval * (ell + np.concatenate([
-            eval_cheb_side(c2_in['coeffs'], 0.15, -1, -s_in[::-1])[0],
-            eval_cheb_side(c2_out['coeffs'], 1.00, +1, s_out)[0],
-        ]))
+        H1 = 1.0 + rho_eval * (
+            ell
+            + np.concatenate(
+                [
+                    eval_cheb_side(c1_in['coeffs'], 0.15, -1, -s_in[::-1])[0],
+                    eval_cheb_side(c1_out['coeffs'], 1.00, +1, s_out)[0],
+                ]
+            )
+        )
+        H2 = 1.0 + rho_eval * (
+            ell
+            + np.concatenate(
+                [
+                    eval_cheb_side(c2_in['coeffs'], 0.15, -1, -s_in[::-1])[0],
+                    eval_cheb_side(c2_out['coeffs'], 1.00, +1, s_out)[0],
+                ]
+            )
+        )
         cheb_N_vs_2N.append(float(np.max(np.abs(H1 - H2))))
 
     # Physical scales: L0 = 100 m, H0 = 0.5 m, g_d = 9.81 m/s^2 -> U0 = sqrt(g_d*H0) = 2.2147 m/s (g=1)
@@ -399,13 +428,17 @@ def run_hardening_audit():
         Z = Z_raw - float(np.interp(1.0, r_eval, Z_raw))
         rHV = r_eval * H * V
         qr = (S ** ((M.m - 1.0) / 2.0)) * (M.kappa * V - PZ)
-        exner_inv = r_eval * qr + 0.5 * M.gamma * (r_eval ** 2)
+        exner_inv = r_eval * qr + 0.5 * M.gamma * (r_eval**2)
 
         # Full 4-component Cartesian residuals on inner and outer sides at theta=pi/4 (interior to [0.85,0.99] & [1.01,2.0])
         r_in_chk = np.linspace(0.86, 0.99, 25)
         r_out_chk = np.linspace(1.01, 1.98, 45)
-        rc_i, rx_i, ry_i, re_i = eval_cartesian_residuals(M, c_in['coeffs'], 0.15, -1, r_in_chk, math.pi / 4.0)
-        rc_o, rx_o, ry_o, re_o = eval_cartesian_residuals(M, c_out['coeffs'], 1.00, +1, r_out_chk, math.pi / 4.0)
+        rc_i, rx_i, ry_i, re_i = eval_cartesian_residuals(
+            M, c_in['coeffs'], 0.15, -1, r_in_chk, math.pi / 4.0
+        )
+        rc_o, rx_o, ry_o, re_o = eval_cartesian_residuals(
+            M, c_out['coeffs'], 1.00, +1, r_out_chk, math.pi / 4.0
+        )
         rc = np.concatenate([np.abs(rc_i), np.abs(rc_o)])
         rx = np.concatenate([np.abs(rx_i), np.abs(rx_o)])
         ry = np.concatenate([np.abs(ry_i), np.abs(ry_o)])
@@ -437,8 +470,12 @@ def run_hardening_audit():
             # Export ch3_recon_conservation.dat on subsample ~90 points for clean PGFPlots
             r_plot_i = np.linspace(0.85, 0.996, 28)
             r_plot_o = np.linspace(1.004, 2.00, 60)
-            rcp_i, rxp_i, ryp_i, rep_i = eval_cartesian_residuals(M, c_in['coeffs'], 0.15, -1, r_plot_i, math.pi / 4.0)
-            rcp_o, rxp_o, ryp_o, rep_o = eval_cartesian_residuals(M, c_out['coeffs'], 1.00, +1, r_plot_o, math.pi / 4.0)
+            rcp_i, rxp_i, ryp_i, rep_i = eval_cartesian_residuals(
+                M, c_in['coeffs'], 0.15, -1, r_plot_i, math.pi / 4.0
+            )
+            rcp_o, rxp_o, ryp_o, rep_o = eval_cartesian_residuals(
+                M, c_out['coeffs'], 1.00, +1, r_plot_o, math.pi / 4.0
+            )
             r_p = np.concatenate([r_plot_i, r_plot_o])
             rc_p = np.maximum(1e-16, np.concatenate([np.abs(rcp_i), np.abs(rcp_o)]))
             rx_p = np.maximum(1e-16, np.concatenate([np.abs(rxp_i), np.abs(rxp_o)]))
@@ -451,9 +488,13 @@ def run_hardening_audit():
             qr_p = (S_p ** ((M.m - 1.0) / 2.0)) * (M.kappa * V_p - PZ_p)
             Qs_2pi = 2.0 * math.pi * r_p * qr_p
             inv1_err = np.maximum(1e-16, np.abs(r_p * H_p * V_p - 1.0))
-            inv3_err = np.maximum(1e-16, np.abs(r_p * qr_p + 0.5 * M.gamma * (r_p ** 2) - M.C3g) / max(1.0, abs(M.C3g)))
+            inv3_err = np.maximum(
+                1e-16, np.abs(r_p * qr_p + 0.5 * M.gamma * (r_p**2) - M.C3g) / max(1.0, abs(M.C3g))
+            )
             with open(os.path.join(OUT_FIGS, 'ch3_recon_conservation.dat'), 'w') as fh:
-                fh.write('r H Z HZ V W qr Qs2pi inv1_err inv3_err res_cont res_xmom res_ymom res_exner\n')
+                fh.write(
+                    'r H Z HZ V W qr Qs2pi inv1_err inv3_err res_cont res_xmom res_ymom res_exner\n'
+                )
                 for j in range(len(r_p)):
                     fh.write(
                         f'{r_p[j]:.6f} {H_p[j]:.6f} {Z_p[j]:.6f} {HZ_p[j]:.6f} '
@@ -473,15 +514,17 @@ def run_hardening_audit():
             ell, _, a = br[1]
             probe = reference(M, ell, a, -1, B.INWARD_SONIC_PROBE_SMAX)
             if probe['reason'] != 'boundary_reached':
-                all_stops.append({
-                    'split': split,
-                    'index': i,
-                    'm': float(raw['m']),
-                    'kappa': float(raw['kappa']),
-                    'delta': float(raw['delta']),
-                    'r_stop': float(1.0 - probe['extent']),
-                    'reason': probe['reason'],
-                })
+                all_stops.append(
+                    {
+                        'split': split,
+                        'index': i,
+                        'm': float(raw['m']),
+                        'kappa': float(raw['kappa']),
+                        'delta': float(raw['delta']),
+                        'r_stop': float(1.0 - probe['extent']),
+                        'reason': probe['reason'],
+                    }
+                )
 
     audit = {
         'physical_scales_example': {'L0_m': L0, 'H0_m': H0, 'U0_m_s': U0, 'T0_s': T0},
@@ -554,7 +597,13 @@ def run_hardening_audit():
     print('Hardening audit complete.')
     print('Ref consistency (DOP tight, Radau):', audit['reference_consistency'])
     print('Cheb N vs 2N:', audit['cheb_refinement_N_vs_2N'])
-    print('Tuple 0 Cart residuals:', t0_s['cart_cont_max'], t0_s['cart_xmom_max'], t0_s['cart_ymom_max'], t0_s['cart_exner_max'])
+    print(
+        'Tuple 0 Cart residuals:',
+        t0_s['cart_cont_max'],
+        t0_s['cart_xmom_max'],
+        t0_s['cart_ymom_max'],
+        t0_s['cart_exner_max'],
+    )
     print('Laurent Eq 4.6:', laurent_check)
     print('QM4ZOO ALL:', g_all)
 

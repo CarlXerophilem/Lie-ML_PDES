@@ -1,4 +1,5 @@
 """Deterministic complete-JetSpace discovery and reduction for planar E2 and rotating exchange."""
+
 import json
 import sympy as sp
 
@@ -20,10 +21,14 @@ def discover_planar_e2(exponent=None):
     c = sp.Symbol('c', real=True)
     alpha_1 = sp.Symbol('alpha_1', real=True)
     chosen = next(s for s in subalgebras if 'X5' in s['id'] and 'X1 + alpha_1*X4' in s['id'])
-    gens = [tuple(sp.sympify(comp).subs(alpha_1, c) for comp in g_vec) for g_vec in chosen['generators']]
+    gens = [
+        tuple(sp.sympify(comp).subs(alpha_1, c) for comp in g_vec) for g_vec in chosen['generators']
+    ]
     red = reduce_nd(spec, gens)
-    _require(red.status == 'verified' and len(red.reduced_equations) == 1,
-             'Cartesian E2 reduces deterministically via 3 first integrals to 1 scalar ODE')
+    _require(
+        red.status == 'verified' and len(red.reduced_equations) == 1,
+        'Cartesian E2 reduces deterministically via 3 first integrals to 1 scalar ODE',
+    )
     return spec, basis, subalgebras, red
 
 
@@ -32,8 +37,10 @@ def discover_exchange():
     spec, basis, subalgebras = discover_and_enumerate(exchange_spec(), degree=1)
     chosen = next(s for s in subalgebras if s['id'] == 'X1 ; X2')
     red = reduce_nd(spec, chosen['generators'])
-    _require(red.status == 'verified' and len(red.first_integrals) == 3,
-             'Polar exchange reduces deterministically via 3 first integrals')
+    _require(
+        red.status == 'verified' and len(red.first_integrals) == 3,
+        'Polar exchange reduces deterministically via 3 first integrals',
+    )
     return spec, basis, subalgebras, red
 
 

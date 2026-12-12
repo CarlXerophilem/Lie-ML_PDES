@@ -1,4 +1,5 @@
 """Deterministic complete-JetSpace Lie classification and quotient for 1+1 Eulerian Grass SVE E1."""
+
 import json
 import sympy as sp
 

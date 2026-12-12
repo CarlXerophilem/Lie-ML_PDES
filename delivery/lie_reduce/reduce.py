@@ -1,4 +1,5 @@
 """Local invariant graph reduction, multi-profile first integrals, and deterministic ODE elimination."""
+
 from dataclasses import dataclass, field
 import sympy as sp
 from sympy.core.function import AppliedUndef
@@ -45,6 +46,7 @@ def _drop_piecewise(expr):
             if isinstance(cond, sp.Ne) or cond is sp.S.true or cond is True:
                 return val
         return args[0][0]
+
     return expr.replace(sp.Piecewise, _pick)
 
 
@@ -81,7 +83,7 @@ def multi_flux_check(expr, profiles, z):
         return e
 
     for a in range(len(active)):
-        euler = sum((-1)**k * iter_d(sp.diff(r, Y[a][k]), k) for k in range(n + 1))
+        euler = sum((-1) ** k * iter_d(sp.diff(r, Y[a][k]), k) for k in range(n + 1))
         ev = zero_record(euler)
         if ev['status'] != 'proved_zero':
             return {'status': 'not_total_derivative', 'euler_operator': euler, 'evidence': ev}
@@ -115,8 +117,14 @@ def multi_flux_check(expr, profiles, z):
                 break
             if not peeled:
                 # Check if any unresolved derivative at order k remains
-                if any(zero_record(sp.diff(remainder, Y[a][k]))['status'] != 'proved_zero' for a in range(len(active))):
-                    return {'status': 'not_elementary', 'reason': 'non-elementary quadrature in flux reconstruction'}
+                if any(
+                    zero_record(sp.diff(remainder, Y[a][k]))['status'] != 'proved_zero'
+                    for a in range(len(active))
+                ):
+                    return {
+                        'status': 'not_elementary',
+                        'reason': 'non-elementary quadrature in flux reconstruction',
+                    }
                 break
     if zero_record(remainder)['status'] != 'proved_zero':
         cand_z = _drop_piecewise(sp.integrate(remainder, z, manual=True))
@@ -125,13 +133,18 @@ def multi_flux_check(expr, profiles, z):
         ):
             cand_z = _drop_piecewise(sp.integrate(remainder, z, meijerg=False))
         if cand_z.has(sp.Integral, sp.hyper, sp.meijerg):
-            return {'status': 'not_elementary', 'reason': 'non-elementary z-quadrature in flux reconstruction'}
+            return {
+                'status': 'not_elementary',
+                'reason': 'non-elementary z-quadrature in flux reconstruction',
+            }
         flux += cand_z
     defect = zero_record(r - total_d(flux))
     if defect['status'] != 'proved_zero':
         return {'status': 'not_found', 'reason': 'constructive flux identity failed'}
 
-    inverse = {Y[a][k]: (sp.diff(F, z, k) if k else F) for a, F in enumerate(active) for k in range(n + 1)}
+    inverse = {
+        Y[a][k]: (sp.diff(F, z, k) if k else F) for a, F in enumerate(active) for k in range(n + 1)
+    }
     return {'status': 'verified', 'flux': sp.simplify(flux.xreplace(inverse)), 'identity_remainder': 0}
 
 
@@ -149,7 +162,9 @@ def _strip_nonderiv_factors(expr, profiles):
     core = sp.S.One
     has_deriv = False
     for f in factors:
-        if any(d.expr in profiles for d in f.atoms(sp.Derivative)) or f.has(*[a for p in profiles for a in p.args]):
+        if any(d.expr in profiles for d in f.atoms(sp.Derivative)) or f.has(
+            *[a for p in profiles for a in p.args]
+        ):
             if any(d.expr in profiles for d in f.atoms(sp.Derivative)) or not f.atoms(AppliedUndef):
                 core *= f
             if any(d.expr in profiles for d in f.atoms(sp.Derivative)):
@@ -158,7 +173,11 @@ def _strip_nonderiv_factors(expr, profiles):
         return expr
     den_core = sp.S.One
     for f in sp.Mul.make_args(den):
-        if any(d.expr in profiles for d in f.atoms(sp.Derivative)) or any(f.has(P) for P in profiles) or f.free_symbols:
+        if (
+            any(d.expr in profiles for d in f.atoms(sp.Derivative))
+            or any(f.has(P) for P in profiles)
+            or f.free_symbols
+        ):
             den_core *= f
     return core / den_core
 
@@ -172,7 +191,7 @@ def _fast_clean(expr):
 def _clean_power_pullback(expr):
     expr = expr.replace(
         lambda e: e.is_Pow and not e.exp.is_Integer,
-        lambda e: sp.trigsimp(sp.expand(e.base))**e.exp,
+        lambda e: sp.trigsimp(sp.expand(e.base)) ** e.exp,
     )
     expr = sp.expand_power_base(expr, force=True)
     return _fast_clean(expr)
@@ -187,7 +206,9 @@ def _apply_eliminated(expr, eliminated, z):
     for k, v in eliminated.items():
         if isinstance(k, sp.Derivative):
             F_b = k.expr
-            max_ord = max((d.derivative_count for d in out.atoms(sp.Derivative) if d.expr == F_b), default=0)
+            max_ord = max(
+                (d.derivative_count for d in out.atoms(sp.Derivative) if d.expr == F_b), default=0
+            )
             for ord_k in range(max_ord, 0, -1):
                 deriv_subs[sp.diff(F_b, z, ord_k)] = sp.diff(v, z, ord_k - 1)
     if deriv_subs:
@@ -222,7 +243,12 @@ def integrate_and_eliminate(equations, profiles, z, positive=(), lifts=()):
         if found is not None and len(equations) > 1:
             C_sym = sp.Symbol(f'C{const_idx}', real=True)
             const_idx += 1
-            rec = {'constant': C_sym, 'flux': found['flux'], 'multiplier': used_mu, 'status': 'verified'}
+            rec = {
+                'constant': C_sym,
+                'flux': found['flux'],
+                'multiplier': used_mu,
+                'status': 'verified',
+            }
             integrals.append(rec)
             pending_fluxes.append((C_sym, found['flux'], eq))
         else:
@@ -241,14 +267,18 @@ def integrate_and_eliminate(equations, profiles, z, positive=(), lifts=()):
             deriv_profiles = {d.expr for d in cur_flux.atoms(sp.Derivative)}
             nonint_pows = [p for p in cur_flux.atoms(sp.Pow) if not p.exp.is_Integer]
             alg_candidates = [
-                F for F in profiles
-                if cur_flux.has(F) and F not in deriv_profiles
+                F
+                for F in profiles
+                if cur_flux.has(F)
+                and F not in deriv_profiles
                 and not any(p.base.has(F) for p in nonint_pows)
             ]
-            alg_candidates.sort(key=lambda F: (
-                sum(1 for e in surviving_raw if e.has(sp.diff(F, z))),
-                -profiles.index(F),
-            ))
+            alg_candidates.sort(
+                key=lambda F: (
+                    sum(1 for e in surviving_raw if e.has(sp.diff(F, z))),
+                    -profiles.index(F),
+                )
+            )
             solved = False
             for F_a in alg_candidates:
                 try:
@@ -259,7 +289,9 @@ def integrate_and_eliminate(equations, profiles, z, positive=(), lifts=()):
                     eliminated[F_a] = _fast_clean(sol[0])
                     for k_prev in list(eliminated):
                         if k_prev != F_a:
-                            eliminated[k_prev] = _apply_eliminated(eliminated[k_prev], {F_a: eliminated[F_a]}, z)
+                            eliminated[k_prev] = _apply_eliminated(
+                                eliminated[k_prev], {F_a: eliminated[F_a]}, z
+                            )
                     pending_fluxes.pop(p_idx)
                     progressed = True
                     solved = True
@@ -267,12 +299,16 @@ def integrate_and_eliminate(equations, profiles, z, positive=(), lifts=()):
             if solved:
                 break
             cyclic_candidates = [
-                d.expr for d in cur_flux.atoms(sp.Derivative)
+                d.expr
+                for d in cur_flux.atoms(sp.Derivative)
                 if d.derivative_count == 1
                 and not cur_flux.xreplace({d: sp.Dummy()}).has(d.expr)
-                and not any(_apply_eliminated(other, eliminated, z).xreplace(
-                    {sp.diff(d.expr, z, k): sp.Dummy() for k in range(1, 5)}).has(d.expr)
-                    for other in surviving_raw)
+                and not any(
+                    _apply_eliminated(other, eliminated, z)
+                    .xreplace({sp.diff(d.expr, z, k): sp.Dummy() for k in range(1, 5)})
+                    .has(d.expr)
+                    for other in surviving_raw
+                )
             ]
             for F_b in cyclic_candidates:
                 dF = sp.diff(F_b, z)
@@ -302,7 +338,10 @@ def integrate_and_eliminate(equations, profiles, z, positive=(), lifts=()):
         if not eq_list:
             break
         if len(eq_list) == 1:
-            max_ord_single = max((d.derivative_count for d in eq_list[0].atoms(sp.Derivative) if d.expr in profiles), default=0)
+            max_ord_single = max(
+                (d.derivative_count for d in eq_list[0].atoms(sp.Derivative) if d.expr in profiles),
+                default=0,
+            )
             if max_ord_single <= 1:
                 break
         progressed = False
@@ -318,21 +357,34 @@ def integrate_and_eliminate(equations, profiles, z, positive=(), lifts=()):
                     break
             if found is None:
                 continue
-            if any(zero_record(found['flux'] - _apply_eliminated(prev['flux'], eliminated, z))['status'] == 'proved_zero'
-                   for prev in integrals):
+            if any(
+                zero_record(found['flux'] - _apply_eliminated(prev['flux'], eliminated, z))['status']
+                == 'proved_zero'
+                for prev in integrals
+            ):
                 if len(eq_list) == 1:
-                    max_ord = max((d.derivative_count for d in eq.atoms(sp.Derivative) if d.expr in profiles), default=0)
+                    max_ord = max(
+                        (d.derivative_count for d in eq.atoms(sp.Derivative) if d.expr in profiles),
+                        default=0,
+                    )
                     if max_ord >= 2 and integrated_ode is None:
                         integrated_ode = sp.simplify(found['flux'] - integrals[-1]['constant'])
                 continue
             C_sym = sp.Symbol(f'C{const_idx}', real=True)
             const_idx += 1
-            rec = {'constant': C_sym, 'flux': found['flux'], 'multiplier': used_mu, 'status': 'verified'}
+            rec = {
+                'constant': C_sym,
+                'flux': found['flux'],
+                'multiplier': used_mu,
+                'status': 'verified',
+            }
             integrals.append(rec)
 
             if len(eq_list) > 1:
                 deriv_profiles = {d.expr for d in found['flux'].atoms(sp.Derivative)}
-                alg_candidates = [F for F in profiles if found['flux'].has(F) and F not in deriv_profiles]
+                alg_candidates = [
+                    F for F in profiles if found['flux'].has(F) and F not in deriv_profiles
+                ]
                 for F_a in alg_candidates:
                     try:
                         sol = sp.solve(found['flux'] - C_sym, F_a)
@@ -342,14 +394,19 @@ def integrate_and_eliminate(equations, profiles, z, positive=(), lifts=()):
                         eliminated[F_a] = sp.simplify(sol[0])
                         for k_prev in list(eliminated):
                             if k_prev != F_a:
-                                eliminated[k_prev] = _apply_eliminated(eliminated[k_prev], {F_a: eliminated[F_a]}, z)
+                                eliminated[k_prev] = _apply_eliminated(
+                                    eliminated[k_prev], {F_a: eliminated[F_a]}, z
+                                )
                         eq_list.pop(idx)
                         progressed = True
                         break
                 if progressed:
                     break
             else:
-                max_ord = max((d.derivative_count for d in eq.atoms(sp.Derivative) if d.expr in profiles), default=0)
+                max_ord = max(
+                    (d.derivative_count for d in eq.atoms(sp.Derivative) if d.expr in profiles),
+                    default=0,
+                )
                 if max_ord >= 2:
                     integrated_ode = sp.simplify(found['flux'] - C_sym)
         if not progressed:
@@ -395,7 +452,9 @@ def automatic_graph(spec, X):
     a, b = sp.diff(base[0], t), base[0].subs(t, 0)
     c, d = sp.diff(base[1], x), base[1].subs(x, 0)
     if any(v.has(*j.independent, *j.dependent) for v in (a, b, c, d)):
-        raise NotImplementedError('non-diagonal affine base flow delegates to matrix-exponential orbit_graph')
+        raise NotImplementedError(
+            'non-diagonal affine base flow delegates to matrix-exponential orbit_graph'
+        )
     z = sp.Symbol('z', real=True)
     t0 = sp.S.One if a != 0 and b == 0 else sp.S.Zero
     if sp.simplify(a * t0 + b) == 0:
@@ -411,12 +470,20 @@ def automatic_graph(spec, X):
         rate = sp.diff(eta, u)
         forcing = sp.expand(eta - rate * u)
         if rate.has(*j.independent, *j.dependent) or forcing.has(*j.dependent):
-            raise NotImplementedError('coupled vertical flow delegates to matrix-exponential orbit_graph')
+            raise NotImplementedError(
+                'coupled vertical flow delegates to matrix-exponential orbit_graph'
+            )
         xflow = (inv + d / c) * sp.exp(c * v) - d / c if c != 0 else inv + d * v
-        integral = sp.integrate(sp.exp(-rate * v) * forcing.subs({t: tflow, x: xflow}, simultaneous=True), (v, 0, e))
+        integral = sp.integrate(
+            sp.exp(-rate * v) * forcing.subs({t: tflow, x: xflow}, simultaneous=True), (v, 0, e)
+        )
         lifts.append(sp.simplify(sp.exp(rate * e) * (F.subs(z, inv) + integral)))
     return Graph(
-        z, inv, profiles, tuple(lifts), {t: t0, x: z},
+        z,
+        inv,
+        profiles,
+        tuple(lifts),
+        {t: t0, x: z},
         (f'{a*t+b} != 0', 'local flow chart; logarithm arguments positive when used'),
         {t: tflow, x: (z + d / c) * sp.exp(c * v) - d / c if c != 0 else z + d * v},
     )
@@ -432,6 +499,7 @@ def reduce(spec, X, section=None):
             X = X[0]
         else:
             from .multid import reduce_nd
+
             return reduce_nd(spec, X)
 
     X = tuple(map(sp.sympify, X))
@@ -440,58 +508,92 @@ def reduce(spec, X, section=None):
     if all(v == 0 for v in X):
         return ReducedODE(spec.name, 'rejected', reason='zero generator does not define a subalgebra')
     if any(v.has(*j.dependent) for v in X[:n]):
-        return ReducedODE(spec.name, 'unsupported', reason='base action is not projectable in this chart')
+        return ReducedODE(
+            spec.name, 'unsupported', reason='base action is not projectable in this chart'
+        )
     if all(v == 0 for v in X[:n]):
-        return ReducedODE(spec.name, 'no invariant graph',
-                          reason='vertical generator has zero base projection; no quotient to fewer independent variables')
+        return ReducedODE(
+            spec.name,
+            'no invariant graph',
+            reason='vertical generator has zero base projection; no quotient to fewer independent variables',
+        )
 
     if n != 2 and section is None:
         from .multid import reduce_nd
+
         return reduce_nd(spec, (X,))
 
     try:
         graph = section or automatic_graph(spec, X)
     except NotImplementedError:
         from .multid import reduce_nd
+
         return reduce_nd(spec, (X,))
     except ValueError as exc:
         return ReducedODE(spec.name, 'rejected', str(exc))
 
     if sp.simplify(graph.invariant.subs(graph.section, simultaneous=True) - graph.z) != 0:
-        return ReducedODE(spec.name, 'rejected', reason='section does not invert the quotient coordinate')
-    if any(sp.simplify(lift.subs(graph.section, simultaneous=True) - F) != 0
-           for lift, F in zip(graph.lifts, graph.profiles)):
-        return ReducedODE(spec.name, 'rejected', reason='section does not recover arbitrary profile data')
+        return ReducedODE(
+            spec.name, 'rejected', reason='section does not invert the quotient coordinate'
+        )
+    if any(
+        sp.simplify(lift.subs(graph.section, simultaneous=True) - F) != 0
+        for lift, F in zip(graph.lifts, graph.profiles)
+    ):
+        return ReducedODE(
+            spec.name, 'rejected', reason='section does not recover arbitrary profile data'
+        )
 
     section_curve = sp.Matrix([graph.section.get(x, x) for x in j.independent])
-    transverse = sp.Matrix.hstack(sp.Matrix(X[:2]).subs(graph.section, simultaneous=True),
-                                  section_curve.diff(graph.z)).det()
+    transverse = sp.Matrix.hstack(
+        sp.Matrix(X[:2]).subs(graph.section, simultaneous=True), section_curve.diff(graph.z)
+    ).det()
     transverse_record = nonzero_record(transverse, spec.positive)
     if transverse_record['status'] == 'zero':
         return ReducedODE(spec.name, 'rejected', reason='section is tangent to the orbit')
 
     shell, _ = spec.shell()
-    if any(zero_record(j.act(eq, X).subs(shell, simultaneous=True))['status'] != 'proved_zero'
-           for eq in spec.equations):
-        return ReducedODE(spec.name, 'rejected', reason='generator fails full on-shell symmetry identity')
+    if any(
+        zero_record(j.act(eq, X).subs(shell, simultaneous=True))['status'] != 'proved_zero'
+        for eq in spec.equations
+    ):
+        return ReducedODE(
+            spec.name, 'rejected', reason='generator fails full on-shell symmetry identity'
+        )
 
     mapping = dict(zip(j.dependent, graph.lifts))
-    defects = tuple(sp.simplify(eta.subs(mapping, simultaneous=True) - sum(
-        xi.subs(mapping, simultaneous=True) * sp.diff(lift, x) for xi, x in zip(X[:n], j.independent)))
-        for eta, lift in zip(X[n:], graph.lifts))
-    invariant_defect = sp.simplify(sum(v * sp.diff(graph.invariant, x) for v, x in zip(X[:n], j.independent)))
+    defects = tuple(
+        sp.simplify(
+            eta.subs(mapping, simultaneous=True)
+            - sum(
+                xi.subs(mapping, simultaneous=True) * sp.diff(lift, x)
+                for xi, x in zip(X[:n], j.independent)
+            )
+        )
+        for eta, lift in zip(X[n:], graph.lifts)
+    )
+    invariant_defect = sp.simplify(
+        sum(v * sp.diff(graph.invariant, x) for v, x in zip(X[:n], j.independent))
+    )
     if any(v != 0 for v in defects) or invariant_defect != 0:
-        return ReducedODE(spec.name, 'rejected', reason='invariant surface or invariant coordinate identity fails')
+        return ReducedODE(
+            spec.name, 'rejected', reason='invariant surface or invariant coordinate identity fails'
+        )
 
     jet_map = j.pullback(graph.lifts)
     positive = tuple(sp.simplify(v.xreplace(jet_map)) for v in spec.positive)
     if any(v.is_nonpositive is True for v in positive):
-        return ReducedODE(spec.name, 'chart-incompatible',
-                          reason='a declared strictly positive quantity is identically nonpositive on this graph',
-                          graph=graph)
+        return ReducedODE(
+            spec.name,
+            'chart-incompatible',
+            reason='a declared strictly positive quantity is identically nonpositive on this graph',
+            graph=graph,
+        )
 
     pulled = tuple(_clean_power_pullback(eq.xreplace(jet_map)) for eq in spec.equations)
-    equations = tuple(_clean_power_pullback(v.subs(graph.section, simultaneous=True).doit()) for v in pulled)
+    equations = tuple(
+        _clean_power_pullback(v.subs(graph.section, simultaneous=True).doit()) for v in pulled
+    )
     weights, weight_evidence = [], []
     for raw, red in zip(pulled, equations):
         if graph.orbit_coordinates:
@@ -500,33 +602,55 @@ def reduce(spec, X, section=None):
         else:
             raw_orb = raw
             lifted = _clean_power_pullback(red.subs(graph.z, graph.invariant).doit())
-        if zero_record(red)['status'] == 'proved_zero' and zero_record(raw_orb)['status'] != 'proved_zero':
-            return ReducedODE(spec.name, 'rejected', reason='zero section equation does not extend off section')
-        ratio = sp.powsimp(sp.cancel(sp.powsimp(raw_orb / lifted))) if zero_record(red)['status'] != 'proved_zero' else sp.S.One
+        if (
+            zero_record(red)['status'] == 'proved_zero'
+            and zero_record(raw_orb)['status'] != 'proved_zero'
+        ):
+            return ReducedODE(
+                spec.name, 'rejected', reason='zero section equation does not extend off section'
+            )
+        ratio = (
+            sp.powsimp(sp.cancel(sp.powsimp(raw_orb / lifted)))
+            if zero_record(red)['status'] != 'proved_zero'
+            else sp.S.One
+        )
         if ratio.has(*j.dependent) or ratio.atoms(AppliedUndef) or ratio.atoms(sp.Derivative):
             from .multid import reduce_nd
+
             return reduce_nd(spec, (X,))
         if zero_record(raw_orb - ratio * lifted)['status'] != 'proved_zero':
             return ReducedODE(spec.name, 'rejected', reason='pullback weight identity fails')
         ev = nonzero_record(ratio, spec.positive)
         if ev['status'] == 'zero':
-            return ReducedODE(spec.name, 'rejected', reason='zero pullback weight destroys reverse implication')
+            return ReducedODE(
+                spec.name, 'rejected', reason='zero pullback weight destroys reverse implication'
+            )
         weight_evidence.append(ev)
         weights.append(ratio)
 
     elim = integrate_and_eliminate(equations, graph.profiles, graph.z, spec.positive, graph.lifts)
-    preserved = tuple(sorted(
-        {s for eq in (*equations, *elim['reduced_equations']) for s in eq.free_symbols if s != graph.z},
-        key=sp.default_sort_key,
-    ))
+    preserved = tuple(
+        sorted(
+            {
+                s
+                for eq in (*equations, *elim['reduced_equations'])
+                for s in eq.free_symbols
+                if s != graph.z
+            },
+            key=sp.default_sort_key,
+        )
+    )
     leading = []
     for eq in elim['reduced_equations']:
         derivatives = eq.atoms(sp.Derivative)
         order = max((d.derivative_count for d in derivatives), default=0)
-        leading.append({str(d): sp.simplify(eq.diff(d)) for d in derivatives if d.derivative_count == order})
+        leading.append(
+            {str(d): sp.simplify(eq.diff(d)) for d in derivatives if d.derivative_count == order}
+        )
 
     return ReducedODE(
-        spec.name, 'verified',
+        spec.name,
+        'verified',
         graph=graph,
         equations=equations,
         reduced_equations=elim['reduced_equations'],

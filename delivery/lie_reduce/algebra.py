@@ -1,4 +1,5 @@
 """Deterministic Lie algebra operations and subalgebra enumeration from generator combinations."""
+
 from itertools import combinations
 import sympy as sp
 
@@ -23,9 +24,12 @@ def coordinates_in_basis(X, basis, coordinates):
             monos |= set(sp.Poly(sp.expand(e), *coordinates).monoms())
     if not monos:
         return (sp.S.Zero,) * len(basis)
-    rows = [sp.Poly(sp.expand(e), *coordinates).coeff_monomial(m) for e in residual for m in sorted(monos)]
+    rows = [
+        sp.Poly(sp.expand(e), *coordinates).coeff_monomial(m) for e in residual for m in sorted(monos)
+    ]
     M, rhs = sp.linear_eq_to_matrix(rows, constants)
     from sympy.polys.matrices import DomainMatrix
+
     dM = DomainMatrix.from_Matrix(M.row_join(-rhs))
     dM = dM.convert_to(dM.domain.get_field())
     rref, pivs = dM.rref()
@@ -57,7 +61,7 @@ def closed(fields, coordinates):
     if len(fields) < 2:
         return True
     for i, X in enumerate(fields):
-        for Y in fields[i + 1:]:
+        for Y in fields[i + 1 :]:
             Z = bracket(X, Y, coordinates)
             if all(sp.expand(v) == 0 for v in Z):
                 continue
@@ -77,9 +81,16 @@ def canonical_basis_dict(raw_basis, coordinates, prefix='G'):
     for X in raw_basis:
         X = tuple(sp.expand(v) for v in X)
         is_const = all(sp.diff(v, c) == 0 for v in X for c in coordinates)
-        is_diag = (not is_const and all(v.subs(origin) == 0 for v in X)
-                   and all(sp.diff(X[i], coordinates[j]) == 0
-                           for i in range(len(coordinates)) for j in range(len(coordinates)) if i != j))
+        is_diag = (
+            not is_const
+            and all(v.subs(origin) == 0 for v in X)
+            and all(
+                sp.diff(X[i], coordinates[j]) == 0
+                for i in range(len(coordinates))
+                for j in range(len(coordinates))
+                if i != j
+            )
+        )
         first_nz = next((i for i, v in enumerate(X) if v != 0), len(coordinates))
         tier = 0 if is_const else (1 if is_diag else 2)
         scored.append((tier, first_nz, str(X), X))
@@ -119,13 +130,19 @@ def enumerate_subalgebras(basis, coordinates, n_indep, max_combo_terms=2):
     # 3. Three-term combinations for 1D subalgebras when requested
     if rank_target == 1 and max_combo_terms >= 3 and len(items) <= 6:
         for (n1, X1), (n2, X2), (n3, X3) in combinations(items, 3):
-            pool.append((f'{n1} + alpha_1*{n2} + alpha_2*{n3}', add((1, X1), (a1, X2), (a2, X3)), {n1, n2, n3}))
+            pool.append(
+                (f'{n1} + alpha_1*{n2} + alpha_2*{n3}', add((1, X1), (a1, X2), (a2, X3)), {n1, n2, n3})
+            )
 
     subalgebras = []
     for subset in combinations(pool, rank_target):
         # Skip redundant subsets where one element's basis support is a subset of another's
         supports = [sup for _, _, sup in subset]
-        if any(i != k and supports[i] <= supports[k] for i in range(len(supports)) for k in range(len(supports))):
+        if any(
+            i != k and supports[i] <= supports[k]
+            for i in range(len(supports))
+            for k in range(len(supports))
+        ):
             continue
         labels = tuple(lbl for lbl, _, _ in subset)
         fields = tuple(X for _, X, _ in subset)
@@ -142,17 +159,28 @@ def enumerate_subalgebras(basis, coordinates, n_indep, max_combo_terms=2):
 
 def weights(spec, basis):
     coords = spec.jets.independent + spec.jets.dependent
-    items = list(basis.items()) if isinstance(basis, dict) else [(f'G{i+1}', X) for i, X in enumerate(basis)]
-    return {f'[{left},{right}]': bracket(X, Y, coords)
-            for (left, X), (right, Y) in combinations(items, 2)
-            if any(v != 0 for v in bracket(X, Y, coords))}
+    items = (
+        list(basis.items())
+        if isinstance(basis, dict)
+        else [(f'G{i+1}', X) for i, X in enumerate(basis)]
+    )
+    return {
+        f'[{left},{right}]': bracket(X, Y, coords)
+        for (left, X), (right, Y) in combinations(items, 2)
+        if any(v != 0 for v in bracket(X, Y, coords))
+    }
 
 
 def verify_lie_algebra(spec, basis):
     """Verify closure and Jacobi identity in the discovered basis."""
     from .identities import require_zero
+
     coords = spec.jets.independent + spec.jets.dependent
-    items = list(basis.items()) if isinstance(basis, dict) else [(f'G{i+1}', X) for i, X in enumerate(basis)]
+    items = (
+        list(basis.items())
+        if isinstance(basis, dict)
+        else [(f'G{i+1}', X) for i, X in enumerate(basis)]
+    )
     names = [k for k, _ in items]
     fields = [v for _, v in items]
     constants = {}
@@ -166,14 +194,20 @@ def verify_lie_algebra(spec, basis):
     for i, j, k in combinations(range(len(fields)), 3):
         jac = sp.zeros(len(fields), 1)
         for a, b, c in ((i, j, k), (j, k, i), (k, i, j)):
-            jac += sum((constants[b, c][d] * constants[a, d] for d in range(len(fields))), sp.zeros(len(fields), 1))
+            jac += sum(
+                (constants[b, c][d] * constants[a, d] for d in range(len(fields))),
+                sp.zeros(len(fields), 1),
+            )
         for v in jac:
             require_zero(v, 'Jacobi')
         count += 1
     return {
         'status': 'verified',
         'dimension': len(fields),
-        'structure_constants': {f'[{names[i]},{names[j]}]': tuple(c)
-                                for (i, j), c in constants.items() if i < j and any(x != 0 for x in c)},
+        'structure_constants': {
+            f'[{names[i]},{names[j]}]': tuple(c)
+            for (i, j), c in constants.items()
+            if i < j and any(x != 0 for x in c)
+        },
         'jacobi_triples': count,
     }

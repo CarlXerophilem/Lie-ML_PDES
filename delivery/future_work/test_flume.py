@@ -1,4 +1,5 @@
 """Replay checks for the pinned QM4ZOO metadata-only evaluation."""
+
 from hashlib import sha256
 from pathlib import Path
 from tempfile import TemporaryDirectory
@@ -7,8 +8,15 @@ import unittest
 import numpy as np
 
 from flume import (
-    COMPOSITION_RIDGES, SEEDS, evaluate, fit_gsd, gsd_predict, load_runs,
-    mass_fit, mass_predict, pinned_bytes,
+    COMPOSITION_RIDGES,
+    SEEDS,
+    evaluate,
+    fit_gsd,
+    gsd_predict,
+    load_runs,
+    mass_fit,
+    mass_predict,
+    pinned_bytes,
 )
 
 
@@ -53,10 +61,16 @@ class FlumeTests(unittest.TestCase):
 
     def test_held_out_targets_never_enter_predictions(self):
         from dataclasses import replace
+
         before = evaluate(self.strict, "upstream")
-        changed = [replace(r, report_mass_kg=r.report_mass_kg * 100,
-                           gsd_target=(1.0,) + (0.0,) * 7)
-                   if r.uc == "UC1" else r for r in self.strict]
+        changed = [
+            (
+                replace(r, report_mass_kg=r.report_mass_kg * 100, gsd_target=(1.0,) + (0.0,) * 7)
+                if r.uc == "UC1"
+                else r
+            )
+            for r in self.strict
+        ]
         after = evaluate(changed, "upstream")
         fold = next(f for f in before["folds"] if f["held_out"] == "UC1")
         perturbed = next(f for f in after["folds"] if f["held_out"] == "UC1")

@@ -1,4 +1,5 @@
 """QM4ZOO grouped outlet prediction; no local PDE parameters are estimated."""
+
 from __future__ import annotations
 
 import argparse
@@ -24,7 +25,10 @@ DATA = HERE.parent / "data" / "qm4zoo"
 DEFAULT_LOG = HERE.parent / "logs" / "future_work" / "flume.json"
 PINNED = {
     "Metadata_LSPIV.txt": (724105, "55d5edbe89bfff3b6ec5497a9a888d16e58dfd654e875c5cd91c7b8e0e88a061"),
-    "Metadata_Msout_TransportedGSD.txt": (724104, "5869e9d1647d35824a881dc50517accdc4fda460b7849e1d6981fdccbaa5c8c2"),
+    "Metadata_Msout_TransportedGSD.txt": (
+        724104,
+        "5869e9d1647d35824a881dc50517accdc4fda460b7849e1d6981fdccbaa5c8c2",
+    ),
 }
 AVAILABILITY_SHA256 = "1b2c0220a5f3ff21cdc977a7cfa7f1b1a8a4bca7ec175723c866c07faa205dbb"
 GRAINS = ("5.6", "2.8", "2", "1.4", "1", "0.71", "0.355", "<0.355")
@@ -61,7 +65,9 @@ def read_input(name):
     file_id, expected = PINNED[name]
     raw = pinned_bytes(DATA / name, expected)
     return raw.decode("utf-8-sig").splitlines(), {
-        "file_id": file_id, "sha256": expected, "bytes": len(raw),
+        "file_id": file_id,
+        "sha256": expected,
+        "bytes": len(raw),
     }
 
 
@@ -115,18 +121,25 @@ def load_runs():
     conflicts, clip_names, mass_names, sample_discrepancies = [], set(), set(), []
     for line, declared, row in tab_rows(clips_file, 1):
         match = CLIP.fullmatch(row[5])
-        require(match is not None and row[5] not in clip_names, f"LSPIV row {line}: invalid/duplicate clip")
+        require(
+            match is not None and row[5] not in clip_names, f"LSPIV row {line}: invalid/duplicate clip"
+        )
         clip_names.add(row[5])
         q = float(row[6])
         require(np.isfinite(q) and q > 0, f"LSPIV row {line}: invalid discharge")
         actual = match[1]
         if declared != actual:
-            conflicts.append({"line": line, "declared": declared, "filename_key": actual, "clip": row[5]})
+            conflicts.append(
+                {"line": line, "declared": declared, "filename_key": actual, "clip": row[5]}
+            )
         clips[actual].append(q)
         legacy_clips[declared].append(q)
     for line, declared, row in tab_rows(mass_file, 2):
         match = MASS.fullmatch(row[4])
-        require(match is not None and match[1] == declared and row[4] not in mass_names, f"mass row {line}: invalid/duplicate key")
+        require(
+            match is not None and match[1] == declared and row[4] not in mass_names,
+            f"mass row {line}: invalid/duplicate key",
+        )
         mass_names.add(row[4])
         if not row[5]:
             missing[declared].append(row[4])
@@ -139,10 +152,20 @@ def load_runs():
             require(all(grams), f"mass row {line}: partially missing sieve vector")
             grams = np.asarray(grams, dtype=float)
             sums = grams.sum()
-            require(np.isfinite(grams).all() and np.all(grams >= 0) and sums > 0 and row[14], f"mass row {line}: invalid sieve data")
+            require(
+                np.isfinite(grams).all() and np.all(grams >= 0) and sums > 0 and row[14],
+                f"mass row {line}: invalid sieve data",
+            )
             declared_total = float(row[14])
             if abs(sums - declared_total) > 0.501:
-                sample_discrepancies.append({"line": line, "row": row[4], "bin_sum_g": float(sums), "printed_total_g": declared_total})
+                sample_discrepancies.append(
+                    {
+                        "line": line,
+                        "row": row[4],
+                        "bin_sum_g": float(sums),
+                        "printed_total_g": declared_total,
+                    }
+                )
             p = grams / sums
         mass[declared].append((row[4], m, p))
 
@@ -154,33 +177,69 @@ def load_runs():
             total = sum(amounts)
             has = [i for i, vec in enumerate(p) if vec is not None]
             covered_mass = sum(amounts[i] for i in has)
-            composition = tuple(np.sum([amounts[i] * p[i] for i in has], axis=0) / covered_mass) if has else None
+            composition = (
+                tuple(np.sum([amounts[i] * p[i] for i in has], axis=0) / covered_mass) if has else None
+            )
             hq = {(int(MASS.fullmatch(n)[2]), int(MASS.fullmatch(n)[3] or 0)) for n in names}
             regular = {(i, 0) for i in range(1, 5)}
             quarter = {(i, j) for i in range(1, 5) for j in range(1, 5)}
-            output.append(Run(key, q, float(np.mean(q)), total, len(names), names,
-                              tuple(missing[key]), NOMINAL_RUN_H, hq in (regular, quarter),
-                              len(has), covered_mass / total, composition))
+            output.append(
+                Run(
+                    key,
+                    q,
+                    float(np.mean(q)),
+                    total,
+                    len(names),
+                    names,
+                    tuple(missing[key]),
+                    NOMINAL_RUN_H,
+                    hq in (regular, quarter),
+                    len(has),
+                    covered_mass / total,
+                    composition,
+                )
+            )
         return output
 
     strict, legacy = join(clips), join(legacy_clips)
     require(len(strict) == len(legacy) == 24, "expected 24 strict and 24 historical joins")
-    require({(r["declared"], r["filename_key"]) for r in conflicts} == {
-        ("UC3_C7_SF_34", "UC3_C7_LF_33")
-    } and len(conflicts) == 3, "unexpected clip label conflict")
+    require(
+        {(r["declared"], r["filename_key"]) for r in conflicts} == {("UC3_C7_SF_34", "UC3_C7_LF_33")}
+        and len(conflicts) == 3,
+        "unexpected clip label conflict",
+    )
     availability = pinned_bytes(HERE / "flume_qm4zoo_availability.txt", AVAILABILITY_SHA256)
-    flags = {key: row[6] for _, key, row in tab_rows(availability.decode("utf-8-sig").splitlines(), 1)
-             if row[3] and key in {"UC3_C7_LF_33", "UC3_C7_SF_34"}}
-    require(flags == {"UC3_C7_LF_33": "1", "UC3_C7_SF_34": "0"}, "availability does not establish the corrected clip assignment")
-    return strict, legacy, {
-        "inputs": {"Metadata_LSPIV.txt": clips_prov, "Metadata_Msout_TransportedGSD.txt": mass_prov,
-                   "flume_qm4zoo_availability.txt": {"file_id": 724108, "sha256": AVAILABILITY_SHA256,
-                                                     "bytes": len(availability), "role": "clip assignment check"}},
-        "clip_key_conflicts": conflicts, "clip_rows": len(clip_names),
-        "mass_file_rows": len(mass_names), "mass_file_runs_with_values": len(mass),
-        "mass_rows_without_values": sum(map(len, missing.values())),
-        "sieve_printed_total_discrepancies_gt_0p501_g": sample_discrepancies,
+    flags = {
+        key: row[6]
+        for _, key, row in tab_rows(availability.decode("utf-8-sig").splitlines(), 1)
+        if row[3] and key in {"UC3_C7_LF_33", "UC3_C7_SF_34"}
     }
+    require(
+        flags == {"UC3_C7_LF_33": "1", "UC3_C7_SF_34": "0"},
+        "availability does not establish the corrected clip assignment",
+    )
+    return (
+        strict,
+        legacy,
+        {
+            "inputs": {
+                "Metadata_LSPIV.txt": clips_prov,
+                "Metadata_Msout_TransportedGSD.txt": mass_prov,
+                "flume_qm4zoo_availability.txt": {
+                    "file_id": 724108,
+                    "sha256": AVAILABILITY_SHA256,
+                    "bytes": len(availability),
+                    "role": "clip assignment check",
+                },
+            },
+            "clip_key_conflicts": conflicts,
+            "clip_rows": len(clip_names),
+            "mass_file_rows": len(mass_names),
+            "mass_file_runs_with_values": len(mass),
+            "mass_rows_without_values": sum(map(len, missing.values())),
+            "sieve_printed_total_discrepancies_gt_0p501_g": sample_discrepancies,
+        },
+    )
 
 
 def key_for(run, schedule):
@@ -219,8 +278,9 @@ def mass_fit(q, y, model, qc=0.0, ridge=0.0):
         coef = np.linalg.lstsq(x - mx, y - my, rcond=None)[0]
     else:
         # Positive coefficients with an unpenalized intercept.
-        coef = nnls(np.vstack((x - mx, np.sqrt(len(y) * ridge) * np.eye(2))),
-                    np.r_[y - my, np.zeros(2)])[0]
+        coef = nnls(
+            np.vstack((x - mx, np.sqrt(len(y) * ridge) * np.eye(2))), np.r_[y - my, np.zeros(2)]
+        )[0]
     return np.r_[my - mx @ coef, coef]
 
 
@@ -247,7 +307,9 @@ def tune_mass(runs, q, y):
             mse = []
             for tr, te in splits:
                 params = mass_fit(q[tr], y[tr], "threshold_hybrid", qc, ridge)
-                mse.append(float(np.mean((mass_predict(q[te], "threshold_hybrid", params, qc) - y[te]) ** 2)))
+                mse.append(
+                    float(np.mean((mass_predict(q[te], "threshold_hybrid", params, qc) - y[te]) ** 2))
+                )
             scores.append((float(np.mean(mse)) if mse else None, qc, ridge))
     if not splits:
         return 1.2, 0.2, None
@@ -274,8 +336,13 @@ def fit_gsd(q, p, ridge=None):
         grad[1] += ridge * w[1]
         return value, grad.ravel()
 
-    sol = minimize(loss, initial.ravel(), jac=True, method="L-BFGS-B",
-                   options={"maxiter": 200, "gtol": 1e-8, "ftol": 1e-12})
+    sol = minimize(
+        loss,
+        initial.ravel(),
+        jac=True,
+        method="L-BFGS-B",
+        options={"maxiter": 200, "gtol": 1e-8, "ftol": 1e-12},
+    )
     require(sol.success and np.isfinite(sol.x).all(), f"sieve fit failed: {sol.message}")
     return sol.x.reshape(initial.shape)
 
@@ -310,7 +377,9 @@ def predict(train, q_eval):
         params = mass_fit(q_train, y, model, qc, ridge)
         masses[model] = np.exp(mass_predict(q_eval, model, params, qc))
         diagnostics[model] = {"coefficients": params.tolist()}
-    diagnostics["threshold_hybrid"].update({"q_c_l_s": qc, "ridge": ridge, "inner_cycle_mean_mse_log": score})
+    diagnostics["threshold_hybrid"].update(
+        {"q_c_l_s": qc, "ridge": ridge, "inner_cycle_mean_mse_log": score}
+    )
     g_train = [r for r in train if r.gsd_target is not None]
     grain = {}
     if g_train:
@@ -320,7 +389,11 @@ def predict(train, q_eval):
         for model, penalty in (("gsd_constant", None), ("gsd_q_softmax", ridge)):
             params = fit_gsd(q, p, penalty)
             grain[model] = gsd_predict(q_eval, params)
-            diagnostics[model] = {"n_training_with_gsd": len(g_train), "coefficients": params.tolist(), "ridge": penalty}
+            diagnostics[model] = {
+                "n_training_with_gsd": len(g_train),
+                "coefficients": params.tolist(),
+                "ridge": penalty,
+            }
         diagnostics["gsd_q_softmax"]["inner_cycle_mean_cross_entropy"] = score
     return masses, grain, diagnostics
 
@@ -333,17 +406,23 @@ def mass_metrics(rows):
         err = pred - y
         lerr = np.log(pred) - np.log(y)
         result[name] = {
-            "n": len(y), "mae_kg": float(np.abs(err).mean()),
-            "rmse_kg": float(np.sqrt(np.mean(err ** 2))),
-            "rmse_log": float(np.sqrt(np.mean(lerr ** 2))),
+            "n": len(y),
+            "mae_kg": float(np.abs(err).mean()),
+            "rmse_kg": float(np.sqrt(np.mean(err**2))),
+            "rmse_log": float(np.sqrt(np.mean(lerr**2))),
             "median_ape": float(np.median(np.abs(err) / y)),
         }
     return result
 
 
 def gsd_metrics(rows, complete=False):
-    rows = [r for r in rows if r["observed_gsd"] is not None and r["gsd_predictions"]
-            and (not complete or r["gsd_covers_reported_mass"])]
+    rows = [
+        r
+        for r in rows
+        if r["observed_gsd"] is not None
+        and r["gsd_predictions"]
+        and (not complete or r["gsd_covers_reported_mass"])
+    ]
     result = {}
     if not rows:
         return result
@@ -352,7 +431,8 @@ def gsd_metrics(rows, complete=False):
         pred = np.array([r["gsd_predictions"][name] for r in rows])
         abs_diff = np.abs(y - pred)
         result[name] = {
-            "n": len(y), "total_variation": float(abs_diff.sum(axis=1).mean() / 2),
+            "n": len(y),
+            "total_variation": float(abs_diff.sum(axis=1).mean() / 2),
             "cross_entropy_nat": float(-np.sum(y * np.log(pred), axis=1).mean()),
         }
     return result
@@ -381,31 +461,52 @@ def evaluate(runs, schedule, seed=None):
         predictions = []
         for j, i in enumerate(test):
             r = runs[i]
-            predictions.append({
-                "key": r.key, "q_l_s": r.q_l_s,
-                "outside_training_q_range": not min(t.q_l_s for t in train) <= r.q_l_s <= max(t.q_l_s for t in train),
-                "observed_mass_kg": r.report_mass_kg,
-                "mass_predictions_kg": {name: float(p[j]) for name, p in masses.items()},
-                "observed_gsd": r.gsd_target, "gsd_covers_reported_mass": r.gsd_mass_coverage == 1,
-                "gsd_predictions": {name: p[j].tolist() for name, p in grain.items()},
-            })
+            predictions.append(
+                {
+                    "key": r.key,
+                    "q_l_s": r.q_l_s,
+                    "outside_training_q_range": not min(t.q_l_s for t in train)
+                    <= r.q_l_s
+                    <= max(t.q_l_s for t in train),
+                    "observed_mass_kg": r.report_mass_kg,
+                    "mass_predictions_kg": {name: float(p[j]) for name, p in masses.items()},
+                    "observed_gsd": r.gsd_target,
+                    "gsd_covers_reported_mass": r.gsd_mass_coverage == 1,
+                    "gsd_predictions": {name: p[j].tolist() for name, p in grain.items()},
+                }
+            )
         rows.extend(predictions)
-        folds.append({
-            "held_out": group, "n_train_distinct": len({r.key for r in train}),
-            "n_train_with_repeats": len(train), "training_cycle_draw_counts": draws,
-            "train_keys": sorted({r.key for r in train}), "n_test": len(test), "fit": diagnostics,
-            "mass_metrics": mass_metrics(predictions), "gsd_metrics": gsd_metrics(predictions),
-            "predictions": predictions,
-        })
-    require(len(rows) == len(runs) and len({r["key"] for r in rows}) == len(runs), "held-out prediction coverage error")
-    return {"pooled_mass_metrics": mass_metrics(rows), "pooled_gsd_metrics": gsd_metrics(rows),
-            "pooled_gsd_complete_for_reported_mass_metrics": gsd_metrics(rows, complete=True),
-            "outside_training_q_range_n": sum(r["outside_training_q_range"] for r in rows), "folds": folds}
+        folds.append(
+            {
+                "held_out": group,
+                "n_train_distinct": len({r.key for r in train}),
+                "n_train_with_repeats": len(train),
+                "training_cycle_draw_counts": draws,
+                "train_keys": sorted({r.key for r in train}),
+                "n_test": len(test),
+                "fit": diagnostics,
+                "mass_metrics": mass_metrics(predictions),
+                "gsd_metrics": gsd_metrics(predictions),
+                "predictions": predictions,
+            }
+        )
+    require(
+        len(rows) == len(runs) and len({r["key"] for r in rows}) == len(runs),
+        "held-out prediction coverage error",
+    )
+    return {
+        "pooled_mass_metrics": mass_metrics(rows),
+        "pooled_gsd_metrics": gsd_metrics(rows),
+        "pooled_gsd_complete_for_reported_mass_metrics": gsd_metrics(rows, complete=True),
+        "outside_training_q_range_n": sum(r["outside_training_q_range"] for r in rows),
+        "folds": folds,
+    }
 
 
 def describe(runs):
     return {
-        "n": len(runs), "uc_counts": dict(sorted(Counter(r.uc for r in runs).items())),
+        "n": len(runs),
+        "uc_counts": dict(sorted(Counter(r.uc for r in runs).items())),
         "flood_counts": dict(sorted(Counter(r.flood for r in runs).items())),
         "cycle_counts": {k: len(v) for k, v in grouped(runs, "cycle").items()},
         "q_l_s_range": [min(r.q_l_s for r in runs), max(r.q_l_s for r in runs)],
@@ -433,12 +534,21 @@ def output_report():
     sensitivity = {}
     for model in ("constant", "power", "threshold_hybrid"):
         values = [v["pooled_mass_metrics"][model]["rmse_log"] for v in repeats.values()]
-        sensitivity[model] = {"min": min(values), "median": float(np.median(values)), "max": max(values)}
+        sensitivity[model] = {
+            "min": min(values),
+            "median": float(np.median(values)),
+            "max": max(values),
+        }
     return {
         "schema_version": 1,
         "dataset_doi": "10.57745/QM4ZOO",
         "data_paper_doi": "10.5194/essd-2026-197",
-        "environment": {"python": sys.version.split()[0], "numpy": np.__version__, "scipy": scipy.__version__, "blas_threads": 1},
+        "environment": {
+            "python": sys.version.split()[0],
+            "numpy": np.__version__,
+            "scipy": scipy.__version__,
+            "blas_threads": 1,
+        },
         "provenance": provenance,
         "measurement_operators": {
             "q": "Arithmetic mean of clip-associated point-in-time/run-context discharges, not 4 h time average.",
@@ -450,19 +560,28 @@ def output_report():
             "grouping_only": ["upstream configuration", "cycle", "flood type", "run key"],
         },
         "spatial_admission": json.loads((HERE / "flume_fields.json").read_text(encoding="utf-8")),
-        "strict_sample": describe(strict), "strict_runs": [asdict(r) for r in strict],
-        "experiments": {scheme: evaluate(strict, scheme) for scheme in ("upstream", "cycle", "upstream_flood", "flood")},
+        "strict_sample": describe(strict),
+        "strict_runs": [asdict(r) for r in strict],
+        "experiments": {
+            scheme: evaluate(strict, scheme)
+            for scheme in ("upstream", "cycle", "upstream_flood", "flood")
+        },
         "exclude_explicitly_missing_mass_rows_sensitivity_upstream": evaluate(
             [r for r in strict if not r.missing_mass_row_names], "upstream"
         ),
         "training_cycle_bootstrap_sensitivity_upstream": {
-            "seeds": list(SEEDS), "rmse_log_range": sensitivity, "experiments": repeats,
+            "seeds": list(SEEDS),
+            "rmse_log_range": sensitivity,
+            "experiments": repeats,
         },
         "legacy_misaligned_sensitivity": {
-            "use_for_claims": False, "summary": describe(legacy),
+            "use_for_claims": False,
+            "summary": describe(legacy),
             "strict_only": sorted(set(r.key for r in strict) - set(r.key for r in legacy)),
             "legacy_only": sorted(set(r.key for r in legacy) - set(r.key for r in strict)),
-            "historical_in_sample": {label: in_sample(runs) for label, runs in (("legacy", legacy), ("strict", strict))},
+            "historical_in_sample": {
+                label: in_sample(runs) for label, runs in (("legacy", legacy), ("strict", strict))
+            },
             "experiment_upstream": evaluate(legacy, "upstream"),
         },
         "claim_boundary": "Held-out outlet aggregate prediction and sampled composition only. No spatial SVE calibration, PDE residual test, local velocity exponent, critical Shields stress, or physical sediment-budget closure.",
@@ -474,7 +593,10 @@ def in_sample(runs):
     y = np.log([r.report_mass_kg for r in runs])
     fit = mass_fit(q, y, "power")
     y_hat = mass_predict(q, "power", fit)
-    return {"beta": float(fit[1]), "r2_log": float(1 - ((y - y_hat) ** 2).sum() / ((y - y.mean()) ** 2).sum())}
+    return {
+        "beta": float(fit[1]),
+        "r2_log": float(1 - ((y - y_hat) ** 2).sum() / ((y - y.mean()) ** 2).sum()),
+    }
 
 
 def main():
@@ -483,9 +605,19 @@ def main():
     args = p.parse_args()
     result = output_report()
     args.output.parent.mkdir(parents=True, exist_ok=True)
-    args.output.write_text(json.dumps(result, indent=2, allow_nan=False) + "\n", encoding="utf-8", newline="\n")
-    print(json.dumps({k: {"mass": v["pooled_mass_metrics"], "gsd": v["pooled_gsd_metrics"]}
-                      for k, v in result["experiments"].items()}, indent=2, allow_nan=False))
+    args.output.write_text(
+        json.dumps(result, indent=2, allow_nan=False) + "\n", encoding="utf-8", newline="\n"
+    )
+    print(
+        json.dumps(
+            {
+                k: {"mass": v["pooled_mass_metrics"], "gsd": v["pooled_gsd_metrics"]}
+                for k, v in result["experiments"].items()
+            },
+            indent=2,
+            allow_nan=False,
+        )
+    )
 
 
 if __name__ == "__main__":

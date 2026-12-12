@@ -1,5 +1,7 @@
 """Deterministic symbolic PDE -> Lie algebra -> subalgebra combination -> ODE reducer."""
+
 import dataclasses
+
 try:
     import resource
 except ImportError:  # Windows has no resource module.
@@ -26,13 +28,18 @@ def timed(fn, seconds):
     cpu = time.process_time()
     usage = resource.getrusage(resource.RUSAGE_SELF) if resource else None
     use_timer = seconds > 0
-    timer_available = (hasattr(signal, "SIGALRM") and hasattr(signal, "setitimer")
-                       and threading.current_thread() is threading.main_thread())
+    timer_available = (
+        hasattr(signal, "SIGALRM")
+        and hasattr(signal, "setitimer")
+        and threading.current_thread() is threading.main_thread()
+    )
     old = None
     try:
         if use_timer:
             if not timer_available:
-                raise RuntimeError("Positive stage timeouts require a POSIX main thread; use --stage-seconds 0 to explicitly disable.")
+                raise RuntimeError(
+                    "Positive stage timeouts require a POSIX main thread; use --stage-seconds 0 to explicitly disable."
+                )
             old = signal.signal(signal.SIGALRM, interrupt)
             signal.setitimer(signal.ITIMER_REAL, seconds)
         value = fn()
@@ -53,7 +60,9 @@ def timed(fn, seconds):
         'cpu_seconds': time.process_time() - cpu,
         'user_cpu_seconds': end_usage.ru_utime - usage.ru_utime if usage else None,
         'system_cpu_seconds': end_usage.ru_stime - usage.ru_stime if usage else None,
-        'process_peak_rss_bytes': (end_usage.ru_maxrss * (1 if sys.platform == "darwin" else 1024)) if end_usage else None,
+        'process_peak_rss_bytes': (
+            (end_usage.ru_maxrss * (1 if sys.platform == "darwin" else 1024)) if end_usage else None
+        ),
         'value': value,
     }
 
@@ -84,5 +93,13 @@ __version__ = "0.1.0"
 from .models import discover_and_enumerate
 from .reduce import ReducedODE, reduce as reduce_spec
 
-__all__ = ["JetSpace", "PDESpec", "ReducedODE", "discover_and_enumerate",
-           "reduce_spec", "timed", "serial", "__version__"]
+__all__ = [
+    "JetSpace",
+    "PDESpec",
+    "ReducedODE",
+    "discover_and_enumerate",
+    "reduce_spec",
+    "timed",
+    "serial",
+    "__version__",
+]

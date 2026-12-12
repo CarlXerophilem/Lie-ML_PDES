@@ -42,15 +42,17 @@ class TestIBVP(unittest.TestCase):
         s[..., 0], s[..., 3] = -0.1, 0.02
         dx, dy, end = 0.2, 0.4, 0.15
         q, r = simulate(q0, dx, dy, end, p, source=lambda _: s)
-        np.testing.assert_allclose(q, q0 + end*s, rtol=0, atol=1e-14)
-        self.assertAlmostEqual(r['integrated_water_source_m3'], end*3*5*dx*dy*(-0.1))
-        self.assertAlmostEqual(r['integrated_solid_bed_source_m3'], end*3*5*dx*dy*p.solids*0.02)
+        np.testing.assert_allclose(q, q0 + end * s, rtol=0, atol=1e-14)
+        self.assertAlmostEqual(r['integrated_water_source_m3'], end * 3 * 5 * dx * dy * (-0.1))
+        self.assertAlmostEqual(
+            r['integrated_solid_bed_source_m3'], end * 3 * 5 * dx * dy * p.solids * 0.02
+        )
         self.assertLess(r['max_water_budget_defect_m3'], 1e-14)
         self.assertLess(r['max_solid_bed_budget_defect_m3'], 1e-14)
 
     def test_dry_input_rejected(self):
         with self.assertRaisesRegex(ValueError, 'strictly wet'):
-            simulate(np.zeros((3, 3, 4)), 1., 1., 0.1, Params())
+            simulate(np.zeros((3, 3, 4)), 1.0, 1.0, 0.1, Params())
 
     def test_manufactured_source_against_continuous_finite_differences(self):
         p, t, e, b_eps = Params(), 0.23, 1e-5, 1e-4
@@ -61,9 +63,13 @@ class TestIBVP(unittest.TestCase):
             return manufactured(a, b, c, p)
 
         def slope(a, b):
-            return np.stack((state(a+b_eps, b)[..., 3] - state(a-b_eps, b)[..., 3],
-                             state(a, b+b_eps)[..., 3] - state(a, b-b_eps)[..., 3]),
-                            axis=-1) / (2*b_eps)
+            return np.stack(
+                (
+                    state(a + b_eps, b)[..., 3] - state(a - b_eps, b)[..., 3],
+                    state(a, b + b_eps)[..., 3] - state(a, b - b_eps)[..., 3],
+                ),
+                axis=-1,
+            ) / (2 * b_eps)
 
         def flux(a, b, axis):
             q = state(a, b)
@@ -71,22 +77,21 @@ class TestIBVP(unittest.TestCase):
             w = q[..., 1:3] / h[..., None]
             mag, unit = mobility(w, p)
             f = w[..., axis, None] * q
-            f[..., 1 + axis] += p.g/2 * h**2
-            f[..., 3] = mag * (unit[..., axis]-p.slope_coeff*slope(a, b)[..., axis])/p.solids
+            f[..., 1 + axis] += p.g / 2 * h**2
+            f[..., 3] = mag * (unit[..., axis] - p.slope_coeff * slope(a, b)[..., axis]) / p.solids
             return f
 
-        numerical = (state(x, y, t+e) - state(x, y, t-e))/(2*e)
-        numerical += (flux(x+e, y, 0) - flux(x-e, y, 0))/(2*e)
-        numerical += (flux(x, y+e, 1) - flux(x, y-e, 1))/(2*e)
+        numerical = (state(x, y, t + e) - state(x, y, t - e)) / (2 * e)
+        numerical += (flux(x + e, y, 0) - flux(x - e, y, 0)) / (2 * e)
+        numerical += (flux(x, y + e, 1) - flux(x, y - e, 1)) / (2 * e)
         q = state(x, y)
         h = q[..., 0]
         w = q[..., 1:3] / h[..., None]
         mag, _ = mobility(w, p)
         self.assertTrue(np.any(mag == 0) and np.any(mag > 0))
-        numerical[..., 1:3] += p.g*h[..., None]*slope(x, y)
-        numerical[..., 1:3] += p.drag*np.linalg.norm(w, axis=-1)[..., None]*w
-        np.testing.assert_allclose(manufactured(x, y, t, p, True), numerical,
-                                   rtol=0, atol=5e-9)
+        numerical[..., 1:3] += p.g * h[..., None] * slope(x, y)
+        numerical[..., 1:3] += p.drag * np.linalg.norm(w, axis=-1)[..., None] * w
+        np.testing.assert_allclose(manufactured(x, y, t, p, True), numerical, rtol=0, atol=5e-9)
 
 
 if __name__ == '__main__':

@@ -5,6 +5,7 @@ SymPy AST / ``sp.lambdify`` without string parsing or manual formula edits) and 
 initial trace map. Exact/reference profiles are evaluated only after fitting for
 validation. Supports both linear and nonlinear reduced ODEs of order 1..3.
 """
+
 from dataclasses import asdict, dataclass
 import argparse
 from math import comb, factorial
@@ -65,13 +66,13 @@ def _ast_taylor_series(rhs_expr, z_sym, jet_syms, p_sym, degree, p_val, z0_val, 
             term = _mul_poly(term, u, deg)
             for idx in range(deg + 1):
                 res[idx] += binom_c * term[idx]
-        pref = float(b0 ** alpha)
+        pref = float(b0**alpha)
         return [pref * v for v in res]
 
     def _eval_node(node, env, deg):
         if node in env:
             arr = env[node]
-            return arr[:deg + 1] + [0.0] * max(0, deg + 1 - len(arr))
+            return arr[: deg + 1] + [0.0] * max(0, deg + 1 - len(arr))
         if node.is_Number:
             return [float(node)] + [0.0] * deg
         if node.is_Add:
@@ -100,7 +101,7 @@ def _ast_taylor_series(rhs_expr, z_sym, jet_syms, p_sym, degree, p_val, z0_val, 
         if node.func == sp.exp:
             u = _eval_node(node.args[0], env, deg)
             u0 = u[0]
-            du = [0.0] + u[1:deg + 1]
+            du = [0.0] + u[1 : deg + 1]
             res = [1.0] + [0.0] * deg
             term = [1.0] + [0.0] * deg
             for k in range(1, deg + 1):
@@ -120,9 +121,9 @@ def _ast_taylor_series(rhs_expr, z_sym, jet_syms, p_sym, degree, p_val, z0_val, 
         if node.func in (sp.sin, sp.cos):
             u = _eval_node(node.args[0], env, deg)
             u0 = u[0]
-            du = [0.0] + u[1:deg + 1]
+            du = [0.0] + u[1 : deg + 1]
             s0, c0 = float(np.sin(u0)), float(np.cos(u0))
-            res = [(s0 if node.func == sp.sin else c0)] + [0.0] * deg
+            res = [s0 if node.func == sp.sin else c0] + [0.0] * deg
             term = [1.0] + [0.0] * deg
             for k in range(1, deg + 1):
                 term = _mul_poly(term, du, deg)
@@ -140,19 +141,21 @@ def _ast_taylor_series(rhs_expr, z_sym, jet_syms, p_sym, degree, p_val, z0_val, 
             for idx in range(k_ord, len(coeffs)):
                 fall = 1.0
                 for q_f in range(k_ord):
-                    fall *= (idx - q_f)
+                    fall *= idx - q_f
                 deriv_c.append(fall * coeffs[idx])
             env[j_sym] = deriv_c + [0.0] * max(0, m_deg + 1 - len(deriv_c))
         rhs_m = _eval_node(sub_p, env, m_deg)[m_deg]
         nxt = m_deg + order
         denom = 1.0
         for q_f in range(order):
-            denom *= (nxt - q_f)
+            denom *= nxt - q_f
         coeffs.append(rhs_m / denom)
-    return coeffs[:degree + 1]
+    return coeffs[: degree + 1]
 
 
-def _compile_reference_solver(rhs_expr, z_sym, jet_syms, p_sym, profile_fn, ode_expr, left_val, allow_dsolve=True):
+def _compile_reference_solver(
+    rhs_expr, z_sym, jet_syms, p_sym, profile_fn, ode_expr, left_val, allow_dsolve=True
+):
     """Build post-fit validation reference from sp.dsolve when linear, else DOP853."""
     order = len(jet_syms)
     ic_syms = sp.symbols(f'_ic0:{order}', real=True)
@@ -161,28 +164,38 @@ def _compile_reference_solver(rhs_expr, z_sym, jet_syms, p_sym, profile_fn, ode_
         try:
             diffeq = ode_expr
             ics = {
-                (sp.diff(profile_fn, z_sym, k).subs(z_sym, sp.Rational(str(left_val)))
-                 if k else profile_fn.subs(z_sym, sp.Rational(str(left_val)))): ic_syms[k]
+                (
+                    sp.diff(profile_fn, z_sym, k).subs(z_sym, sp.Rational(str(left_val)))
+                    if k
+                    else profile_fn.subs(z_sym, sp.Rational(str(left_val)))
+                ): ic_syms[k]
                 for k in range(order)
             }
             sol = sp.dsolve(diffeq, profile_fn, ics=ics)
             if isinstance(sol, sp.Equality) and not sol.rhs.has(sp.Integral, sp.Derivative, sp.RootSum):
                 sol_expr = sol.rhs
                 jet_exprs = [sp.diff(sol_expr, z_sym, k) for k in range(4)]
-                args = (z_sym, *( (p_sym,) if p_sym is not None else () ), *ic_syms)
+                args = (z_sym, *((p_sym,) if p_sym is not None else ()), *ic_syms)
                 fns = [sp.lambdify(args, je, 'numpy') for je in jet_exprs]
 
                 def _closed_ref(z_arr, p_val, trace_vals):
                     z_np = np.asarray(z_arr, dtype=float)
-                    call_args = (z_np, *( (float(p_val),) if p_sym is not None else () ), *[float(v) for v in trace_vals])
-                    return tuple(np.broadcast_to(np.asarray(fn(*call_args), dtype=float), z_np.shape).copy() for fn in fns)
+                    call_args = (
+                        z_np,
+                        *((float(p_val),) if p_sym is not None else ()),
+                        *[float(v) for v in trace_vals],
+                    )
+                    return tuple(
+                        np.broadcast_to(np.asarray(fn(*call_args), dtype=float), z_np.shape).copy()
+                        for fn in fns
+                    )
 
                 return _closed_ref, 'symbolic_dsolve_ast'
         except Exception:
             pass
 
     # Fallback: high-order DOP853 numerical integration of the compiled normal-form AST
-    args_rhs = (z_sym, *jet_syms, *( (p_sym,) if p_sym is not None else () ))
+    args_rhs = (z_sym, *jet_syms, *((p_sym,) if p_sym is not None else ()))
     rhs_fn = sp.lambdify(args_rhs, rhs_expr, 'numpy')
     higher_exprs = []
     cur = rhs_expr
@@ -207,8 +220,13 @@ def _compile_reference_solver(rhs_expr, z_sym, jet_syms, p_sym, profile_fn, ode_
             return [*y_s[1:], top]
 
         ivp = solve_ivp(
-            _vec_rhs, (float(left_val), z_end), [float(v) for v in trace_vals],
-            method='DOP853', t_eval=z_flat, rtol=3e-14, atol=1e-14,
+            _vec_rhs,
+            (float(left_val), z_end),
+            [float(v) for v in trace_vals],
+            method='DOP853',
+            t_eval=z_flat,
+            rtol=3e-14,
+            atol=1e-14,
         )
         if not ivp.success:
             raise ArithmeticError(f'reference DOP853 integration failed: {ivp.message}')
@@ -267,7 +285,11 @@ class Case:
         zero manual exact-solution formulas are used.
         """
         params = dict(parameter_values or {})
-        z_sym = reduction.graph.z if getattr(reduction, 'graph', None) is not None else sp.Symbol('z', real=True)
+        z_sym = (
+            reduction.graph.z
+            if getattr(reduction, 'graph', None) is not None
+            else sp.Symbol('z', real=True)
+        )
         if ode_override_expr is not None:
             raw_ode, profile_fn = ode_override_expr
         elif use_integrated_ode and reduction.integrated_ode is not None:
@@ -282,7 +304,9 @@ class Case:
         var_den = sp.Mul(*[f for f in sp.Mul.make_args(den_ode) if not f.is_Number])
         ode_clean = sp.expand(sp.cancel(ode_sub * var_den))
 
-        deriv_orders = [d.derivative_count for d in ode_clean.atoms(sp.Derivative) if d.expr == profile_fn]
+        deriv_orders = [
+            d.derivative_count for d in ode_clean.atoms(sp.Derivative) if d.expr == profile_fn
+        ]
         order = int(max(deriv_orders, default=0))
         if order < 1 or order > 3:
             raise ValueError(f'{name}: expected scalar ODE of order 1..3, got order {order}')
@@ -290,7 +314,9 @@ class Case:
             raise ValueError(f'{name}: trace_exprs length {len(trace_exprs)} != ODE order {order}')
 
         J_syms = sp.symbols('_J0:4', real=True)
-        jet_map = {sp.diff(profile_fn, z_sym, k) if k else profile_fn: J_syms[k] for k in range(3, -1, -1)}
+        jet_map = {
+            sp.diff(profile_fn, z_sym, k) if k else profile_fn: J_syms[k] for k in range(3, -1, -1)
+        }
         ode_j = sp.expand(ode_clean.xreplace(jet_map))
 
         # Solve symbolically for highest derivative J_syms[order] = rhs_normal(z, J0..J_{r-1}, p)
@@ -305,10 +331,8 @@ class Case:
             ode_clean = -ode_clean
 
         # Detect linearity in (_J0 .. _J_{order})
-        active_j = J_syms[:order + 1]
-        is_lin = all(
-            sp.diff(ode_j, ja, jb) == 0 for ja in active_j for jb in active_j
-        ) and not any(
+        active_j = J_syms[: order + 1]
+        is_lin = all(sp.diff(ode_j, ja, jb) == 0 for ja in active_j for jb in active_j) and not any(
             p_atom.base.has(*active_j) and not p_atom.exp.is_Integer for p_atom in ode_j.atoms(sp.Pow)
         )
 
@@ -324,12 +348,16 @@ class Case:
                 for c_k in lin_coeffs:
                     if c_k.has(z_sym):
                         fn_c = sp.lambdify(z_sym, c_k, 'numpy')
-                        compiled_c.append(lambda z_v, _fn=fn_c: np.broadcast_to(np.asarray(_fn(z_v), dtype=float), np.asarray(z_v).shape))
+                        compiled_c.append(
+                            lambda z_v, _fn=fn_c: np.broadcast_to(
+                                np.asarray(_fn(z_v), dtype=float), np.asarray(z_v).shape
+                            )
+                        )
                     else:
                         compiled_c.append(float(c_k))
                 coeffs_tuple = tuple(compiled_c)
                 rhs_sym = sp.simplify(-rem_lin)
-                rhs_args = (z_sym, *( (parameter_symbol,) if parameter_symbol is not None else () ))
+                rhs_args = (z_sym, *((parameter_symbol,) if parameter_symbol is not None else ()))
                 fn_rhs = sp.lambdify(rhs_args, rhs_sym, 'numpy')
                 rhs_callable = (
                     (lambda z_v, p_v, _f=fn_rhs: np.asarray(_f(z_v, p_v), dtype=float))
@@ -338,7 +366,7 @@ class Case:
                 )
 
         # General compiled ODE residual (used for nonlinear PINN/Chebyshev and verification)
-        res_args = (z_sym, *J_syms, *( (parameter_symbol,) if parameter_symbol is not None else () ))
+        res_args = (z_sym, *J_syms, *((parameter_symbol,) if parameter_symbol is not None else ()))
         fn_ode_res = sp.lambdify(res_args, ode_j, 'numpy')
 
         def _ode_res_fn(z_v, jets_v, p_v):
@@ -350,10 +378,19 @@ class Case:
         # Trace callable (supports both scalar float p_v and NumPy array p_v)
         tr_syms = tuple(sp.sympify(te).subs(params) for te in trace_exprs)
         tr_fns = [
-            (lambda p_in, _fn=sp.lambdify((parameter_symbol,), te, 'numpy'):
-             float(_fn(p_in)) if np.ndim(p_in) == 0 else np.asarray(_fn(p_in), dtype=float))
-            if (parameter_symbol is not None and te.has(parameter_symbol))
-            else (lambda p_in, _v=float(te): _v if np.ndim(p_in) == 0 else np.full_like(np.asarray(p_in, dtype=float), _v))
+            (
+                (
+                    lambda p_in, _fn=sp.lambdify((parameter_symbol,), te, 'numpy'): (
+                        float(_fn(p_in)) if np.ndim(p_in) == 0 else np.asarray(_fn(p_in), dtype=float)
+                    )
+                )
+                if (parameter_symbol is not None and te.has(parameter_symbol))
+                else (
+                    lambda p_in, _v=float(te): (
+                        _v if np.ndim(p_in) == 0 else np.full_like(np.asarray(p_in, dtype=float), _v)
+                    )
+                )
+            )
             for te in tr_syms
         ]
         trace_fn = lambda p_v: tuple(fn(p_v) for fn in tr_fns)
@@ -366,7 +403,14 @@ class Case:
         # Automatic validation reference solver (post-fit only)
         ode_for_dsolve = ode_clean
         ref_solver, ref_mode = _compile_reference_solver(
-            rhs_normal, z_sym, J_syms[:order], parameter_symbol, profile_fn, ode_for_dsolve, left, allow_dsolve=is_lin
+            rhs_normal,
+            z_sym,
+            J_syms[:order],
+            parameter_symbol,
+            profile_fn,
+            ode_for_dsolve,
+            left,
+            allow_dsolve=is_lin,
         )
         exact_fn = lambda z_v, p_v: ref_solver(z_v, p_v, trace_fn(p_v))
 
@@ -383,8 +427,10 @@ class Case:
         else:
             sec_map = {}
 
-        raw_lifts = lift_exprs if lift_exprs is not None else (
-            reduction.reconstructed_lifts or reduction.graph.lifts
+        raw_lifts = (
+            lift_exprs
+            if lift_exprs is not None
+            else (reduction.reconstructed_lifts or reduction.graph.lifts)
         )
         allowed_lift_syms = {z_sym, *J_syms}
         compiled_lifts = []
@@ -395,15 +441,22 @@ class Case:
                 if f_atom.func == profile_fn.func and f_atom.args and f_atom.args[0] != z_sym:
                     l_sub = l_sub.subs(f_atom.args[0], z_sym).doit()
             l_sub = l_sub.xreplace(jet_map)
-            if lift_exprs is None and (l_sub.atoms(sp.Function) - set(l_sub.atoms(sp.exp, sp.log, sp.sin, sp.cos, sp.tan, sp.tanh))
-                                       or not l_sub.free_symbols.issubset(allowed_lift_syms)):
+            if lift_exprs is None and (
+                l_sub.atoms(sp.Function)
+                - set(l_sub.atoms(sp.exp, sp.log, sp.sin, sp.cos, sp.tan, sp.tanh))
+                or not l_sub.free_symbols.issubset(allowed_lift_syms)
+            ):
                 continue
             compiled_lifts.append(sp.lambdify((z_sym, *J_syms), l_sub, 'numpy'))
         if not compiled_lifts:
             compiled_lifts.append(sp.lambdify((z_sym, *J_syms), J_syms[0], 'numpy'))
 
         guard_fns = [
-            sp.lambdify((z_sym, *J_syms), sp.sympify(g_expr).subs(params).subs(sec_map).xreplace(jet_map), 'numpy')
+            sp.lambdify(
+                (z_sym, *J_syms),
+                sp.sympify(g_expr).subs(params).subs(sec_map).xreplace(jet_map),
+                'numpy',
+            )
             for g_expr in positive_jet_guards
         ]
 
@@ -414,7 +467,10 @@ class Case:
                 if np.any(g_val <= 0.0):
                     raise ValueError(f'{name}: positivity chart guard violated')
             stacked = [
-                np.broadcast_to(np.asarray(l_fn(z_np, jets_v[0], jets_v[1], jets_v[2], jets_v[3]), dtype=float), z_np.shape)
+                np.broadcast_to(
+                    np.asarray(l_fn(z_np, jets_v[0], jets_v[1], jets_v[2], jets_v[3]), dtype=float),
+                    z_np.shape,
+                )
                 for l_fn in compiled_lifts
             ]
             return np.stack(stacked)
@@ -459,33 +515,40 @@ class Case:
 
 
 def product(left, right):
-    return tuple(sum(comb(k, i) * left[i] * right[k - i] for i in range(k + 1))
-                 for k in range(len(left)))
+    return tuple(
+        sum(comb(k, i) * left[i] * right[k - i] for i in range(k + 1)) for k in range(len(left))
+    )
 
 
 def tanh_jet(values):
     y = np.tanh(values[0])
     a = 1 - y * y
     d, dd, ddd = values[1:]
-    return (y, a * d, a * (dd - 2 * y * d * d),
-            a * (ddd - 6 * y * d * dd + (6 * y * y - 2) * d * d * d))
+    return (
+        y,
+        a * d,
+        a * (dd - 2 * y * d * d),
+        a * (ddd - 6 * y * d * dd + (6 * y * y - 2) * d * d * d),
+    )
 
 
 def monomial_jet(x, power):
-    return tuple(np.zeros_like(x) if k > power else
-                 factorial(power) / factorial(power - k) * x ** (power - k)
-                 for k in range(4))
+    return tuple(
+        np.zeros_like(x) if k > power else factorial(power) / factorial(power - k) * x ** (power - k)
+        for k in range(4)
+    )
 
 
 def trace_jet(case, x, p):
     values = case.trace(p)
-    return tuple(sum(values[i] * monomial_jet(x, i)[k] / factorial(i)
-                     for i in range(case.trace_order)) for k in range(4))
+    return tuple(
+        sum(values[i] * monomial_jet(x, i)[k] / factorial(i) for i in range(case.trace_order))
+        for k in range(4)
+    )
 
 
 def operator(case, jets, z):
-    return sum(c(z) * d if callable(c) else c * d
-               for c, d in zip(case.coefficients, jets))
+    return sum(c(z) * d if callable(c) else c * d for c, d in zip(case.coefficients, jets))
 
 
 def eval_ode_defect(case, z, jets, p):
@@ -499,36 +562,38 @@ def liquid_model(case, z, p, params, width):
     p = np.broadcast_to(p, z.shape).ravel()
     lo, hi = case.trace_interval
     pscaled = (2 * p - lo - hi) / (hi - lo)
-    slopes, biases, gates = params[:3 * width].reshape(3, width)
+    slopes, biases, gates = params[: 3 * width].reshape(3, width)
     switch = 3 * width + width * width
-    influence = params[3 * width:switch].reshape(width, width)
+    influence = params[3 * width : switch].reshape(width, width)
     readout = params[switch:].reshape(2, width)
     u = (2 * x[:, None] - 1) * slopes + biases
     v = tanh_jet((u, np.broadcast_to(2 * slopes, u.shape), np.zeros_like(u), np.zeros_like(u)))
     mixed = tanh_jet(tuple(vv @ influence.T for vv in v))
     layers = tuple(vv + gg * np.tanh(gates) for vv, gg in zip(v, mixed))
-    combined = tuple((layer @ readout[0] + pscaled * (layer @ readout[1])).reshape(z.shape)
-                     for layer in layers)
+    combined = tuple(
+        (layer @ readout[0] + pscaled * (layer @ readout[1])).reshape(z.shape) for layer in layers
+    )
     correction = product(monomial_jet(z - case.left, case.trace_order), combined)
     return tuple(a + b for a, b in zip(trace_jet(case, z - case.left, p.reshape(z.shape)), correction))
 
 
 def fit_liquid(case, settings):
-    q = (np.arange(settings.train_coordinates) + .5) / settings.train_coordinates
+    q = (np.arange(settings.train_coordinates) + 0.5) / settings.train_coordinates
     lo, hi = case.trace_interval
     z, p = np.meshgrid(case.left + q, np.linspace(lo, hi, 5))
     z, p = z.ravel(), p.ravel()
     rng = np.random.default_rng(settings.seed)
     w = settings.width
-    initial = rng.normal(0, .32, size=5 * w + w * w)
-    initial[:w] = rng.uniform(.55, 1.5, size=w)
+    initial = rng.normal(0, 0.32, size=5 * w + w * w)
+    initial[:w] = rng.uniform(0.55, 1.5, size=w)
 
     def residual(weights):
         jets = liquid_model(case, z, p, weights, w)
         return eval_ode_defect(case, z, jets, p)
 
-    fit = least_squares(residual, initial, max_nfev=settings.max_nfev,
-                        gtol=1e-10, ftol=1e-10, xtol=1e-10)
+    fit = least_squares(
+        residual, initial, max_nfev=settings.max_nfev, gtol=1e-10, ftol=1e-10, xtol=1e-10
+    )
 
     def predict(z_eval, p_eval):
         return liquid_model(case, np.asarray(z_eval), p_eval, fit.x, w)
@@ -539,7 +604,7 @@ def fit_liquid(case, settings):
         'status': 'budget_exhausted' if fit.status == 0 else 'optimizer_terminated',
         'interpretation': 'fixed-budget approximation; no convergence claim',
         'optimizer_status': fit.status,
-        'sample_train_rms': float(np.sqrt(np.mean(fit.fun ** 2))),
+        'sample_train_rms': float(np.sqrt(np.mean(fit.fun**2))),
     }
 
 
@@ -549,7 +614,7 @@ def polynomial_jet(polynomial, x):
 
 def chebyshev_profile(case, p, settings):
     n = settings.chebyshev_degree
-    nodes = case.left + (1 - np.cos(np.pi * (np.arange(n + 2) + .5) / (n + 2))) / 2
+    nodes = case.left + (1 - np.cos(np.pi * (np.arange(n + 2) + 0.5) / (n + 2))) / 2
     delta = nodes - case.left
 
     def lift(poly, x):
@@ -571,7 +636,9 @@ def chebyshev_profile(case, p, settings):
             jets_c = tuple(a + b for a, b in zip(tr_nodes, lift(poly_c, delta)))
             return case.ode_residual(nodes, jets_c, p)
 
-        sol_c = least_squares(_nonlin_colloc, np.zeros(n + 1), gtol=1e-13, ftol=1e-13, xtol=1e-13, max_nfev=400)
+        sol_c = least_squares(
+            _nonlin_colloc, np.zeros(n + 1), gtol=1e-13, ftol=1e-13, xtol=1e-13, max_nfev=400
+        )
         coeff = sol_c.x
 
     poly = Chebyshev(coeff, domain=[0, 1])
@@ -588,16 +655,18 @@ def taylor_profile(case, p, settings):
     n = settings.taylor_degree
     polys = []
     trace = case.trace(p)
-    for center in (case.left, case.left + .5):
+    for center in (case.left, case.left + 0.5):
         coeff = case.taylor(n, p, center, trace)
         poly = Polynomial(coeff)
-        trace = tuple(poly.deriv(k)(.5) for k in range(case.trace_order))
+        trace = tuple(poly.deriv(k)(0.5) for k in range(case.trace_order))
         polys.append(poly)
 
     def predict(z_eval):
         x = np.asarray(z_eval) - case.left
-        return tuple(np.where(x <= .5, left_v, right_v) for left_v, right_v in zip(
-            polynomial_jet(polys[0], x), polynomial_jet(polys[1], x - .5)))
+        return tuple(
+            np.where(x <= 0.5, left_v, right_v)
+            for left_v, right_v in zip(polynomial_jet(polys[0], x), polynomial_jet(polys[1], x - 0.5))
+        )
 
     return predict
 
@@ -608,10 +677,10 @@ def compare(case, settings=Settings()):
     fit['elapsed_seconds'] = perf_counter() - start
     lo, hi = case.trace_interval
     points = settings.test_coordinates
-    z = case.left + (np.arange(points) + .5) / points
-    traces = lo + (hi - lo) * (np.arange(4) + .5) / 4
+    z = case.left + (np.arange(points) + 0.5) / points
+    traces = lo + (hi - lo) * (np.arange(4) + 0.5) / 4
     methods = ('LNN-PINN', 'Chebyshev', 'Taylor')
-    logs = {k: {'errors': [], 'residuals': [], 'seconds': 0., 'trace_error': 0.} for k in methods}
+    logs = {k: {'errors': [], 'residuals': [], 'seconds': 0.0, 'trace_error': 0.0} for k in methods}
     for p in traces:
         reference = case.fields(z, case.exact(z, p))
         for method in methods:
@@ -633,8 +702,10 @@ def compare(case, settings=Settings()):
                 raise ArithmeticError(f'{case.name} {method} left its valid chart')
             log['errors'].extend(error.ravel())
             log['residuals'].extend(np.atleast_1d(np.abs(residual)).ravel())
-            log['trace_error'] = max(log['trace_error'], max(
-                abs(float(v[0]) - desired) for v, desired in zip(init, case.trace(p))))
+            log['trace_error'] = max(
+                log['trace_error'],
+                max(abs(float(v[0]) - desired) for v, desired in zip(init, case.trace(p))),
+            )
     metrics = {
         k: {
             'field_rms': float(np.sqrt(np.mean(np.square(v['errors'])))),
@@ -649,12 +720,18 @@ def compare(case, settings=Settings()):
     res_orders = (
         {'training': case.training_order, 'diagnostic': case.diagnostic_order}
         if case.symbolic_ode_expr is not None
-        else ({'training': 2, 'diagnostic': 3} if 'P at m=1' in case.name else {'training': 1, 'diagnostic': 1})
+        else (
+            {'training': 2, 'diagnostic': 3}
+            if 'P at m=1' in case.name
+            else {'training': 1, 'diagnostic': 1}
+        )
     )
     return {
         'case': case.name,
         'handoff_mode': case.handoff_mode,
-        'symbolic_ode': str(case.symbolic_ode_expr) + ' = 0' if case.symbolic_ode_expr is not None else None,
+        'symbolic_ode': (
+            str(case.symbolic_ode_expr) + ' = 0' if case.symbolic_ode_expr is not None else None
+        ),
         'settings': asdict(settings),
         'fit': fit,
         'method_display_name': 'adapted gated cell',
@@ -667,14 +744,23 @@ def compare(case, settings=Settings()):
 
 
 def select_method(metrics, trace_tolerance=1e-8, residual_tolerance=1e-6):
-    admissible = [k for k, v in metrics.items()
-                  if v['trace_error_maximum'] <= trace_tolerance and v['original_residual_maximum'] <= residual_tolerance]
-    ranked = sorted(admissible, key=lambda k: (metrics[k]['original_residual_maximum'],
-                                               metrics[k]['setup_and_prediction_seconds_all_traces']))
+    admissible = [
+        k
+        for k, v in metrics.items()
+        if v['trace_error_maximum'] <= trace_tolerance
+        and v['original_residual_maximum'] <= residual_tolerance
+    ]
+    ranked = sorted(
+        admissible,
+        key=lambda k: (
+            metrics[k]['original_residual_maximum'],
+            metrics[k]['setup_and_prediction_seconds_all_traces'],
+        ),
+    )
     chosen = ranked[0] if ranked else None
     return {
         'rule': 'admit trace error <= %g and sampled original residual <= %g; rank by residual, then cost'
-                % (trace_tolerance, residual_tolerance),
+        % (trace_tolerance, residual_tolerance),
         'admissible': ranked,
         'rejected': sorted(set(metrics) - set(admissible)),
         'selected': chosen,

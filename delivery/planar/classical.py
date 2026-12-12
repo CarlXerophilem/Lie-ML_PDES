@@ -4,6 +4,7 @@ Solves s * dw/ds = frak(side * s, w; nu_0) on s in (0, smax] using the crossing-
 ansatz w_C(s) = s * sum_{k=0}^{N-1} c_k T_k(2 s / smax - 1), which enforces w(0) = 0
 and H(1) = 1, H'(1) = ell(nu_0) identically.
 """
+
 import time
 import numpy as np
 from numpy.polynomial import chebyshev as C
@@ -45,8 +46,13 @@ def collocate(model, ell, side, smax, N, max_nfev=400):
 
     t0 = time.perf_counter()
     sol = least_squares(
-        resid, np.zeros(N), method='lm',
-        xtol=1e-15, ftol=1e-15, gtol=1e-15, max_nfev=max_nfev * N,
+        resid,
+        np.zeros(N),
+        method='lm',
+        xtol=1e-15,
+        ftol=1e-15,
+        gtol=1e-15,
+        max_nfev=max_nfev * N,
     )
     secs = time.perf_counter() - t0
     max_res = float(np.max(np.abs(sol.fun)))

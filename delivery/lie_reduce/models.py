@@ -2,6 +2,7 @@
 
 No preset bases, no hardcoded generator labelers, no integer exponent coercion, and no manual graphs.
 """
+
 import sympy as sp
 
 from .algebra import canonical_basis_dict, enumerate_subalgebras
@@ -21,9 +22,15 @@ def euler_spec(exponent=None):
         jets.D(bed, 0) + K * jets.D(u**m, 1),
     )
     params = (g, K) + ((m,) if isinstance(m, sp.Symbol) else ())
-    return PDESpec('E1', jets, tuple(map(sp.expand, equations)),
-                   tuple(jets.jet(i, 1, 0) for i in range(3)),
-                   params, ('h,u,g,K>0', 'm>=1'), positive=(h, u, g, K))
+    return PDESpec(
+        'E1',
+        jets,
+        tuple(map(sp.expand, equations)),
+        tuple(jets.jet(i, 1, 0) for i in range(3)),
+        params,
+        ('h,u,g,K>0', 'm>=1'),
+        positive=(h, u, g, K),
+    )
 
 
 def scalar_spec(model, exponent=None):
@@ -34,14 +41,21 @@ def scalar_spec(model, exponent=None):
     p, q = jets.jet(0, 1, 0), jets.jet(0, 0, 1)
     a, b, c = jets.jet(0, 2, 0), jets.jet(0, 1, 1), jets.jet(0, 0, 2)
     amplitude = q * a - g * c / q**2
-    equation = jets.D(amplitude, 0) - g * jets.D(m * k * p**(m - 1) * b / q, 1)
+    equation = jets.D(amplitude, 0) - g * jets.D(m * k * p ** (m - 1) * b / q, 1)
     if model == 'M':
         equation -= jets.D(p * amplitude / q, 1)
     elif model != 'P':
         raise ValueError(model)
     params = (g, k) + ((m,) if isinstance(m, sp.Symbol) else ())
-    return PDESpec(model, jets, (sp.expand(equation),), (jets.jet(0, 3, 0),),
-                   params, ('phi_t>0', 'phi_s>0', 'g,kappa>0', 'm>=1'), positive=(p, q, g, k))
+    return PDESpec(
+        model,
+        jets,
+        (sp.expand(equation),),
+        (jets.jet(0, 3, 0),),
+        params,
+        ('phi_t>0', 'phi_s>0', 'g,kappa>0', 'm>=1'),
+        positive=(p, q, g, k),
+    )
 
 
 def planar_e2_spec(exponent=None):
@@ -54,7 +68,7 @@ def planar_e2_spec(exponent=None):
     j = JetSpace((t, x, y), (h, u, v, B), 2)
     Dt, Dx, Dy = (lambda e, i=i: j.D(e, i) for i in range(3))
     S = u**2 + v**2
-    Factor = S**((m - 1) / sp.Integer(2))
+    Factor = S ** ((m - 1) / sp.Integer(2))
     eqs = (
         Dt(h) + Dx(h * u) + Dy(h * v),
         Dt(u) + u * Dx(u) + v * Dy(u) + g * Dx(h + B) - f * v,
@@ -62,9 +76,15 @@ def planar_e2_spec(exponent=None):
         Dt(B) + Dx(Factor * (K * u - G * Dx(B))) + Dy(Factor * (K * v - G * Dy(B))),
     )
     params = (g, K, G, f) + ((m,) if isinstance(m, sp.Symbol) else ())
-    return PDESpec('E2_planar', j, tuple(map(sp.expand, eqs)),
-                   tuple(j.jet(a, 1, 0, 0) for a in range(4)),
-                   params, ('h>0', 'u^2+v^2>0', 'g,K,G>0'), positive=(h, g, K, G))
+    return PDESpec(
+        'E2_planar',
+        j,
+        tuple(map(sp.expand, eqs)),
+        tuple(j.jet(a, 1, 0, 0) for a in range(4)),
+        params,
+        ('h>0', 'u^2+v^2>0', 'g,K,G>0'),
+        positive=(h, g, K, G),
+    )
 
 
 def polar_e2_spec(exponent=None):
@@ -77,7 +97,7 @@ def polar_e2_spec(exponent=None):
     j = JetSpace((t, r, theta), (h, V, W, B), 2)
     Dt, Dr, Da = (lambda e, i=i: j.D(e, i) for i in range(3))
     S = V**2 + W**2
-    Factor = S**((m - 1) / sp.Integer(2))
+    Factor = S ** ((m - 1) / sp.Integer(2))
     eqs = (
         Dt(h) + Dr(r * h * V) / r + Da(h * W) / r,
         Dt(V) + V * Dr(V) + W * Da(V) / r - W**2 / r + g * Dr(h + B) - f * W,
@@ -85,9 +105,15 @@ def polar_e2_spec(exponent=None):
         Dt(B) + Dr(r * Factor * (K * V - G * Dr(B))) / r + Da(Factor * (K * W - G * Da(B) / r)) / r,
     )
     params = (g, K, G, f) + ((m,) if isinstance(m, sp.Symbol) else ())
-    return PDESpec('E2_polar', j, tuple(map(sp.expand, eqs)),
-                   tuple(j.jet(a, 1, 0, 0) for a in range(4)),
-                   params, ('r>0', 'h>0', 'V^2+W^2>0', 'g,K,G>0'), positive=(r, h, g, K, G))
+    return PDESpec(
+        'E2_polar',
+        j,
+        tuple(map(sp.expand, eqs)),
+        tuple(j.jet(a, 1, 0, 0) for a in range(4)),
+        params,
+        ('r>0', 'h>0', 'V^2+W^2>0', 'g,K,G>0'),
+        positive=(r, h, g, K, G),
+    )
 
 
 def exchange_spec():
@@ -105,11 +131,20 @@ def exchange_spec():
         Dt(V) + V * Dr(V) + W * Da_th(V) / r - W**2 / r + g * Dr(h + B) - 2 * omega * W - omega**2 * r,
         Dt(W) + V * Dr(W) + W * Da_th(W) / r + V * W / r + g * Da_th(h + B) / r + 2 * omega * V,
         Dt(B) + Dr(r * S * (K * V - G * Dr(B))) / r + Da_th(S * (K * W - G * Da_th(B) / r)) / r - J_ex,
-        Dt(A) + Dr(r * (A * V - Da * h * Dr(A / h))) / r + Da_th(A * W - Da * h * Da_th(A / h) / r) / r + J_ex,
+        Dt(A)
+        + Dr(r * (A * V - Da * h * Dr(A / h))) / r
+        + Da_th(A * W - Da * h * Da_th(A / h) / r) / r
+        + J_ex,
     )
-    return PDESpec('E_exch', j, tuple(map(sp.expand, eqs)),
-                   tuple(j.jet(k, 1, 0, 0) for k in range(5)),
-                   (g, K, G, omega, kd, ke, Da), ('r>0', 'h>0', 'g,K,G>0'), positive=(r, h, g, K, G))
+    return PDESpec(
+        'E_exch',
+        j,
+        tuple(map(sp.expand, eqs)),
+        tuple(j.jet(k, 1, 0, 0) for k in range(5)),
+        (g, K, G, omega, kd, ke, Da),
+        ('r>0', 'h>0', 'g,K,G>0'),
+        positive=(r, h, g, K, G),
+    )
 
 
 def discover_and_enumerate(spec, degree=1, exponent=None, max_combo_terms=2):
@@ -118,6 +153,7 @@ def discover_and_enumerate(spec, degree=1, exponent=None, max_combo_terms=2):
     coords = spec.jets.independent + spec.jets.dependent
     prefix = 'Y' if len(spec.jets.dependent) == 1 else 'X'
     basis = canonical_basis_dict(found['basis'], coords, prefix=prefix)
-    subalgebras = enumerate_subalgebras(basis, coords, len(spec.jets.independent),
-                                        max_combo_terms=max_combo_terms)
+    subalgebras = enumerate_subalgebras(
+        basis, coords, len(spec.jets.independent), max_combo_terms=max_combo_terms
+    )
     return spec, basis, subalgebras

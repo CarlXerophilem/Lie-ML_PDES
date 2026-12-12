@@ -10,6 +10,7 @@ Radial domain:
     LNN-PINN trains 100% physics-only from the live SymPy ReducedODE AST with zero DOP853
     labels and zero DOP853 domain-masking oracle.
 """
+
 import time
 import numpy as np
 import torch
@@ -32,7 +33,9 @@ ANNULUS = {
     'cheb': {1: 28, -1: 16},
 }
 NEAR_WINDOW = (0.9, 1.1)
-INWARD_SONIC_PROBE_SMAX = 0.5  # probes down toward r = 0.5 to illustrate physical sonic stop Delta_c -> 0
+INWARD_SONIC_PROBE_SMAX = (
+    0.5  # probes down toward r = 0.5 to illustrate physical sonic stop Delta_c -> 0
+)
 LBFGS_ITERS = 3000
 
 
@@ -40,7 +43,10 @@ def sample(box, n, seed):
     rng = np.random.default_rng(seed)
     keys = list(box)
     u = rng.random((n, len(keys)))
-    return [{k: float(box[k][0] + (box[k][1] - box[k][0]) * u[i, j]) for j, k in enumerate(keys)} for i in range(n)]
+    return [
+        {k: float(box[k][0] + (box[k][1] - box[k][0]) * u[i, j]) for j, k in enumerate(keys)}
+        for i in range(n)
+    ]
 
 
 def nu_hat(t):
@@ -108,9 +114,9 @@ def frak_parts_torch(rho, w, P):
 
 class LNNPINN(torch.nn.Module):
     """Gated liquid residual block (Tao, Wang & Liu 2026) learning the crossing-exact remainder:
-        v_0 = tanh(A x + b),   v_1 = v_0 + tanh(d) * tanh(W v_0),
-        R_theta(rho_hat, nu_hat) = sum_i v_{1,i} ((1, nu_hat) Theta)_i,
-        H_theta(r; nu) = 1 + ell_+(nu) * rho + rho^2 * R_theta(rho_hat, nu_hat).
+    v_0 = tanh(A x + b),   v_1 = v_0 + tanh(d) * tanh(W v_0),
+    R_theta(rho_hat, nu_hat) = sum_i v_{1,i} ((1, nu_hat) Theta)_i,
+    H_theta(r; nu) = 1 + ell_+(nu) * rho + rho^2 * R_theta(rho_hat, nu_hat).
     """
 
     def __init__(self, in_dim=4, width=32):
@@ -159,7 +165,7 @@ def build_training_batch(tuples):
 def w_and_dw(net, rho, nu, create_graph=True):
     rh = (rho - ANNULUS['rc']) / ANNULUS['rs']
     w = rho * net(rh, nu)
-    dw, = torch.autograd.grad(w.sum(), rho, create_graph=create_graph)
+    (dw,) = torch.autograd.grad(w.sum(), rho, create_graph=create_graph)
     return w, dw
 
 
@@ -187,8 +193,13 @@ def train_lnn_pinn(tuples, adam_iters=400, iters=LBFGS_ITERS, seed=SEED_TRAIN):
 
     # Stage 2: L-BFGS refinement with domain-positivity line-search guard
     opt = torch.optim.LBFGS(
-        net.parameters(), lr=1.0, max_iter=iters, max_eval=int(1.25 * iters),
-        history_size=60, tolerance_grad=1e-14, tolerance_change=1e-16,
+        net.parameters(),
+        lr=1.0,
+        max_iter=iters,
+        max_eval=int(1.25 * iters),
+        history_size=60,
+        tolerance_grad=1e-14,
+        tolerance_change=1e-16,
         line_search_fn='strong_wolfe',
     )
     evals = [0]
@@ -236,8 +247,8 @@ def predict_profile_and_jet(net, t, rho):
     rh = (rho_t - ANNULUS['rc']) / ANNULUS['rs']
     R_val = net(rh, nu_t)
     w_t = rho_t * R_val
-    dw_t, = torch.autograd.grad(w_t.sum(), rho_t, create_graph=False, retain_graph=True)
-    dR_dnu, = torch.autograd.grad(R_val.sum(), nu_t, create_graph=False)
+    (dw_t,) = torch.autograd.grad(w_t.sum(), rho_t, create_graph=False, retain_graph=True)
+    (dR_dnu,) = torch.autograd.grad(R_val.sum(), nu_t, create_graph=False)
 
     rho_np = rho_t.detach().numpy()
     w_np = w_t.detach().numpy()

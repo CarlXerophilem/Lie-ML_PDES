@@ -33,10 +33,16 @@ class Params:
     def __post_init__(self) -> None:
         if not all(np.isfinite(list(asdict(self).values()))):
             raise ValueError("nonfinite parameters")
-        if not (self.g > 0 and 0 <= self.porosity < 1 and self.drag > 0
-                and self.density_ratio > 1 and self.grain_m > 0
-                and self.theta_critical > 0 and self.bedload_coeff > 0
-                and self.slope_coeff >= 0):
+        if not (
+            self.g > 0
+            and 0 <= self.porosity < 1
+            and self.drag > 0
+            and self.density_ratio > 1
+            and self.grain_m > 0
+            and self.theta_critical > 0
+            and self.bedload_coeff > 0
+            and self.slope_coeff >= 0
+        ):
             raise ValueError("parameters outside model domain")
 
     @property
@@ -49,9 +55,7 @@ class Params:
 
     @property
     def mobility_scale(self) -> float:
-        return self.bedload_coeff * np.sqrt(
-            (self.density_ratio - 1) * self.g * self.grain_m**3
-        )
+        return self.bedload_coeff * np.sqrt((self.density_ratio - 1) * self.g * self.grain_m**3)
 
 
 def mobility(w: Array, p: Params) -> tuple[Array, Array]:
@@ -59,8 +63,9 @@ def mobility(w: Array, p: Params) -> tuple[Array, Array]:
     speed2 = np.sum(w * w, axis=-1)
     excess = np.maximum(p.shields_factor * speed2 - p.theta_critical, 0.0)
     mag = p.mobility_scale * excess**1.5
-    direction = np.divide(w, np.sqrt(speed2)[..., None], out=np.zeros_like(w),
-                          where=(mag > 0)[..., None])
+    direction = np.divide(
+        w, np.sqrt(speed2)[..., None], out=np.zeros_like(w), where=(mag > 0)[..., None]
+    )
     return mag, direction
 
 
@@ -71,12 +76,13 @@ def mirrored(a: Array, axis: int, flip: int | None = None) -> tuple[Array, Array
     if flip is not None:
         lower[..., flip] *= -1
         upper[..., flip] *= -1
-    return (np.moveaxis(np.concatenate((lower, b)), 0, axis),
-            np.moveaxis(np.concatenate((b, upper)), 0, axis))
+    return (
+        np.moveaxis(np.concatenate((lower, b)), 0, axis),
+        np.moveaxis(np.concatenate((b, upper)), 0, axis),
+    )
 
 
-def diffusive_sediment_flux(bed: Array, mag: Array, axis: int, delta: float,
-                            beta: float) -> Array:
+def diffusive_sediment_flux(bed: Array, mag: Array, axis: int, delta: float, beta: float) -> Array:
     bl, br = mirrored(bed, axis)
     ml, mr = mirrored(mag, axis)
     return -beta * (ml + mr) / 2 * (br - bl) / delta
@@ -90,8 +96,10 @@ def hydro_faces(q: Array, axis: int, p: Params) -> tuple[Array, Array, float]:
     hl = np.maximum(0.0, (ql[..., 0] + ql[..., 3]) - bed)
     hr = np.maximum(0.0, (qr[..., 0] + qr[..., 3]) - bed)
     # Upper bound uses original depths, which also bounds |un| at reconstructed dry faces.
-    a = np.maximum(np.abs(wl[..., axis]) + np.sqrt(p.g * ql[..., 0]),
-                   np.abs(wr[..., axis]) + np.sqrt(p.g * qr[..., 0]))
+    a = np.maximum(
+        np.abs(wl[..., axis]) + np.sqrt(p.g * ql[..., 0]),
+        np.abs(wr[..., axis]) + np.sqrt(p.g * qr[..., 0]),
+    )
 
     def state_flux(h: Array, w: Array) -> tuple[Array, Array]:
         uc = np.concatenate((h[..., None], h[..., None] * w), axis=-1)
@@ -105,8 +113,8 @@ def hydro_faces(q: Array, axis: int, p: Params) -> tuple[Array, Array, float]:
     # Mirroring already gives zero normal mass flux; set it explicitly at walls.
     np.moveaxis(base, axis, 0)[[0, -1], ..., 0] = 0
     f_l, f_r = base.copy(), base.copy()
-    f_l[..., 1 + axis] += p.g / 2 * (ql[..., 0]**2 - hl**2)
-    f_r[..., 1 + axis] += p.g / 2 * (qr[..., 0]**2 - hr**2)
+    f_l[..., 1 + axis] += p.g / 2 * (ql[..., 0] ** 2 - hl**2)
+    f_r[..., 1 + axis] += p.g / 2 * (qr[..., 0] ** 2 - hr**2)
     return f_l, f_r, float(a.max())
 
 
@@ -119,19 +127,29 @@ def face_contribution(left: Array, right: Array, axis: int, delta: float) -> Arr
 def drag_step(q: Array, dt: float, p: Params) -> None:
     """Exact quadratic-drag substep at fixed h and B; modifies q in place."""
     m = q[..., 1:3]
-    q[..., 1:3] = m / (1 + dt * p.drag * np.linalg.norm(m, axis=-1)[..., None]
-                        / q[..., 0, None]**2)
+    q[..., 1:3] = m / (1 + dt * p.drag * np.linalg.norm(m, axis=-1)[..., None] / q[..., 0, None] ** 2)
 
 
-def simulate(q0: Array, dx: float, dy: float, end: float, p: Params,
-             cfl: float = 0.35, source: Source | None = None) -> tuple[Array, dict]:
+def simulate(
+    q0: Array,
+    dx: float,
+    dy: float,
+    end: float,
+    p: Params,
+    cfl: float = 0.35,
+    source: Source | None = None,
+) -> tuple[Array, dict]:
     """First-order split FV time evolution, on a strictly wet cell domain."""
     q = np.array(q0, dtype=float, copy=True)
-    if (q.ndim != 3 or q.shape[-1] != 4 or min(q.shape[:2]) < 2
-            or not np.all(np.isfinite(q)) or np.min(q[..., 0]) <= 0):
+    if (
+        q.ndim != 3
+        or q.shape[-1] != 4
+        or min(q.shape[:2]) < 2
+        or not np.all(np.isfinite(q))
+        or np.min(q[..., 0]) <= 0
+    ):
         raise ValueError("expected finite, strictly wet (nx, ny, 4) initial cells")
-    if (not np.all(np.isfinite([dx, dy, end, cfl])) or min(dx, dy, end) <= 0
-            or not 0 < cfl <= 1):
+    if not np.all(np.isfinite([dx, dy, end, cfl])) or min(dx, dy, end) <= 0 or not 0 < cfl <= 1:
         raise ValueError("invalid grid, horizon or CFL")
 
     def volume(qv: Array) -> Array:
@@ -146,8 +164,9 @@ def simulate(q0: Array, dx: float, dy: float, end: float, p: Params,
     max_cfl_h, max_cfl_d, max_wall_water, max_wall_sediment = 0.0, 0.0, 0.0, 0.0
     while t < end:
         w = q[..., 1:3] / q[..., 0, None]
-        max_froude = max(max_froude, float(np.max(np.linalg.norm(w, axis=-1)
-                                                  / np.sqrt(p.g * q[..., 0]))))
+        max_froude = max(
+            max_froude, float(np.max(np.linalg.norm(w, axis=-1) / np.sqrt(p.g * q[..., 0])))
+        )
         mag, direction = mobility(w, p)
         adv = mag[..., None] * direction
         rhs = np.zeros_like(q)
@@ -187,8 +206,9 @@ def simulate(q0: Array, dx: float, dy: float, end: float, p: Params,
         min_h = min(min_h, float(q[..., 0].min()))
         active = float(np.mean(mag > 0))
         max_active, min_active = max(max_active, active), min(min_active, active)
-        max_froude = max(max_froude, float(np.max(np.linalg.norm(w_after, axis=-1)
-                                                  / np.sqrt(p.g * q[..., 0]))))
+        max_froude = max(
+            max_froude, float(np.max(np.linalg.norm(w_after, axis=-1) / np.sqrt(p.g * q[..., 0])))
+        )
         max_move = max(max_move, float(np.max(np.abs(q[..., 3] - q0[..., 3]))))
         max_cfl_h = max(max_cfl_h, dt * (hydro_rate + source_rate))
         max_cfl_d = max(max_cfl_d, dt * diffusion_rate)
@@ -197,17 +217,26 @@ def simulate(q0: Array, dx: float, dy: float, end: float, p: Params,
         t += dt
         steps += 1
 
-    result = dict(steps=steps, dt_min_s=dt_min, dt_max_s=dt_max, min_depth_m=min_h,
-                  max_froude=max_froude, min_active_cell_fraction=min_active,
-                  max_active_cell_fraction=max_active, max_bed_change_m=max_move,
-                  max_hydro_source_cfl=max_cfl_h, max_frozen_diffusion_cfl=max_cfl_d,
-                  initial_water_m3=balance[0], initial_solid_bed_m3=balance[1],
-                  integrated_water_source_m3=source_volume[0],
-                  integrated_solid_bed_source_m3=source_volume[1],
-                  max_water_budget_defect_m3=budget_defect[0],
-                  max_solid_bed_budget_defect_m3=budget_defect[1],
-                  max_wall_water_flux_m2_s=max_wall_water,
-                  max_wall_sediment_flux_m2_s=max_wall_sediment)
+    result = dict(
+        steps=steps,
+        dt_min_s=dt_min,
+        dt_max_s=dt_max,
+        min_depth_m=min_h,
+        max_froude=max_froude,
+        min_active_cell_fraction=min_active,
+        max_active_cell_fraction=max_active,
+        max_bed_change_m=max_move,
+        max_hydro_source_cfl=max_cfl_h,
+        max_frozen_diffusion_cfl=max_cfl_d,
+        initial_water_m3=balance[0],
+        initial_solid_bed_m3=balance[1],
+        integrated_water_source_m3=source_volume[0],
+        integrated_solid_bed_source_m3=source_volume[1],
+        max_water_budget_defect_m3=budget_defect[0],
+        max_solid_bed_budget_defect_m3=budget_defect[1],
+        max_wall_water_flux_m2_s=max_wall_water,
+        max_wall_sediment_flux_m2_s=max_wall_sediment,
+    )
     return q, result
 
 
@@ -218,55 +247,62 @@ def grid(n: int) -> tuple[Array, Array, float, float]:
     return x, y, dx, dy
 
 
-def manufactured(x: Array, y: Array, t: float, p: Params,
-                 forcing: bool = False) -> Array:
+def manufactured(x: Array, y: Array, t: float, p: Params, forcing: bool = False) -> Array:
     """Trigonometric wall-compatible solution, and optional exact continuum forcing."""
     k, l = np.pi / LX, np.pi / LY
-    cx, cy, sx, sy = np.cos(k*x), np.cos(l*y), np.sin(k*x), np.sin(l*y)
-    c2y, s2y = np.cos(2*l*y), np.sin(2*l*y)
-    ha, ba = 0.025*np.cos(1.3*t), 0.006*np.sin(1.7*t)
-    ua, va = 0.84*np.cos(0.7*t), 0.68*np.cos(0.5*t)
-    h = 0.35 + ha*cx*cy
-    b = 0.12 + 0.030*cx*cy + ba*cx*c2y
-    u, v = ua*sx*cy, va*cx*sy
+    cx, cy, sx, sy = np.cos(k * x), np.cos(l * y), np.sin(k * x), np.sin(l * y)
+    c2y, s2y = np.cos(2 * l * y), np.sin(2 * l * y)
+    ha, ba = 0.025 * np.cos(1.3 * t), 0.006 * np.sin(1.7 * t)
+    ua, va = 0.84 * np.cos(0.7 * t), 0.68 * np.cos(0.5 * t)
+    h = 0.35 + ha * cx * cy
+    b = 0.12 + 0.030 * cx * cy + ba * cx * c2y
+    u, v = ua * sx * cy, va * cx * sy
     if not forcing:
-        return np.stack((h, h*u, h*v, b), axis=-1)
+        return np.stack((h, h * u, h * v, b), axis=-1)
 
-    hx, hy, ht = -k*ha*sx*cy, -l*ha*cx*sy, -1.3*0.025*np.sin(1.3*t)*cx*cy
-    bx = -k*sx*(0.030*cy + ba*c2y)
-    by = -l*cx*(0.030*sy + 2*ba*s2y)
-    lap_b = -(k*k + l*l)*0.030*cx*cy - (k*k + 4*l*l)*ba*cx*c2y
-    bt = 1.7*0.006*np.cos(1.7*t)*cx*c2y
-    ux, uy, ut = k*ua*cx*cy, -l*ua*sx*sy, -0.7*0.84*np.sin(0.7*t)*sx*cy
-    vx, vy, vt = -k*va*sx*sy, l*va*cx*cy, -0.5*0.68*np.sin(0.5*t)*cx*sy
+    hx, hy, ht = -k * ha * sx * cy, -l * ha * cx * sy, -1.3 * 0.025 * np.sin(1.3 * t) * cx * cy
+    bx = -k * sx * (0.030 * cy + ba * c2y)
+    by = -l * cx * (0.030 * sy + 2 * ba * s2y)
+    lap_b = -(k * k + l * l) * 0.030 * cx * cy - (k * k + 4 * l * l) * ba * cx * c2y
+    bt = 1.7 * 0.006 * np.cos(1.7 * t) * cx * c2y
+    ux, uy, ut = k * ua * cx * cy, -l * ua * sx * sy, -0.7 * 0.84 * np.sin(0.7 * t) * sx * cy
+    vx, vy, vt = -k * va * sx * sy, l * va * cx * cy, -0.5 * 0.68 * np.sin(0.5 * t) * cx * sy
     speed = np.hypot(u, v)
-    sh = ht + u*hx + v*hy + h*(ux + vy)
-    su = h*(ut + u*ux + v*uy + p.g*(hx + bx)) + u*sh + p.drag*speed*u
-    sv = h*(vt + u*vx + v*vy + p.g*(hy + by)) + v*sh + p.drag*speed*v
+    sh = ht + u * hx + v * hy + h * (ux + vy)
+    su = h * (ut + u * ux + v * uy + p.g * (hx + bx)) + u * sh + p.drag * speed * u
+    sv = h * (vt + u * vx + v * vy + p.g * (hy + by)) + v * sh + p.drag * speed * v
 
     # Differentiate the *continuous* transport closure; no discrete FV flux is used here.
-    excess = np.maximum(p.shields_factor*(u*u + v*v) - p.theta_critical, 0.0)
+    excess = np.maximum(p.shields_factor * (u * u + v * v) - p.theta_critical, 0.0)
     inv_speed = np.divide(1.0, speed, out=np.zeros_like(speed), where=excess > 0)
-    mag = p.mobility_scale*excess**1.5
-    mx, my = u*ux + v*vx, u*uy + v*vy
-    coeff = 3*p.mobility_scale*np.sqrt(excess)*p.shields_factor
-    div_e = (ux + vy)*inv_speed - (u*mx + v*my)*inv_speed**3
-    div_qs = coeff*(mx*(u*inv_speed - p.slope_coeff*bx)
-                   + my*(v*inv_speed - p.slope_coeff*by))
-    div_qs += mag*(div_e - p.slope_coeff*lap_b)
+    mag = p.mobility_scale * excess**1.5
+    mx, my = u * ux + v * vx, u * uy + v * vy
+    coeff = 3 * p.mobility_scale * np.sqrt(excess) * p.shields_factor
+    div_e = (ux + vy) * inv_speed - (u * mx + v * my) * inv_speed**3
+    div_qs = coeff * (
+        mx * (u * inv_speed - p.slope_coeff * bx) + my * (v * inv_speed - p.slope_coeff * by)
+    )
+    div_qs += mag * (div_e - p.slope_coeff * lap_b)
     return np.stack((sh, su, sv, bt + div_qs / p.solids), axis=-1)
 
 
-def average_manufactured(x: Array, y: Array, dx: float, dy: float, t: float, p: Params,
-                         forcing: bool = False) -> Array:
+def average_manufactured(
+    x: Array, y: Array, dx: float, dy: float, t: float, p: Params, forcing: bool = False
+) -> Array:
     z = 1 / np.sqrt(3)
-    return sum(manufactured(x + sx*dx*z/2, y + sy*dy*z/2, t, p, forcing)
-               for sx in (-1, 1) for sy in (-1, 1)) / 4
+    return (
+        sum(
+            manufactured(x + sx * dx * z / 2, y + sy * dy * z / 2, t, p, forcing)
+            for sx in (-1, 1)
+            for sy in (-1, 1)
+        )
+        / 4
+    )
 
 
 def lake_test(p: Params) -> dict:
     x, y, dx, dy = grid(5)
-    bed = 0.12 + 0.03*np.cos(np.pi*x/LX)*np.cos(np.pi*y/LY) + 0.04*(x > LX/2)
+    bed = 0.12 + 0.03 * np.cos(np.pi * x / LX) * np.cos(np.pi * y / LY) + 0.04 * (x > LX / 2)
     q0 = np.stack((0.45 - bed, np.zeros_like(x), np.zeros_like(x), bed), axis=-1)
     q, receipt = simulate(q0, dx, dy, 1.20, p)
     receipt["max_abs_state_change"] = dict(zip(COMPONENTS, np.max(np.abs(q - q0), axis=(0, 1))))
@@ -282,28 +318,38 @@ def lake_test(p: Params) -> dict:
 def diffusion_test(p: Params) -> list[dict]:
     """Standalone frozen-mobility stencil check, not a solution of the coupled PDE."""
     peak_mobility, end = 0.006, 0.5
-    diffusivity = p.slope_coeff*peak_mobility/p.solids
-    k, l = 3*np.pi/LX, 2*np.pi/LY
+    diffusivity = p.slope_coeff * peak_mobility / p.solids
+    k, l = 3 * np.pi / LX, 2 * np.pi / LY
     rows = []
     for n in (4, 8, 16):
         x, y, dx, dy = grid(n)
-        bed0 = (np.cos(k*x)*np.cos(l*y))*np.sinc(k*dx/(2*np.pi))*np.sinc(l*dy/(2*np.pi))
+        bed0 = (
+            (np.cos(k * x) * np.cos(l * y))
+            * np.sinc(k * dx / (2 * np.pi))
+            * np.sinc(l * dy / (2 * np.pi))
+        )
         bed, mag = bed0.copy(), np.full_like(bed0, peak_mobility)
-        rate = 2*diffusivity*(dx**-2 + dy**-2)
+        rate = 2 * diffusivity * (dx**-2 + dy**-2)
         # Subcycle enough that the test exposes spatial order with negligible time bias.
-        steps = max(1, int(np.ceil(end*rate/0.03)))
+        steps = max(1, int(np.ceil(end * rate / 0.03)))
         dt = end / steps
         for _ in range(steps):
             change = np.zeros_like(bed)
             for axis, delta in enumerate((dx, dy)):
                 flux = diffusive_sediment_flux(bed, mag, axis, delta, p.slope_coeff)
                 change += face_contribution(flux, flux, axis, delta) / p.solids
-            bed += dt*change
-        exact = bed0*np.exp(-diffusivity*(k*k + l*l)*end)
-        rms = float(np.sqrt(np.mean((bed - exact)**2)))
-        rows.append(dict(grid=list(bed.shape), steps=steps, rms_m=rms,
-                         frozen_diffusion_cfl=dt*rate,
-                         order_from_previous=np.log2(rows[-1]["rms_m"]/rms) if rows else None))
+            bed += dt * change
+        exact = bed0 * np.exp(-diffusivity * (k * k + l * l) * end)
+        rms = float(np.sqrt(np.mean((bed - exact) ** 2)))
+        rows.append(
+            dict(
+                grid=list(bed.shape),
+                steps=steps,
+                rms_m=rms,
+                frozen_diffusion_cfl=dt * rate,
+                order_from_previous=np.log2(rows[-1]["rms_m"] / rms) if rows else None,
+            )
+        )
     return rows
 
 
@@ -323,40 +369,66 @@ def checks() -> dict:
         x, y, dx, dy = grid(n)
         q0 = average_manufactured(x, y, dx, dy, 0.0, p)
         exact = average_manufactured(x, y, dx, dy, end, p)
-        q, stats = simulate(q0, dx, dy, end, p,
-                            source=lambda t: average_manufactured(x, y, dx, dy, t, p, True))
-        rms = np.sqrt(np.mean((q - exact)**2, axis=(0, 1)))
+        q, stats = simulate(
+            q0, dx, dy, end, p, source=lambda t: average_manufactured(x, y, dx, dy, t, p, True)
+        )
+        rms = np.sqrt(np.mean((q - exact) ** 2, axis=(0, 1)))
         order = None if not rows else np.log2(np.array(list(rows[-1]["rms"].values())) / rms)
-        rows.append(dict(grid=list(q.shape[:2]), stats=stats, rms=dict(zip(COMPONENTS, rms)),
-                         order_from_previous=None if order is None else dict(zip(COMPONENTS, order))))
+        rows.append(
+            dict(
+                grid=list(q.shape[:2]),
+                stats=stats,
+                rms=dict(zip(COMPONENTS, rms)),
+                order_from_previous=None if order is None else dict(zip(COMPONENTS, order)),
+            )
+        )
 
     diffusion = diffusion_test(p)
     all_runs = [rest, wet, half] + [row["stats"] for row in rows]
-    gates = dict(wet_positive=all(r["min_depth_m"] > 0 for r in all_runs),
-                 wall_fluxes_exactly_zero=all(r["max_wall_water_flux_m2_s"] == 0
-                     and r["max_wall_sediment_flux_m2_s"] == 0 for r in all_runs),
-                 budgets_close=all(r["max_water_budget_defect_m3"] < 1e-12
-                    and r["max_solid_bed_budget_defect_m3"] < 1e-12 for r in all_runs),
-                 lake_at_rest=max(rest["max_abs_state_change"].values()) < 1e-13,
-                 naive_lf_erodes_lake=rest["naive_bed_lf_negative_control_max_tendency_m_s"] > 1e-3,
-                 unforced_transport_active=wet["max_bed_change_m"] > 1e-6
-                    and 0 < wet["min_active_cell_fraction"] <= wet["max_active_cell_fraction"] < 1,
-                 refinement_rms_decreases_all_components=all(
-                     min(row["order_from_previous"].values()) > 0 for row in rows[1:]),
-                 frozen_diffusion_refines=all(1.8 < row["order_from_previous"] < 2.3 for row in diffusion[1:]),
-                 timestep_limits_respected=all(r["max_hydro_source_cfl"] <= 0.35 + 1e-14
-                         and r["max_frozen_diffusion_cfl"] <= 0.35 + 1e-14 for r in all_runs))
+    gates = dict(
+        wet_positive=all(r["min_depth_m"] > 0 for r in all_runs),
+        wall_fluxes_exactly_zero=all(
+            r["max_wall_water_flux_m2_s"] == 0 and r["max_wall_sediment_flux_m2_s"] == 0
+            for r in all_runs
+        ),
+        budgets_close=all(
+            r["max_water_budget_defect_m3"] < 1e-12 and r["max_solid_bed_budget_defect_m3"] < 1e-12
+            for r in all_runs
+        ),
+        lake_at_rest=max(rest["max_abs_state_change"].values()) < 1e-13,
+        naive_lf_erodes_lake=rest["naive_bed_lf_negative_control_max_tendency_m_s"] > 1e-3,
+        unforced_transport_active=wet["max_bed_change_m"] > 1e-6
+        and 0 < wet["min_active_cell_fraction"] <= wet["max_active_cell_fraction"] < 1,
+        refinement_rms_decreases_all_components=all(
+            min(row["order_from_previous"].values()) > 0 for row in rows[1:]
+        ),
+        frozen_diffusion_refines=all(1.8 < row["order_from_previous"] < 2.3 for row in diffusion[1:]),
+        timestep_limits_respected=all(
+            r["max_hydro_source_cfl"] <= 0.35 + 1e-14 and r["max_frozen_diffusion_cfl"] <= 0.35 + 1e-14
+            for r in all_runs
+        ),
+    )
     gates = {name: bool(passed) for name, passed in gates.items()}
-    return dict(track="bounded_wet_ibvp", result="pass" if all(gates.values()) else "fail",
-                all_external_benchmark_gates_passed=False,
-                external_benchmarks={"Burger_et_al_FV": "not run: different model and solver",
-                                     "Ersing_Winters_DG": "not run: different model and solver"},
-                python=platform.python_version(), numpy=np.__version__,
-                solver_sha256=hashlib.sha256(Path(__file__).read_bytes()).hexdigest(),
-                parameters=asdict(p),
-                domain_m=[LX, LY], gates=gates, lake_at_rest=rest, unforced=wet,
-                manufactured=rows, standalone_frozen_mobility_diffusion=diffusion,
-                scope="Wet rectangular smooth-flow experiment; stepped-bed lake only, no shock, dry, entropy or field certification.")
+    return dict(
+        track="bounded_wet_ibvp",
+        result="pass" if all(gates.values()) else "fail",
+        all_external_benchmark_gates_passed=False,
+        external_benchmarks={
+            "Burger_et_al_FV": "not run: different model and solver",
+            "Ersing_Winters_DG": "not run: different model and solver",
+        },
+        python=platform.python_version(),
+        numpy=np.__version__,
+        solver_sha256=hashlib.sha256(Path(__file__).read_bytes()).hexdigest(),
+        parameters=asdict(p),
+        domain_m=[LX, LY],
+        gates=gates,
+        lake_at_rest=rest,
+        unforced=wet,
+        manufactured=rows,
+        standalone_frozen_mobility_diffusion=diffusion,
+        scope="Wet rectangular smooth-flow experiment; stepped-bed lake only, no shock, dry, entropy or field certification.",
+    )
 
 
 def main() -> int:

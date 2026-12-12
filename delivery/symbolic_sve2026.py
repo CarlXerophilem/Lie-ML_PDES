@@ -1,4 +1,5 @@
 """Deterministic complete-JetSpace Lie classification and scaling integral for scalar P and M."""
+
 import json
 import sympy as sp
 
@@ -30,10 +31,13 @@ def classify(model):
         canon = canonical_basis_dict(raw_basis, coords, prefix='Y')
         return [tuple(c.subs(phi_sym, u_legacy) for c in vec) for vec in canon.values()]
 
-    roots = tuple(sorted(
-        int(row['value']) for row in strata_data['strata']
-        if row.get('jump') and row['value'].is_Integer and int(row['value']) >= 1
-    ))
+    roots = tuple(
+        sorted(
+            int(row['value'])
+            for row in strata_data['strata']
+            if row.get('jump') and row['value'].is_Integer and int(row['value']) >= 1
+        )
+    )
     bases = {'m': _norm_basis(strata_data['generic_basis'])}
     for r_val in roots:
         row = next(r for r in strata_data['strata'] if r['value'] == r_val)
@@ -63,8 +67,10 @@ def material_scaling(generator=None):
         gen = tuple(sp.sympify(c).subs(u_legacy, phi_sym) for c in generator)
     red = reduce(spec, (gen,))
     _require(red.status == 'verified', 'M scaling reduction verified on complete JetSpace')
-    _require(len(red.first_integrals) >= 1 and red.integrated_ode is not None,
-             'M scaling constructive variational first integral')
+    _require(
+        len(red.first_integrals) >= 1 and red.integrated_ode is not None,
+        'M scaling constructive variational first integral',
+    )
     flux = red.first_integrals[0]['flux']
     z = red.graph.z
     F0 = red.graph.profiles[0]

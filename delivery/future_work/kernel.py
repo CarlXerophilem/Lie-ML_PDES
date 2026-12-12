@@ -1,4 +1,5 @@
 """Restricted SVE PDE emitter. Does not accept fitted proxies as physical parameters."""
+
 from __future__ import annotations
 
 import argparse
@@ -45,8 +46,12 @@ class Shields:
 
     def __post_init__(self):
         check_real(self)
-        if (min(self.g, self.Cd, self.diameter, self.threshold, self.amplitude) <= 0
-                or self.slope < 0 or self.density_ratio <= 1 or not 0 <= self.porosity < 1):
+        if (
+            min(self.g, self.Cd, self.diameter, self.threshold, self.amplitude) <= 0
+            or self.slope < 0
+            or self.density_ratio <= 1
+            or not 0 <= self.porosity < 1
+        ):
             raise ValueError("invalid positive Shields parameters, density ratio or porosity")
 
 
@@ -78,7 +83,9 @@ def symbolic_residuals(model, parameters):
         g, Cd, p, d, sr, tc, A, beta = parameters
         base = (sr - 1) * g * d
         excess = Cd * speed2 / base - tc
-        active = A * d * s.sqrt(base) * excess ** s.Rational(3, 2) * (W / s.sqrt(speed2) - beta * grad(B))
+        active = (
+            A * d * s.sqrt(base) * excess ** s.Rational(3, 2) * (W / s.sqrt(speed2) - beta * grad(B))
+        )
         # Keep 1/sqrt(speed2) entirely inside the active branch (well-defined at rest).
         qs = active.applyfunc(lambda q: s.Piecewise((q, excess > 0), (0, True)))
         bed_capacity = 1 - p
@@ -87,7 +94,9 @@ def symbolic_residuals(model, parameters):
         raise ValueError(f"unknown kernel: {model}")
     stress = H * W * W.T + g * H**2 * I / 2
     mass = s.diff(H, T) + div(momentum)
-    mom = momentum.diff(T) + s.Matrix([div(stress.row(i)) for i in range(2)]) + g * H * grad(B) + forcing
+    mom = (
+        momentum.diff(T) + s.Matrix([div(stress.row(i)) for i in range(2)]) + g * H * grad(B) + forcing
+    )
     bed_time = bed_capacity * s.diff(B, T)
     return mass, mom, bed_time, qs
 
@@ -126,23 +135,34 @@ def emit(model: str, config: dict, boundary: str = "interior") -> dict:
             ["cubic_dilation_interior"] if model == "e2" and params.m == 3 else []
         ),
         "annular_reduction": (
-            {"subalgebra": ["rotation", "d_dt+c*d_dB"], "base_rank": 2, "point_rank": 2,
-             "transversal": "t=0,y=0,x>0 (local polar chart)",
-             "extra_conditions": "r>0,h>0,|w|>0,C1!=0; sonic graph has separate gates"}
-            if boundary == "open_annulus" else None
+            {
+                "subalgebra": ["rotation", "d_dt+c*d_dB"],
+                "base_rank": 2,
+                "point_rank": 2,
+                "transversal": "t=0,y=0,x>0 (local polar chart)",
+                "extra_conditions": "r>0,h>0,|w|>0,C1!=0; sonic graph has separate gates",
+            }
+            if boundary == "open_annulus"
+            else None
         ),
         "admitted_state": "h>0, |w|>0" if model == "e2" else "h>0, including rest",
-        "wall_laws": ["w dot n = 0", "Q_s dot n = 0", "use d_n B = 0 on active faces"]
-        if boundary == "closed_rectangle" else [],
+        "wall_laws": (
+            ["w dot n = 0", "Q_s dot n = 0", "use d_n B = 0 on active faces"]
+            if boundary == "closed_rectangle"
+            else []
+        ),
         "smooth_conservative_water_equations_latex": [s.latex(mass), *map(s.latex, mom)],
         "bed_time_latex": s.latex(bed_time),
         "bed_flux_latex": list(map(s.latex, qs)),
         "bed_equation": "bed_time + div(bed_flux)=0",
         "stability_scope": (
             "uniform flat-bed moving-base linear L2 bound for f=0; not annular or nonlinear stability"
-            if model == "e2" and params.f == 0 else
-            "not certified by the Fourier result for f!=0" if model == "e2" else
-            "bounded wet finite-volume tests are separate; no active-bed PDE stability certification"
+            if model == "e2" and params.f == 0
+            else (
+                "not certified by the Fourier result for f!=0"
+                if model == "e2"
+                else "bounded wet finite-volume tests are separate; no active-bed PDE stability certification"
+            )
         ),
     }
 
@@ -151,7 +171,9 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("model", choices=("e2", "shields"))
     parser.add_argument("config", type=Path, help="JSON object containing only closure parameters")
-    parser.add_argument("--boundary", choices=("interior", "open_annulus", "closed_rectangle"), default="interior")
+    parser.add_argument(
+        "--boundary", choices=("interior", "open_annulus", "closed_rectangle"), default="interior"
+    )
     args = parser.parse_args()
     try:
         config = json.loads(args.config.read_text(encoding="utf-8-sig"))
