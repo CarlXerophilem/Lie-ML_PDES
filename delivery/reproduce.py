@@ -15,6 +15,7 @@ PROFILES = {
     "smoke": "Verify the Eulerian time-translation quotient (default).",
     "symbolic": "Reproduce the dissertation's five symbolic reports.",
     "points": "Check unrestricted point rows and shared-family dilations.",
+    "audit": "Verify the manuscript, scalar resonances and frozen figure data.",
     "tests": "Run the offline follow-up test suite.",
     "flume": "Evaluate the bundled QM4ZOO outlet tables offline.",
     "inlet": "Replay measured forcings and the inverse check. Downloads missing pinned files.",
@@ -27,7 +28,7 @@ PROFILES = {
 def dependencies(profile):
     """Symbolic checks work without the numerical and training packages."""
     packages = ["sympy", "mpmath"]
-    if profile not in ("smoke", "symbolic", "points"):
+    if profile not in ("smoke", "symbolic", "points", "audit"):
         packages.extend(["numpy", "scipy"])
     if profile == "maps":
         packages.append("h5py")
@@ -102,6 +103,11 @@ def replay(profile, out):
         )
     elif profile == "points":
         report(f"{FOLLOW_UP}/point_audit")
+    elif profile == "audit":
+        run("delivery/check_thesis_math_audit.py")
+        run("delivery/check_thesis_scalar_resonances.py", "--repo-m5")
+        run("delivery/emit_compact_receipt_macros.py", "--check")
+        report("delivery/check_mathematics_quality")
     elif profile == "tests":
         run("-m", "unittest", "discover", "-s", FOLLOW_UP, "-v")
     elif profile == "flume":

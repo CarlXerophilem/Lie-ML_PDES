@@ -29,6 +29,7 @@ the path to the script. Keep Python assertions enabled.
 | `smoke` | One Eulerian quotient, the default | [CLI](lie_reduce/cli.py) and [equations](lie_reduce/models.py) |
 | `symbolic` | Five dissertation reports, including 9 sections and 23 Taylor jets | [Source replay](reproduce_sve2026.py) and [verification guide](VERIFICATION.md) |
 | `points` | Smooth point checks without assuming polynomial coefficients | [Calculations](future_work/point_audit.py) and [proof scope](future_work/point_audit.md) |
+| `audit` | Check the manuscript, scalar resonances and published plot data without writing to the draft | [Source selection](manuscript.py) and [receipt checks](emit_compact_receipt_macros.py) |
 | `tests` | Offline unit tests for the follow-up experiments | [Test examples](future_work/test_point_audit.py) |
 | `flume` | 24 runs using bundled outlet tables, no download | [Join and holdouts](future_work/flume.py) |
 | `inlet` | Meter and inverse checks. Fetches missing [pinned records](future_work/inlet.sha256) into `build/inlet` | [Loader](future_work/inlet.py) and [inverse calculation](future_work/qm4zoo_inverse.py) |

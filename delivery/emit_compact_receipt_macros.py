@@ -13,6 +13,8 @@ import json
 from pathlib import Path
 from statistics import mean, median
 
+from manuscript import plot_data
+
 LOGS = Path(__file__).resolve().parent / "logs"
 FIGURES = LOGS.parent.parent / "draft" / "figures" / "planar"
 OUTPUT = FIGURES / "numbers_audit.tex"
@@ -58,7 +60,7 @@ def math_cells(values):
 
 
 def read_dat(name, columns):
-    lines = (FIGURES / name).read_text(encoding="utf-8").splitlines()
+    lines = plot_data(name).read_text(encoding="utf-8").splitlines()
     require(lines and lines[0].split() == columns.split(), f"{name}: unexpected columns")
     rows = [tuple(map(Decimal, line.split())) for line in lines[1:]]
     require(

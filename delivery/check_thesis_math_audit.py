@@ -243,7 +243,10 @@ def numeric_receipt_checks(frozen_tex):
 if __name__ == "__main__":
     if not __debug__:
         raise RuntimeError("run without -O: audit witness checks use assertions")
-    manuscript = ROOT / "draft/dissertation_wku_compact.tex"
+    from manuscript import compact_source
+
+    manuscript = compact_source()
+    print(f"Source: {manuscript.relative_to(ROOT)}")
     matches = sha256(manuscript.read_bytes()).hexdigest() == FROZEN
     source = manuscript.read_text(encoding="utf-8")
     print(
