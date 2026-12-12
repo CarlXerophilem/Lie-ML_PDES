@@ -1,5 +1,7 @@
 # Follow-up research and PDE generator
 
+[Smooth point symmetries and the QM4ZOO inverse problem](point_audit.md) derives the common interior algebras without assuming polynomial coefficients and tests why the observed discharge cannot select a PDE.
+
 [Section 5.3 follow-up with measured inlet forcing, Kinect surface maps, higher resonances and a wet dam break](continuation.md) | [Experimental figure](../../draft/figures/planar/measured_followup.png)
 
 The generator emits **two named, manually parameterized (2+1)D SVE

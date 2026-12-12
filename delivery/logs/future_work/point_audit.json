@@ -1,0 +1,36 @@
+{
+  "one_dimensional": {
+    "E1": "six projectability coefficients and trace witnesses",
+    "P": {
+      "groups": 47,
+      "terms": 140
+    },
+    "M": {
+      "groups": 52,
+      "terms": 153
+    }
+  },
+  "shared_necessary_rows": {
+    "E2_planar": {
+      "rows": 222,
+      "first_jet_slots": 56,
+      "consequences": 29
+    },
+    "E_exch": {
+      "rows": 487,
+      "first_jet_slots": 72,
+      "consequences": 37
+    },
+    "Shields": {
+      "rows": 222,
+      "first_jet_slots": 56,
+      "consequences": 29
+    }
+  },
+  "full_dilation_checks": {
+    "E2_planar": "bed defect (m-3) div(q_b)",
+    "E2_polar": "bed defect (m-3) div(q_b)",
+    "E_exch": "defect -2 times suspended diffusion residual",
+    "Shields": "active flux defect derivative 3*tc*d*u/sqrt(excess) per unit prefactor"
+  }
+}

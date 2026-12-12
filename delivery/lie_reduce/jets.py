@@ -31,6 +31,13 @@ class JetSpace:
         return sp.expand(result)
 
     def prolong(self, field):
+        # This recurrence is for point fields. Only the prolongation itself
+        # may introduce derivatives of the dependent variables.
+        jet_vars = set(self.jets.values()).difference(self.dependent)
+        for value in field:
+            expr = sp.sympify(value)
+            if expr.free_symbols & jet_vars or expr.has(sp.Derivative):
+                raise ValueError('point generators cannot contain jets or unevaluated derivatives')
         n = len(self.independent)
         xi, eta = tuple(field[:n]), tuple(field[n:])
         if len(eta) != len(self.dependent):

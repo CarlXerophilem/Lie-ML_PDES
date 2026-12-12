@@ -196,9 +196,11 @@ def run_pipeline(args) -> dict:
     smooth_report = None
     if args.smooth_check:
         sm = smooth_symmetries(spec, exponent=exp_sym)
+        strata_result = sm.get('strata_classification') or {}
         smooth_report = {
             'smooth_to_affine_proved': sm.get('smooth_to_affine_proved'),
-            'generic_dimension': len(sm.get('basis', ())),
+            'generic_dimension': (strata_result.get('generic_kernel_dimension', sm.get('dimension'))
+                                  if sm.get('smooth_to_affine_proved') else None),
         }
 
     candidates = (

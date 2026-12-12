@@ -1,0 +1,143 @@
+{
+  "inputs": {
+    "Metadata_LSPIV.txt": {
+      "file_id": 724105,
+      "sha256": "55d5edbe89bfff3b6ec5497a9a888d16e58dfd654e875c5cd91c7b8e0e88a061",
+      "bytes": 3174
+    },
+    "Metadata_Msout_TransportedGSD.txt": {
+      "file_id": 724104,
+      "sha256": "5869e9d1647d35824a881dc50517accdc4fda460b7849e1d6981fdccbaa5c8c2",
+      "bytes": 7821
+    },
+    "flume_qm4zoo_availability.txt": {
+      "file_id": 724108,
+      "sha256": "1b2c0220a5f3ff21cdc977a7cfa7f1b1a8a4bca7ec175723c866c07faa205dbb",
+      "bytes": 3268,
+      "role": "clip assignment check"
+    }
+  },
+  "active_meter_samples": 335306,
+  "clip_rows": 45,
+  "mass_rows": 95,
+  "full": {
+    "runs": 24,
+    "distinct_clip_means": 9,
+    "best_in_sample_log_rmse": 0.4065715835461096,
+    "repeats": {
+      "6/5": {
+        "UC1_C1_SF_02": 10.31,
+        "UC1_C1_SF_03": 16.4,
+        "UC1_C1_SF_04": 25.19,
+        "UC1_C2_SF_08": 26.83,
+        "UC3_C1_SF_17": 27.29,
+        "UC3_C1_SF_18": 41.13,
+        "UC3_C2_SF_20": 20.35,
+        "UC3_C2_SF_21": 26.66,
+        "UC3_C3_SF_24": 49.83,
+        "UC3_C3_SF_25": 22.77
+      },
+      "13/10": {
+        "UC1_C1_SF_05": 25.08,
+        "UC2_C1_SF_10": 57.5,
+        "UC2_C1_SF_11": 28.88,
+        "UC2_C2_SF_14": 9.675
+      },
+      "9/5": {
+        "UC3_C1_LF_16": 85.02,
+        "UC3_C2_LF_19": 81.36
+      },
+      "2": {
+        "UC1_C1_LF_01": 28.61,
+        "UC2_C1_LF_09": 85.12,
+        "UC2_C2_LF_13": 44.88
+      }
+    }
+  },
+  "screened": {
+    "runs": 21,
+    "distinct_clip_means": 8,
+    "best_in_sample_log_rmse": 0.4246364462615018,
+    "repeats": {
+      "6/5": {
+        "UC1_C1_SF_02": 10.31,
+        "UC1_C2_SF_08": 26.83,
+        "UC3_C1_SF_17": 27.29,
+        "UC3_C1_SF_18": 41.13,
+        "UC3_C2_SF_20": 20.35,
+        "UC3_C2_SF_21": 26.66,
+        "UC3_C3_SF_24": 49.83,
+        "UC3_C3_SF_25": 22.77
+      },
+      "13/10": {
+        "UC1_C1_SF_05": 25.08,
+        "UC2_C1_SF_10": 57.5,
+        "UC2_C1_SF_11": 28.88,
+        "UC2_C2_SF_14": 9.675
+      },
+      "9/5": {
+        "UC3_C1_LF_16": 85.02,
+        "UC3_C2_LF_19": 81.36
+      },
+      "2": {
+        "UC1_C1_LF_01": 28.61,
+        "UC2_C1_LF_09": 85.12,
+        "UC2_C2_LF_13": 44.88
+      }
+    }
+  },
+  "screened_hour_labels": {
+    "runs": 13,
+    "distinct_clip_means": 7,
+    "best_in_sample_log_rmse": 0.3908553985526097,
+    "repeats": {
+      "6/5": {
+        "UC1_C1_SF_02": 10.31,
+        "UC3_C1_SF_17": 27.29,
+        "UC3_C2_SF_20": 20.35,
+        "UC3_C3_SF_24": 49.83
+      },
+      "13/10": {
+        "UC2_C1_SF_11": 28.88,
+        "UC2_C2_SF_14": 9.675
+      },
+      "9/5": {
+        "UC3_C1_LF_16": 85.02,
+        "UC3_C2_LF_19": 81.36
+      },
+      "2": {
+        "UC1_C1_LF_01": 28.61,
+        "UC2_C2_LF_13": 44.88
+      }
+    }
+  },
+  "flux_kernel": {
+    "E1": {
+      "direction": [
+        "h",
+        "-u"
+      ],
+      "on_shell_mass_defect": "-h*u_0_1 - h_0_1*u"
+    },
+    "E2_planar": {
+      "direction": [
+        "h",
+        "-u",
+        "-v"
+      ],
+      "on_shell_mass_defect": "-h*u_0_1_0 - h*v_0_0_1 - h_0_0_1*v - h_0_1_0*u"
+    }
+  },
+  "field_audit_date": "2026-12-07",
+  "missing_field_checks": [
+    "measured_numeric_paired_bed_field_locally_aligned",
+    "calibrated_numeric_surface_velocity_grid_locally_aligned",
+    "water_surface_or_depth_grid_locally_aligned",
+    "surface_to_depth_average_operator_verified",
+    "clip_to_dem_time_window_and_common_wet_mask_verified",
+    "class_specific_initial_bed_and_inlet_flux_verified"
+  ],
+  "identified_pde": null,
+  "identified_generators": null,
+  "local_exponent": null
+}
