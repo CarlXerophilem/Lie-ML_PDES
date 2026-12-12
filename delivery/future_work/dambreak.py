@@ -18,7 +18,7 @@ SEEDS = (7, 19, 31)
 GEOMETRIES = {"C":"rectangular_lateral", "O":"rounded_lateral", "P":"central_pier"}
 
 
-def load(cache):
+def load(cache, surface=False):
     manifest = json.loads((cache/"members.json").read_text(encoding="utf-8"))
     if manifest["doi"] != DOI or manifest["record"] != RECORD or set(manifest["members"]) != set(CASES):
         raise ValueError("require all six cases from the version-pinned pool")
@@ -42,6 +42,13 @@ def load(cache):
                     raise ValueError(f"coordinate mismatch in {case}/{name}")
                 if not all(np.all(np.isfinite(a)) for a in coords):
                     raise ValueError(f"invalid coordinates in {case}/{name}")
+                if name.startswith("surface"):
+                    if not surface:
+                        continue
+                    if f["wse[mm]"].shape != grid[0].shape:
+                        raise ValueError(f"surface shape mismatch in {case}/{name}")
+                    arrays[name] = f["wse[mm]"][::STRIDE, ::STRIDE].astype(float)
+                    continue
                 vals = [k for k in f if re.fullmatch(r"(?:Dsand[0-9]+|D_offset)\[mm\]", k)]
                 if len(vals) != 1 or f[vals[0]].shape != grid[0].shape:
                     raise ValueError(f"unrecognized elevation array in {case}/{name}")
@@ -49,6 +56,15 @@ def load(cache):
                 if name == "offset.h5":
                     valid = f["mask"][::STRIDE,::STRIDE] != 0
         xx, yy = [a[::STRIDE,::STRIDE].astype(float) for a in grid]
+        surface_maps = {}
+        if surface:
+            for event in ((1,) if case == "O4" else (1, 2)):
+                key = f"surface{event}.h5"
+                prefix = f"{case}/water{event}_h5/wse_t"
+                member = members[key]["zip_member"]
+                if not member.startswith(prefix) or abs(float(member[len(prefix):-3].replace("_", ".")) - 1.5) > .05:
+                    raise ValueError(f"misaligned surface {member}")
+                surface_maps[event] = arrays.pop(key)
         if set(arrays) != {"offset.h5", *(f"sand{i}.h5" for i in range(4))}:
             raise ValueError("require the published zero and three subsequent surveys")
         base = arrays["offset.h5"]
@@ -60,10 +76,16 @@ def load(cache):
             target = beds[j+1]-beds[j]
             cumulative_change = beds[j]-beds[0]
             candidate = valid & np.isfinite(base) & np.isfinite(cumulative_change) & np.isfinite(last_increment)
+            if surface:
+                if j not in surface_maps:
+                    continue
+                candidate &= np.isfinite(surface_maps[j])
             keep = candidate & np.isfinite(target)
             # The target contributes only a scoring-validity mask, not a feature.
             x = np.column_stack([z[keep] for z in
                                  (xx, yy, base, cumulative_change, last_increment, np.full_like(xx, j))])
+            if surface:
+                x = np.column_stack((x, surface_maps[j][keep]))
             blocks.append({"case":case, "event_from":j, "group":GEOMETRIES[case[0]],
                            "x":x, "y":target[keep],
                            "omitted_after_observation":int(candidate.sum()-keep.sum())})
@@ -90,7 +112,7 @@ def scores(block, predictions):
     return by_method
 
 
-def run(blocks):
+def run(blocks, surface=False):
     reports = []
     for group in sorted(set(GEOMETRIES.values())):
         train = [b for b in blocks if b["group"] != group]
@@ -100,9 +122,12 @@ def run(blocks):
         scale = np.maximum(x.std(0), 1e-10)
         standard = lambda z:(z-mean)/scale
         x = standard(x)
-        linear = ridge(x,y,1e-3)
+        bed = slice(None, -1 if surface else None)
+        linear = ridge(x[:, bed], y, 1e-3)
+        if surface:
+            augmented = ridge(x, y, 1e-3)
         extras = []
-        for seed in SEEDS:
+        for seed in (() if surface else SEEDS):
             rng = np.random.default_rng(seed)
             w = rng.normal(0, 1/np.sqrt(x.shape[1]), size=(x.shape[1],48))
             a = rng.uniform(-1,1,48)
@@ -111,7 +136,9 @@ def run(blocks):
         for block in test:
             z = standard(block["x"])
             fits = {"persistence":np.zeros(len(z)), "repeat_last_increment":block["x"][:,4],
-                    "ridge":linear(z)}
+                    "ridge":linear(z[:, bed])}
+            if surface:
+                fits["ridge_with_prior_surface"] = augmented(z)
             fits.update({f"tanh_features_seed_{seed}": predictor(featurize(z))
                          for seed, featurize, predictor in extras})
             reports.append({"case":block["case"], "held_out_configuration_family":group,
@@ -125,11 +152,14 @@ def run(blocks):
 def main():
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--cache",type=Path,default=Path("build/future-dambreak"))
-    ap.add_argument("--out",type=Path,default=Path(__file__).resolve().parent.parent/"logs/future_work/dambreak.json")
+    ap.add_argument("--out", type=Path)
+    ap.add_argument("--surface", action="store_true", help="compare ridge with and without prior water surface")
     args = ap.parse_args()
-    blocks, checks, manifest = load(args.cache)
-    maps = run(blocks)
-    assert len(maps) == 12 and len({(m["case"],m["target_event"]) for m in maps}) == 12
+    blocks, checks, manifest = load(args.cache, args.surface)
+    maps = run(blocks, args.surface)
+    expected = 11 if args.surface else 12
+    if len(maps) != expected or len({(m["case"], m["target_event"]) for m in maps}) != expected:
+        raise ValueError("unexpected number of unique case-event pairs")
     summary = {method:{metric:float(np.mean([m["scores"][method][metric] for m in maps]))
                        for metric in ("rmse_mm","mae_mm","bias_mm")}
                for method in maps[0]["scores"]}
@@ -142,7 +172,13 @@ def main():
               "train_seeds":SEEDS, "equal_map_mean_scores":summary, "per_map":maps,
               "grid_checks":checks,"source":manifest,
               "script_sha256":hashlib.sha256(Path(__file__).read_bytes()).hexdigest()}
-    args.out.write_text(json.dumps(record,indent=2)+"\n",encoding="utf-8")
+    if args.surface:
+        record["features"].append("prior_event_surface_nearest_1.5s_mm")
+        record["omitted"] = "O4 event 3 lacks the event 2 surface in the pinned ZIP"
+        record["train_seeds"] = []
+    filename = "surface.json" if args.surface else "dambreak.json"
+    out = args.out or Path(__file__).resolve().parents[1]/"logs/future_work"/filename
+    out.write_text(json.dumps(record,indent=2,allow_nan=False)+"\n",encoding="utf-8")
     print(json.dumps(summary,indent=2))
 
 

@@ -1,4 +1,4 @@
-"""Fetch only named CC-BY bed-survey HDF5 members from pinned public ZIPs."""
+"""Fetch selected CC-BY bed and water-surface HDF5 members from pinned public ZIPs."""
 from __future__ import annotations
 
 import argparse
@@ -70,7 +70,7 @@ class RangeZip(io.RawIOBase):
                     data = r.read(amount+1)
                 if len(data) != amount:
                     if attempt:
-                        raise OSError("truncated or oversized response")
+                        raise EOFError("truncated or oversized response")
                     time.sleep(1)
                     continue
                 break
@@ -86,10 +86,20 @@ class RangeZip(io.RawIOBase):
     def prefetch(self, a, stop):
         stop = min(stop, self.size)
         chunk = 786432
-        self.window = (a, b"".join(self.get(lo,min(stop,lo+chunk)) for lo in range(a,stop,chunk)))
+
+        def read_chunk(lo, hi):
+            try:
+                return self.get(lo, hi)
+            except EOFError:
+                if hi-lo < 65536:
+                    raise
+                mid = (lo+hi)//2
+                return read_chunk(lo, mid) + read_chunk(mid, hi)
+
+        self.window = (a, b"".join(read_chunk(lo, min(stop, lo+chunk)) for lo in range(a, stop, chunk)))
 
 
-def fetch(cache, cases, list_only=False):
+def fetch(cache, cases, list_only=False, surface=False):
     members = {}
     cache.mkdir(parents=True, exist_ok=True)
     for case in cases:
@@ -105,6 +115,19 @@ def fetch(cache, cases, list_only=False):
                 if name in chosen:
                     raise ValueError(f"duplicate survey filename in {case}: {name}")
                 chosen[name] = info
+            if surface:
+                # A fixed time shared across all cases, chosen before fitting.
+                for event in (1, 2):
+                    if case == 'O4' and event == 2:  # no water2 directory in v2
+                        continue
+                    frames = {}
+                    for info in z.infolist():
+                        m = re.fullmatch(rf"{case}/water{event}_h5/wse_t(\d+)_(\d+)\.h5", info.filename)
+                        if m:
+                            frames[float(".".join(m.groups()))] = info
+                    if not frames or min(abs(t - 1.5) for t in frames) > 0.05:
+                        raise ValueError(f"No frame within 50 ms for {case} event {event}")
+                    chosen[f"surface{event}.h5"] = frames[min(frames, key=lambda t: abs(t - 1.5))]
             if "offset.h5" not in chosen or len(chosen) < 4:
                 raise ValueError(f"not enough bed snapshots in {case}")
             members[case] = {}
@@ -135,5 +158,6 @@ if __name__ == "__main__":
     p.add_argument("--cache", type=Path, default=Path("build/future-dambreak"))
     p.add_argument("--cases", nargs="+", choices=list(CASES), default=list(CASES))
     p.add_argument("--list-only", action="store_true")
+    p.add_argument("--surface", action="store_true", help="include the frames nearest 1.5 s")
     a = p.parse_args()
-    fetch(a.cache, a.cases, a.list_only)
+    fetch(a.cache, a.cases, a.list_only, a.surface)

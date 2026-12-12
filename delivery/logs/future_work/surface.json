@@ -1,0 +1,802 @@
+{
+  "scope": "conditional next-event bed increment from measured previous maps; no PDE coefficient fit",
+  "physics_observation_gate": "no co-timed depth-averaged u,v and evolving B during the transient",
+  "features": [
+    "x_mm",
+    "y_mm",
+    "initial_offset_mm",
+    "previous_cumulative_change_from_measured_sand0_mm",
+    "previous_increment_mm",
+    "event_index",
+    "prior_event_surface_nearest_1.5s_mm"
+  ],
+  "split": "whole C/O/P configuration-code family held out; no held-out case samples or labels enter the fit",
+  "units": "millimetres",
+  "h5py": "3.13.0",
+  "numpy": "1.26.4",
+  "train_seeds": [],
+  "equal_map_mean_scores": {
+    "persistence": {
+      "rmse_mm": 4.336662593045284,
+      "mae_mm": 3.0730288133167547,
+      "bias_mm": -0.555366227452612
+    },
+    "repeat_last_increment": {
+      "rmse_mm": 6.292147941846173,
+      "mae_mm": 4.713745993535262,
+      "bias_mm": -0.23966754887475739
+    },
+    "ridge": {
+      "rmse_mm": 4.231013167264088,
+      "mae_mm": 2.9900972893054227,
+      "bias_mm": 0.12411124230597034
+    },
+    "ridge_with_prior_surface": {
+      "rmse_mm": 4.240202980911909,
+      "mae_mm": 3.0056507770068666,
+      "bias_mm": 0.1927472397210857
+    }
+  },
+  "per_map": [
+    {
+      "case": "P1",
+      "held_out_configuration_family": "central_pier",
+      "trained_cases": [
+        "C2",
+        "C4",
+        "O2",
+        "O4"
+      ],
+      "from_event": 1,
+      "target_event": 2,
+      "sites": 2582,
+      "omitted_after_observation": 0,
+      "scores": {
+        "persistence": {
+          "rmse_mm": 5.2659268410925595,
+          "mae_mm": 3.637869327501808,
+          "bias_mm": -0.5113744334265942
+        },
+        "repeat_last_increment": {
+          "rmse_mm": 6.332500708737754,
+          "mae_mm": 4.879826387679299,
+          "bias_mm": 0.25847685511331375
+        },
+        "ridge": {
+          "rmse_mm": 5.1709023580302835,
+          "mae_mm": 3.6625316263076932,
+          "bias_mm": 0.16151991969976215
+        },
+        "ridge_with_prior_surface": {
+          "rmse_mm": 5.082709357960897,
+          "mae_mm": 3.5540550818743943,
+          "bias_mm": 0.16201818990380346
+        }
+      }
+    },
+    {
+      "case": "P1",
+      "held_out_configuration_family": "central_pier",
+      "trained_cases": [
+        "C2",
+        "C4",
+        "O2",
+        "O4"
+      ],
+      "from_event": 2,
+      "target_event": 3,
+      "sites": 2570,
+      "omitted_after_observation": 0,
+      "scores": {
+        "persistence": {
+          "rmse_mm": 3.9140554898620112,
+          "mae_mm": 2.8779866037254562,
+          "bias_mm": -0.6437980433666016
+        },
+        "repeat_last_increment": {
+          "rmse_mm": 5.326239053736749,
+          "mae_mm": 4.173014523547602,
+          "bias_mm": -0.04968757210097916
+        },
+        "ridge": {
+          "rmse_mm": 3.708247514975984,
+          "mae_mm": 2.6709426403627683,
+          "bias_mm": 0.2152789135930318
+        },
+        "ridge_with_prior_surface": {
+          "rmse_mm": 3.4706346149540344,
+          "mae_mm": 2.505384971277488,
+          "bias_mm": 0.2372674280565575
+        }
+      }
+    },
+    {
+      "case": "P2",
+      "held_out_configuration_family": "central_pier",
+      "trained_cases": [
+        "C2",
+        "C4",
+        "O2",
+        "O4"
+      ],
+      "from_event": 1,
+      "target_event": 2,
+      "sites": 2569,
+      "omitted_after_observation": 0,
+      "scores": {
+        "persistence": {
+          "rmse_mm": 4.153273613780775,
+          "mae_mm": 2.99080720967307,
+          "bias_mm": -0.6254559911088129
+        },
+        "repeat_last_increment": {
+          "rmse_mm": 6.10890114152937,
+          "mae_mm": 4.632181062949398,
+          "bias_mm": 0.7561930787048337
+        },
+        "ridge": {
+          "rmse_mm": 3.9161876453236957,
+          "mae_mm": 2.7946797944701323,
+          "bias_mm": 0.05119931931548104
+        },
+        "ridge_with_prior_surface": {
+          "rmse_mm": 3.8074084534734367,
+          "mae_mm": 2.7232196215935236,
+          "bias_mm": 0.0013822341116057732
+        }
+      }
+    },
+    {
+      "case": "P2",
+      "held_out_configuration_family": "central_pier",
+      "trained_cases": [
+        "C2",
+        "C4",
+        "O2",
+        "O4"
+      ],
+      "from_event": 2,
+      "target_event": 3,
+      "sites": 2553,
+      "omitted_after_observation": 0,
+      "scores": {
+        "persistence": {
+          "rmse_mm": 6.277142117031973,
+          "mae_mm": 4.049070839140141,
+          "bias_mm": -0.292948812590736
+        },
+        "repeat_last_increment": {
+          "rmse_mm": 5.126211425688534,
+          "mae_mm": 3.7990127395889925,
+          "bias_mm": 0.42306997622764825
+        },
+        "ridge": {
+          "rmse_mm": 6.0367485680525235,
+          "mae_mm": 3.903931526809508,
+          "bias_mm": 0.5246631491014478
+        },
+        "ridge_with_prior_surface": {
+          "rmse_mm": 5.758973295902379,
+          "mae_mm": 3.9792049930326847,
+          "bias_mm": -0.03808350589067118
+        }
+      }
+    },
+    {
+      "case": "C2",
+      "held_out_configuration_family": "rectangular_lateral",
+      "trained_cases": [
+        "O2",
+        "O4",
+        "P1",
+        "P2"
+      ],
+      "from_event": 1,
+      "target_event": 2,
+      "sites": 2412,
+      "omitted_after_observation": 5,
+      "scores": {
+        "persistence": {
+          "rmse_mm": 4.641316724747163,
+          "mae_mm": 3.5302725586544987,
+          "bias_mm": -0.8814072361095844
+        },
+        "repeat_last_increment": {
+          "rmse_mm": 7.37663147337593,
+          "mae_mm": 5.604830059379277,
+          "bias_mm": -0.36603283668364195
+        },
+        "ridge": {
+          "rmse_mm": 4.549636718403872,
+          "mae_mm": 3.277033274168719,
+          "bias_mm": -0.15761564741104536
+        },
+        "ridge_with_prior_surface": {
+          "rmse_mm": 5.025861045321032,
+          "mae_mm": 3.6591602335693505,
+          "bias_mm": -0.020502375836911196
+        }
+      }
+    },
+    {
+      "case": "C2",
+      "held_out_configuration_family": "rectangular_lateral",
+      "trained_cases": [
+        "O2",
+        "O4",
+        "P1",
+        "P2"
+      ],
+      "from_event": 2,
+      "target_event": 3,
+      "sites": 2411,
+      "omitted_after_observation": 1,
+      "scores": {
+        "persistence": {
+          "rmse_mm": 4.121110432704428,
+          "mae_mm": 2.813460959136738,
+          "bias_mm": -0.6223010418103607
+        },
+        "repeat_last_increment": {
+          "rmse_mm": 6.534613986048717,
+          "mae_mm": 4.882184954921971,
+          "bias_mm": 0.2633704859083417
+        },
+        "ridge": {
+          "rmse_mm": 4.032037419074924,
+          "mae_mm": 2.833796509628443,
+          "bias_mm": 0.11359747494957372
+        },
+        "ridge_with_prior_surface": {
+          "rmse_mm": 3.9956667654077327,
+          "mae_mm": 2.80870639500168,
+          "bias_mm": 0.6851941083535227
+        }
+      }
+    },
+    {
+      "case": "C4",
+      "held_out_configuration_family": "rectangular_lateral",
+      "trained_cases": [
+        "O2",
+        "O4",
+        "P1",
+        "P2"
+      ],
+      "from_event": 1,
+      "target_event": 2,
+      "sites": 1987,
+      "omitted_after_observation": 1,
+      "scores": {
+        "persistence": {
+          "rmse_mm": 2.991254662874816,
+          "mae_mm": 2.0763170031740317,
+          "bias_mm": -0.08057267170156837
+        },
+        "repeat_last_increment": {
+          "rmse_mm": 5.951596363442688,
+          "mae_mm": 4.275805468119238,
+          "bias_mm": -0.8183610804678882
+        },
+        "ridge": {
+          "rmse_mm": 2.9198595840804877,
+          "mae_mm": 2.0254565920683056,
+          "bias_mm": 0.4091390539600199
+        },
+        "ridge_with_prior_surface": {
+          "rmse_mm": 2.9781292493299176,
+          "mae_mm": 2.119696951081856,
+          "bias_mm": 0.5730312175992048
+        }
+      }
+    },
+    {
+      "case": "C4",
+      "held_out_configuration_family": "rectangular_lateral",
+      "trained_cases": [
+        "O2",
+        "O4",
+        "P1",
+        "P2"
+      ],
+      "from_event": 2,
+      "target_event": 3,
+      "sites": 1990,
+      "omitted_after_observation": 0,
+      "scores": {
+        "persistence": {
+          "rmse_mm": 3.1894140431603715,
+          "mae_mm": 2.264641439257086,
+          "bias_mm": -0.9938050700912879
+        },
+        "repeat_last_increment": {
+          "rmse_mm": 4.225369155394152,
+          "mae_mm": 2.9472449977600017,
+          "bias_mm": -0.9228512193162084
+        },
+        "ridge": {
+          "rmse_mm": 2.838080659646566,
+          "mae_mm": 1.9899288754221134,
+          "bias_mm": -0.405330970332174
+        },
+        "ridge_with_prior_surface": {
+          "rmse_mm": 3.3130430059458673,
+          "mae_mm": 2.124156397828657,
+          "bias_mm": 0.41057655118968844
+        }
+      }
+    },
+    {
+      "case": "O2",
+      "held_out_configuration_family": "rounded_lateral",
+      "trained_cases": [
+        "C2",
+        "C4",
+        "P1",
+        "P2"
+      ],
+      "from_event": 1,
+      "target_event": 2,
+      "sites": 2464,
+      "omitted_after_observation": 1,
+      "scores": {
+        "persistence": {
+          "rmse_mm": 6.526254340721107,
+          "mae_mm": 4.60245977324239,
+          "bias_mm": 0.0948802098408597
+        },
+        "repeat_last_increment": {
+          "rmse_mm": 10.62930692301868,
+          "mae_mm": 8.092437490135707,
+          "bias_mm": -0.6305081416200518
+        },
+        "ridge": {
+          "rmse_mm": 6.161983292742194,
+          "mae_mm": 4.145091343861162,
+          "bias_mm": 0.6172709891894497
+        },
+        "ridge_with_prior_surface": {
+          "rmse_mm": 6.074832442930683,
+          "mae_mm": 4.157537594643007,
+          "bias_mm": 0.4718909237643504
+        }
+      }
+    },
+    {
+      "case": "O2",
+      "held_out_configuration_family": "rounded_lateral",
+      "trained_cases": [
+        "C2",
+        "C4",
+        "P1",
+        "P2"
+      ],
+      "from_event": 2,
+      "target_event": 3,
+      "sites": 2421,
+      "omitted_after_observation": 1,
+      "scores": {
+        "persistence": {
+          "rmse_mm": 2.664335955271033,
+          "mae_mm": 1.9935916084370173,
+          "bias_mm": -0.7624450812749439
+        },
+        "repeat_last_increment": {
+          "rmse_mm": 6.447386045609128,
+          "mae_mm": 4.785355362505962,
+          "bias_mm": -0.510293024037656
+        },
+        "ridge": {
+          "rmse_mm": 3.016664001066039,
+          "mae_mm": 2.330801032526175,
+          "bias_mm": 0.08391268835053148
+        },
+        "ridge_with_prior_surface": {
+          "rmse_mm": 3.1576742248474217,
+          "mae_mm": 2.3957359121196586,
+          "bias_mm": 0.1121544851141994
+        }
+      }
+    },
+    {
+      "case": "O4",
+      "held_out_configuration_family": "rounded_lateral",
+      "trained_cases": [
+        "C2",
+        "C4",
+        "P1",
+        "P2"
+      ],
+      "from_event": 1,
+      "target_event": 2,
+      "sites": 2336,
+      "omitted_after_observation": 0,
+      "scores": {
+        "persistence": {
+          "rmse_mm": 3.959204302251876,
+          "mae_mm": 2.966839624542058,
+          "bias_mm": -0.7898003303391011
+        },
+        "repeat_last_increment": {
+          "rmse_mm": 5.154871083726202,
+          "mae_mm": 3.7793128823004385,
+          "bias_mm": -1.039719559350043
+        },
+        "ridge": {
+          "rmse_mm": 4.190797078508397,
+          "mae_mm": 3.256876966734627,
+          "bias_mm": -0.24841122505040442
+        },
+        "ridge_with_prior_surface": {
+          "rmse_mm": 3.9773003339576056,
+          "mae_mm": 3.035300395053236,
+          "bias_mm": -0.4747096194334074
+        }
+      }
+    }
+  ],
+  "grid_checks": {
+    "C2": {
+      "grid_shape": [
+        293,
+        679
+      ],
+      "matched_full_grids": true,
+      "stride": 6,
+      "sand0_max_abs_mm": 38.500335693359375
+    },
+    "C4": {
+      "grid_shape": [
+        293,
+        679
+      ],
+      "matched_full_grids": true,
+      "stride": 6,
+      "sand0_max_abs_mm": 26.51324462890625
+    },
+    "O2": {
+      "grid_shape": [
+        293,
+        679
+      ],
+      "matched_full_grids": true,
+      "stride": 6,
+      "sand0_max_abs_mm": 27.790264129638672
+    },
+    "O4": {
+      "grid_shape": [
+        293,
+        679
+      ],
+      "matched_full_grids": true,
+      "stride": 6,
+      "sand0_max_abs_mm": 36.77558898925781
+    },
+    "P1": {
+      "grid_shape": [
+        293,
+        679
+      ],
+      "matched_full_grids": true,
+      "stride": 6,
+      "sand0_max_abs_mm": 11.300838470458984
+    },
+    "P2": {
+      "grid_shape": [
+        293,
+        679
+      ],
+      "matched_full_grids": true,
+      "stride": 6,
+      "sand0_max_abs_mm": 18.57773208618164
+    }
+  },
+  "source": {
+    "record": "https://zenodo.org/api/records/17777387",
+    "doi": "10.5281/zenodo.17777387",
+    "license": "CC-BY-4.0",
+    "members": {
+      "C2": {
+        "offset.h5": {
+          "zip_member": "C2/offset.h5",
+          "crc32": "dba827e8",
+          "compressed_bytes": 747413,
+          "uncompressed_bytes": 7961976,
+          "sha256": "9b3c194aa2ee6eaaf62a254b3e424be0c64af9e3e1a9d10387d818fbee07a732"
+        },
+        "sand0.h5": {
+          "zip_member": "C2/sand0.h5",
+          "crc32": "3e173be7",
+          "compressed_bytes": 298476,
+          "uncompressed_bytes": 2389412,
+          "sha256": "06e57f240a551bef3e81fb78e4a5ffbc89af37704386a2d553c7e1025d17eceb"
+        },
+        "sand1.h5": {
+          "zip_member": "C2/sand1.h5",
+          "crc32": "414b5e64",
+          "compressed_bytes": 696604,
+          "uncompressed_bytes": 3185200,
+          "sha256": "6dd2f8921c787df35cdf9f0a5cb79329346741920732b2ed48a96d90aae64227"
+        },
+        "sand2.h5": {
+          "zip_member": "C2/sand2.h5",
+          "crc32": "60cc0e07",
+          "compressed_bytes": 691134,
+          "uncompressed_bytes": 3185200,
+          "sha256": "dcd39bc1f9c5d635c96679c4fbbf57698380378afbe71e835a2921427553db2d"
+        },
+        "sand3.h5": {
+          "zip_member": "C2/sand3.h5",
+          "crc32": "5d3731d3",
+          "compressed_bytes": 693310,
+          "uncompressed_bytes": 3185200,
+          "sha256": "4983727ced2d52e3ba65f1bad25c3af5b79dbbd8f59b7abb7e5b9663e7c7704a"
+        },
+        "surface1.h5": {
+          "zip_member": "C2/water1_h5/wse_t1_502525.h5",
+          "crc32": "af3573fa",
+          "compressed_bytes": 702330,
+          "uncompressed_bytes": 3185200,
+          "sha256": "befcd56aab95d0293d071d8146709e5ae7f77aff3d01ad076f0b7a5154a82ca4"
+        },
+        "surface2.h5": {
+          "zip_member": "C2/water2_h5/wse_t1_503674.h5",
+          "crc32": "b2783497",
+          "compressed_bytes": 694263,
+          "uncompressed_bytes": 3185200,
+          "sha256": "ca1ed7358a140b2ad2b17ef5a1e19f8e3d8cb03389cf2bfb2691b29124b6cabf"
+        }
+      },
+      "C4": {
+        "offset.h5": {
+          "zip_member": "C4/offset.h5",
+          "crc32": "74cee25d",
+          "compressed_bytes": 684159,
+          "uncompressed_bytes": 7961976,
+          "sha256": "6c2f300058fd1435e74596526020b60b4abc924d8b7f4747bc795825d05d10fd"
+        },
+        "sand0.h5": {
+          "zip_member": "C4/sand0.h5",
+          "crc32": "5493408b",
+          "compressed_bytes": 250652,
+          "uncompressed_bytes": 2389412,
+          "sha256": "2a407456808966623467d9c091df7f86af73ec21d9717de31ff07b0594ef5d2e"
+        },
+        "sand1.h5": {
+          "zip_member": "C4/sand1.h5",
+          "crc32": "28201fbb",
+          "compressed_bytes": 578740,
+          "uncompressed_bytes": 3185200,
+          "sha256": "50b0ddd20b955fd867dd670cb2d0f5ba21d5a4b1ea5bee35195413a27686f991"
+        },
+        "sand2.h5": {
+          "zip_member": "C4/sand2.h5",
+          "crc32": "b307e308",
+          "compressed_bytes": 578279,
+          "uncompressed_bytes": 3185200,
+          "sha256": "3e20fd0808699019b7afe40ff30ee431dc6092e8aa9a02cf546fcac74cf8687e"
+        },
+        "sand3.h5": {
+          "zip_member": "C4/sand3.h5",
+          "crc32": "e506ecd9",
+          "compressed_bytes": 578106,
+          "uncompressed_bytes": 3185200,
+          "sha256": "45664bee80913f9f81a50c35689684f8b9abbce40940701a8cc7e7c1b472a8e9"
+        },
+        "surface1.h5": {
+          "zip_member": "C4/water1_h5/wse_t1_500074.h5",
+          "crc32": "81e5a383",
+          "compressed_bytes": 581065,
+          "uncompressed_bytes": 3185200,
+          "sha256": "bc4b2f39aaec675d26611c571bb43b2db63688bc44d364916143c23e93d55ee3"
+        },
+        "surface2.h5": {
+          "zip_member": "C4/water2_h5/wse_t1_502764.h5",
+          "crc32": "98df9d22",
+          "compressed_bytes": 583340,
+          "uncompressed_bytes": 3185200,
+          "sha256": "02ffa47233c4c364212ed94156d5c2268111fb36079b1d46083f20243dc17f8d"
+        }
+      },
+      "O2": {
+        "offset.h5": {
+          "zip_member": "O2/offset.h5",
+          "crc32": "9653997e",
+          "compressed_bytes": 738137,
+          "uncompressed_bytes": 7961976,
+          "sha256": "e4ee94997f2c1fe711f5a4f2296686f15d422756377969c27429dfe25f209a83"
+        },
+        "sand0.h5": {
+          "zip_member": "O2/sand0.h5",
+          "crc32": "75df2622",
+          "compressed_bytes": 302556,
+          "uncompressed_bytes": 2389412,
+          "sha256": "cf7033afb442563380c83342e096a20299609eccb0ac1901fc3b2b85dec29210"
+        },
+        "sand1.h5": {
+          "zip_member": "O2/sand1.h5",
+          "crc32": "6a2f289c",
+          "compressed_bytes": 713940,
+          "uncompressed_bytes": 3185200,
+          "sha256": "5dfe89680134e5ff1ec1dbdb5f038a1d546ca99e062c3bc7d0f51c3a22d66657"
+        },
+        "sand2.h5": {
+          "zip_member": "O2/sand2.h5",
+          "crc32": "750524cb",
+          "compressed_bytes": 709723,
+          "uncompressed_bytes": 3185200,
+          "sha256": "07efb35d96eb26803f7813c8993d36e772ac3a3533aa59339831c2dd6c834c30"
+        },
+        "sand3.h5": {
+          "zip_member": "O2/sand3.h5",
+          "crc32": "bc117d10",
+          "compressed_bytes": 709166,
+          "uncompressed_bytes": 3185200,
+          "sha256": "8da8f2544c96bd8003a17eeb6c324628b5b745ab9c70e64d2b9ec0e9d3b1ae6a"
+        },
+        "surface1.h5": {
+          "zip_member": "O2/water1_h5/wse_t1_506366.h5",
+          "crc32": "d0f0b4c7",
+          "compressed_bytes": 714394,
+          "uncompressed_bytes": 3185200,
+          "sha256": "c2ae8be00d50897bccc7dba34d7b33d6280aed12056b25d6f572cd76485b84d5"
+        },
+        "surface2.h5": {
+          "zip_member": "O2/water2_h5/wse_t1_502075.h5",
+          "crc32": "92f54be7",
+          "compressed_bytes": 703547,
+          "uncompressed_bytes": 3185200,
+          "sha256": "9eb0ee6e3ef554208da02b3cd2d24b7963b8b07a1056f75e5f39bb3439d6d90d"
+        }
+      },
+      "O4": {
+        "offset.h5": {
+          "zip_member": "O4/offset.h5",
+          "crc32": "fd78d393",
+          "compressed_bytes": 724427,
+          "uncompressed_bytes": 7961976,
+          "sha256": "3c4ceeafa5b4d6a6003450076246c48a73ec41428a7d97ad8e95c22b4bcb3b1b"
+        },
+        "sand0.h5": {
+          "zip_member": "O4/sand0.h5",
+          "crc32": "f1e7ba79",
+          "compressed_bytes": 289671,
+          "uncompressed_bytes": 2389412,
+          "sha256": "7d76ab9c5856ec85f0c192ea817a32b47168f166e7ef6ee1edd38140a413ca0f"
+        },
+        "sand1.h5": {
+          "zip_member": "O4/sand1.h5",
+          "crc32": "5677fdb0",
+          "compressed_bytes": 673180,
+          "uncompressed_bytes": 3185200,
+          "sha256": "1f585849cc1fe969bbbc32eea698cb3b1da38a718db654c82cfce6217c241587"
+        },
+        "sand2.h5": {
+          "zip_member": "O4/sand2.h5",
+          "crc32": "a6a4aecc",
+          "compressed_bytes": 676086,
+          "uncompressed_bytes": 3185200,
+          "sha256": "9c8caf658a35451843b8e0448372a046ca4fc033bb1e7692d0408436ffc7befa"
+        },
+        "sand3.h5": {
+          "zip_member": "O4/sand3.h5",
+          "crc32": "b8d3dd55",
+          "compressed_bytes": 670477,
+          "uncompressed_bytes": 3185200,
+          "sha256": "2875fc41302ff181bbab2d0936b3dba49c7179365baa2fba0e8e5139e5b941ac"
+        },
+        "surface1.h5": {
+          "zip_member": "O4/water1_h5/wse_t1_501758.h5",
+          "crc32": "c2eb55de",
+          "compressed_bytes": 676843,
+          "uncompressed_bytes": 3185200,
+          "sha256": "e75c9b92b9829537753e1e0b27ac06d1252e93410a469ba3d836e886a5417616"
+        }
+      },
+      "P1": {
+        "offset.h5": {
+          "zip_member": "P1/offset.h5",
+          "crc32": "d79072a7",
+          "compressed_bytes": 770886,
+          "uncompressed_bytes": 7961976,
+          "sha256": "ee94876c402e099e5697b7341a11b0158f82f91bc4d69b4dad6ad4df527d8b8d"
+        },
+        "sand0.h5": {
+          "zip_member": "P1/sand0.h5",
+          "crc32": "abcd35b8",
+          "compressed_bytes": 320119,
+          "uncompressed_bytes": 2389412,
+          "sha256": "abfe2154261d17ad30a5cbe0146ca41d22bdf9e4d89a2ecd574753e3b74a6665"
+        },
+        "sand1.h5": {
+          "zip_member": "P1/sand1.h5",
+          "crc32": "df3e8c01",
+          "compressed_bytes": 753504,
+          "uncompressed_bytes": 3185200,
+          "sha256": "8e7d1ee1b7f5773a313497891f0855cd2d200a803cd5fa6437afd18d552716bb"
+        },
+        "sand2.h5": {
+          "zip_member": "P1/sand2.h5",
+          "crc32": "c29b993e",
+          "compressed_bytes": 751419,
+          "uncompressed_bytes": 3185200,
+          "sha256": "d124b5fe67a8a7ecc55e35830270ab6da6f98198974ca9e28246136e0920d1f3"
+        },
+        "sand3.h5": {
+          "zip_member": "P1/sand3.h5",
+          "crc32": "deeeb562",
+          "compressed_bytes": 747056,
+          "uncompressed_bytes": 3185200,
+          "sha256": "52ddfcbe98c910405cabc60cfab51753a975828bcb64221b75eba30e2929a711"
+        },
+        "surface1.h5": {
+          "zip_member": "P1/water1_h5/wse_t1_499963.h5",
+          "crc32": "4a3ee474",
+          "compressed_bytes": 752744,
+          "uncompressed_bytes": 3185200,
+          "sha256": "246efbca77e01b82eaab8225210c6cf38b41df5845742a43068d02d6c5b32483"
+        },
+        "surface2.h5": {
+          "zip_member": "P1/water2_h5/wse_t1_503678.h5",
+          "crc32": "71dbe916",
+          "compressed_bytes": 744136,
+          "uncompressed_bytes": 3185200,
+          "sha256": "b7d819792447cafe411002171af4e783d1180df3c2d46e79bfb65e20eb8bbf5d"
+        }
+      },
+      "P2": {
+        "offset.h5": {
+          "zip_member": "P2/offset.h5",
+          "crc32": "f10e4147",
+          "compressed_bytes": 777198,
+          "uncompressed_bytes": 7961976,
+          "sha256": "e98766969a0dc7a17826cb0906506baf3f4cf0c681da1b171a56b85d09a95770"
+        },
+        "sand0.h5": {
+          "zip_member": "P2/sand0.h5",
+          "crc32": "3892d5ff",
+          "compressed_bytes": 319085,
+          "uncompressed_bytes": 2389412,
+          "sha256": "612a9f23af96a049999fccb73e22ec93b7d98ec4e8daf784a2dcafb4db482aa6"
+        },
+        "sand1.h5": {
+          "zip_member": "P2/sand1.h5",
+          "crc32": "d6679d4d",
+          "compressed_bytes": 750015,
+          "uncompressed_bytes": 3185200,
+          "sha256": "fd1fbd34ade6ef103e9c70e161aa0fd3a4f4ba0bc16e790fdab80ff35bf474ab"
+        },
+        "sand2.h5": {
+          "zip_member": "P2/sand2.h5",
+          "crc32": "2868bf82",
+          "compressed_bytes": 747562,
+          "uncompressed_bytes": 3185200,
+          "sha256": "5e2341f49149f24702df8f424ffec4f98856332f0029b2ef1470b4ad8018fe22"
+        },
+        "sand3.h5": {
+          "zip_member": "P2/sand3.h5",
+          "crc32": "fcaa32a4",
+          "compressed_bytes": 744902,
+          "uncompressed_bytes": 3185200,
+          "sha256": "f8f1d5d96abde7b32f1979d5c2d5072bee1424424220da8d48f465aecb40984d"
+        },
+        "surface1.h5": {
+          "zip_member": "P2/water1_h5/wse_t1_499628.h5",
+          "crc32": "8c19a9ac",
+          "compressed_bytes": 750122,
+          "uncompressed_bytes": 3185200,
+          "sha256": "1c3d4ad3161a8fa94e8f29d93b3325439100211ddb94a00f981bc23830235f2a"
+        },
+        "surface2.h5": {
+          "zip_member": "P2/water2_h5/wse_t1_503416.h5",
+          "crc32": "19b86195",
+          "compressed_bytes": 736595,
+          "uncompressed_bytes": 3185200,
+          "sha256": "c38484f735030e46aaba4c72e1507d1ccacfee2d826a338ec1386b9cb1799d13"
+        }
+      }
+    }
+  },
+  "script_sha256": "267b2bc105ecacc77752b5dad59028ede0660348c2672080132b77c75566c4bf",
+  "omitted": "O4 event 3 lacks the event 2 surface in the pinned ZIP"
+}

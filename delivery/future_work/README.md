@@ -1,5 +1,7 @@
 # Follow-up research and PDE generator
 
+[Section 5.3 follow-up with measured inlet forcing, Kinect surface maps, higher resonances and a wet dam break](continuation.md) | [Experimental figure](../../draft/figures/planar/measured_followup.png)
+
 The generator emits **two named, manually parameterized (2+1)D SVE
 templates**, not a learned PDE. The common affine generator kernel and a
 flat-bed linear stability result are exact. The active bounded scheme and
