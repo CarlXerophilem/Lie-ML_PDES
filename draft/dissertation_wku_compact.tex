@@ -1,6 +1,7 @@
 % Compact WKU Undergraduate Dissertation (MATH 4890), 27 November 2026.
 % Format: 12pt single spacing, WKU margins, Roman front matter, Arabic body, author-supplied signature.
 % Prose in black; key equations highlighted with \keyeq; numbers imported from figures/planar/numbers.tex.
+\pdfminorversion=7
 \documentclass[12pt,a4paper,oneside]{report}
 \usepackage[T1]{fontenc}
 \usepackage[utf8]{inputenc}
@@ -22,8 +23,8 @@
 \usepackage{hyperref,bookmark}
 \usepackage{fancyhdr,titlesec,caption,placeins}
 \definecolor{ink}{HTML}{263B5E}
-\definecolor{teal}{HTML}{087F8C}
-\definecolor{warm}{HTML}{B65528}
+\definecolor{teal}{HTML}{006D76}
+\definecolor{warm}{HTML}{A3471C}
 \definecolor{keyred}{HTML}{AB2634}
 \definecolor{authorblue}{HTML}{1748A4}
 \newcommand{\keyeq}[1]{\textcolor{keyred}{#1}}
@@ -37,7 +38,7 @@
 \titleformat{\subsection}{\normalfont\normalsize\bfseries}{\thesubsection.}{.6em}{}
 \titlespacing*{\section}{0pt}{10pt plus 2pt}{4pt}
 \titlespacing*{\subsection}{0pt}{9pt plus 2pt}{3pt}
-\captionsetup{font=small,labelfont=bf,skip=4pt}
+\captionsetup{font=small,labelfont={bf,color=ink},skip=5pt,singlelinecheck=false}
 \setlength{\textfloatsep}{11pt plus 2pt minus 2pt}
 \setlength{\intextsep}{10pt plus 2pt minus 2pt}
 \renewcommand{\topfraction}{.9}
@@ -109,33 +110,32 @@
 \pagenumbering{Roman}
 \begin{titlepage}
 \thispagestyle{plain}
-\noindent\IfFileExists{wku_programme_header.pdf}{\includegraphics[width=\textwidth]{wku_programme_header.pdf}}{\textbf{Programme in Mathematical Sciences}\par\smallskip\hrule}
-\bigskip\bigskip\bigskip\bigskip
+\vspace*{0pt}
+\noindent\includegraphics[width=\textwidth]{wku_programme_header.pdf}\par
+\vspace{81pt}
+\centering
+{\fontsize{15}{19}\selectfont\bfseries
+College of Science, Mathematics and Technology\\[10pt]
+Wenzhou-Kean University\par}
 
-\begin{center}
-\textbf{College of Science, Mathematics and Technology}\par
-\bigskip
-\textbf{Wenzhou-Kean University}\par
-\bigskip\bigskip
-\IfFileExists{WKU.png}{\includegraphics[width=2.2055in,height=1.9055in]{WKU.png}}{\rule{0pt}{1.9055in}}\par
-\bigskip\bigskip\bigskip\bigskip
-{\bfseries Parameter-Dependent Lie Symmetries\par
-and Semi-Analytical Solutions\par
-of Nonlinear PDEs\par}
-\bigskip
-Saint--Venant--Exner Case Studies\par
-Undergraduate Dissertation (MATH 4890)
-\end{center}
+\vspace{25pt}
+\includegraphics[width=1.85in,height=1.60in]{WKU.png}\par
 
-\bigskip\bigskip
-\noindent\begin{minipage}{\textwidth}
-\raggedright
-\textbf{Student Name:} \underline{Yihong Xiao}\\[8pt]
-\textbf{Student ID:} \underline{1308225}\\[8pt]
-\textbf{Major:} \underline{Mathematical Sciences (Data Analytics Option)}\\[8pt]
-\textbf{Supervisor:} \underline{Dr.\ Puneet Rana}\\[8pt]
-\textbf{Date of Submission:} \underline{November 27, 2026}
-\end{minipage}
+\vspace{27pt}
+{\fontsize{16}{19}\selectfont\bfseries
+Parameter-Dependent Lie Symmetries and\\
+Semi-Analytical Solutions of Nonlinear PDEs\\
+Saint--Venant--Exner Case Studies\par}
+
+
+\vspace{94pt}
+\begin{tabular}{@{}p{126pt}@{}l@{}}
+\textbf{Student Name:} & \underline{\makebox[132pt][l]{Yihong Xiao}}\\[7pt]
+\textbf{Student ID:} & \underline{\makebox[132pt][l]{1308225}}\\[7pt]
+\textbf{Major:} & \underline{\makebox[252pt][l]{Mathematical Sciences (Data Analytics Option)}}\\[7pt]
+\textbf{Supervisor:} & \underline{\makebox[156pt][l]{Dr.\ Puneet Rana}}\\[7pt]
+\textbf{Date of Submission:} & \underline{\makebox[144pt][l]{November 27, 2026}}
+\end{tabular}
 \end{titlepage}
 \hypersetup{pageanchor=true}
 \setcounter{page}{2}
@@ -157,11 +157,13 @@ I, the undersigned, hereby declare that this submission is entirely my own work,
 \chapter*{Abstract}
 \addcontentsline{toc}{chapter}{Abstract}
 
-\noindent\textbf{Goal.} To understand how physical parameters govern the Lie point symmetries of coupled shallow-water and sediment-transport partial differential equations (PDEs), reduce them to ordinary differential equations (ODEs) on regular invariant charts, establish the existence and valid domains of exact or convergent series solutions, and clarify how noisy observations and machine learning integrate with an exact Lie-symmetry backbone.
+\noindent\textbf{Question.} When does changing a sediment transport law create a new Lie symmetry, and when does that symmetry yield a physically admissible flow? We study these questions for the Saint--Venant--Exner equations on wet, smooth domains.
 
-\medskip\noindent\textbf{Method.} After introducing Lie point symmetries for non-specialists, we audit coordinate compatibility among the $(1+1)$D Eulerian Saint--Venant--Exner (SVE) model $\mathcal E_1$, source scalar model $\mathcal E_P$, and compatible scalar $\mathcal E_L$. We classify parameter entry positions, reduce smooth point symmetries to finite affine determining matrices $M_i(m)$, and apply rank--nullity with real-power independence and exact specialization for all real $m\ge1$. Using a Grass-type bedload law and a downslope diffusion term, we formulate an idealized $(2+1)$D planar SVE model $\mathcal E_2$, reduce it under rotation and bed drift to $\Delta_c(r,H)H'=N(r,H)$, explain the frozen-bed unit-Froude crossing ($\mathrm{Fr}_r=1$), and prove Briot--Bouquet and Laurent solvability theorems. Supplementary benchmarks (Appendix~\ref{app:ml}) compare Chebyshev collocation against a crossing-exact neural remainder surrogate (\texttt{LNN-PINN}) forward and evaluate synthetic noisy inverse parameter estimation ($0\%$--$5\%$) and Lie equivariance.
+\medskip\noindent\textbf{One spatial dimension.} A change to material coordinates introduces an advection term in the fixed-station bed balance. We therefore distinguish the compatible scalar equation $\mathcal E_L$ from the published equation $\mathcal E_P$. For both equations and the Eulerian system $\mathcal E_1$, we reduce the smooth point-symmetry determining equations to finite matrices and classify their ranks for all real $m\ge1$. At $m=3$ a dilation increases the dimension of each algebra to five. Only $\mathcal E_P$ admits the additional boost $t\partial_\phi$ at $m=1$. There are no other rank drops. A shared bed-drift symmetry yields exact local profiles for $C^2$ velocity fluxes with $Q'(u_0)\ne0$.
 
-\medskip\noindent\textbf{Result.} Across all real $m\ge1$, rank--nullity proves symmetry jumps solely at $m=3$ (cubic scaling, $\dim\mathfrak g=5$ in $\mathcal E_1,\mathcal E_L,\mathcal E_P$) and, for $\mathcal E_P$ alone, at $m=1$ (Galilean boost $Y_6=t\partial_\phi$, absent from $\mathcal E_L$ and $\mathcal E_1$), with zero rank drop at $m=2$. Shared bed drift gives exact local profiles for $C^2$ velocity fluxes with $Q'(u_0)\ne0$. In the wet $(2+1)$D annular model, $\Delta_c=gH-V^2=0$ marks frozen-bed unit Froude number. At a compatible saddle ($\Delta_c=N=0$ and $\det\mathbf J_*<0$), exactly two local real-analytic depth profiles cross that level. On $\NumTestTuples$ held-out tuples ($r\in[0.85,2.0]$), 1D Chebyshev gives median sampled discrepancies of $\NumChebDiffMed$ in depth and $\NumChebZMed$ in bed elevation against a numerical ODE reference, outperforming forward \texttt{LNN-PINN} ($\NumLNNHMed$, $\NumLNNZMed$); device-dependent CPU timings are segregated in Appendix~\ref{app:ml}. The historical synthetic inverse comparison uses clean-reference normalization and scores at the fitted gauges; a separate check fits with observation-only normalization and scores at withheld midpoints. The radial representation preserves $SO(2)$ rotation invariance to roundoff. Overall, this dissertation establishes physically specified, conditionally proved, computationally checkable benchmark solution families, while corrected held-out outlet tests and a separate measured bed-map test do not support replacing classical controls with the tested nonlinear fits (Section~\ref{sec:future-work}).
+\medskip\noindent\textbf{Two spatial dimensions.} For an annulus with open boundaries, rotation and bed drift reduce the planar system $\mathcal E_2$ to $\Delta_c H'=N$. At the frozen-bed unit-Froude level $\Delta_c=gH-V^2=0$, a compatible saddle ($N=0$, $\det\mathbf J_*<0$) admits exactly two local real-analytic crossing profiles. We prove convergence using a Briot--Bouquet equation and construct a separate convergent Laurent branch for a cubic flux.
+
+\medskip\noindent\textbf{Numerical and experimental evidence.} On $\NumTestTuples$ held-out parameter tuples over $0.85\le r\le2$, Chebyshev collocation gave median sampled discrepancies of $\NumChebDiffMed$ in depth and $\NumChebZMed$ in bed elevation against the numerical ODE reference. The corresponding neural surrogate discrepancies were $\NumLNNHMed$ and $\NumLNNZMed$. For synthetic inverse estimation we distinguish fitted-gauge scores from tests at withheld midpoints. In separate flume experiments, the tested nonlinear predictors did not consistently improve on classical models for outlet mass or bed elevation. These measurements leave the local transport law undetermined.
 
 \medskip
 \noindent\textbf{Keywords:} Parameter-dependent Lie symmetries, rank--nullity stratification, Saint--Venant--Exner equations, Lagrangian bed reconstruction, unit-Froude crossing, Briot--Bouquet equations, Chebyshev collocation, physics-informed neural networks, inverse discovery, symmetry equivariance.
@@ -214,51 +216,21 @@ Motivated by laboratory and field morphodynamic studies---Lee mining-pit diffusi
 Figure~\ref{fig:workflow} summarizes our workflow: validate a compatible PDE chart, compute $\mathfrak g_\mu=\ker\mathscr D_\mu$ via rank--nullity stratification, construct regular invariant reductions without requiring full optimal-system catalogues, extract symbolic first integrals, apply Briot--Bouquet and Laurent solvability theorems, and approximate full-annulus profiles via Chebyshev collocation. Analytic bounds are local; global comparisons are sampled. Appendix~\ref{app:ml} compares a symmetry- and Taylor-constrained neural surrogate~\cite{arora2023,nagesh2025,tao2026} with Chebyshev collocation~\cite{trefethen} and evaluates synthetic noisy inverse estimation~\cite{hashimoto2018,hashimoto2026} and Lie equivariance~\cite{brandstetter2022mp,brandstetter2022lpsda,otto2025}. Section~\ref{sec:future-work} treats a separate wet-wall prototype and a local jump; general IBVPs and suspended load remain open.
 
 \begin{figure}[!ht]\centering
-\begin{tikzpicture}[
-  fbox/.style={draw=ink!75,fill=ink!4,rounded corners=2pt,align=center,inner sep=3.4pt,font=\scriptsize,minimum height=6.4mm},
-  dbox/.style={diamond,aspect=2.38,draw=teal!85!ink,fill=teal!6,align=center,inner sep=1.2pt,font=\scriptsize},
-  cbox/.style={fbox,draw=teal!85!ink,fill=teal!7},
-  ubox/.style={fbox,draw=warm!85!ink,fill=warm!5},
-  sbox/.style={fbox,draw=warm,fill=warm!6,dashed},
-  arrs/.style={-{Latex[length=1.6mm]},thick,ink},
-  lbl/.style={font=\tiny,inner sep=1.1pt,text=ink!85!black}]
-\node[fbox,text width=3.2cm] (pde) at (0,0) {\textbf{Compatible PDE}\\$\Delta_\mu(j^n U)=0$ on chart};
-\node[fbox,text width=3.4cm,right=5.5mm of pde] (lie) {\textbf{Determining kernel}\\$\mu\mapsto\mathfrak g_\mu=\ker\mathscr D_\mu$};
-\node[fbox,text width=3.3cm,right=5.5mm of lie] (ode) {\textbf{Regular invariant graph}\\Lift from $Q_X=0$; impose $\mathcal R_{\mathfrak h}(F)=0$};
-\draw[arrs] (pde)--(lie);
-\draw[arrs] (lie)--(ode);
-
-\node[cbox,text width=4.3cm,below=5mm of lie] (ord) {\textbf{Verified symbolic first integrals}\\$D_z\mathcal I=a\mathcal R_{\mathfrak h}\implies\mathcal I=I_0$ (when available)};
-\draw[arrs] (ode.south) |- (ord.east);
-
-\node[dbox,below=4.8mm of ord] (ex) {Exact solution\\established?};
-\draw[arrs] (ord)--(ex);
-
-\node[cbox,text width=3.3cm,left=7.5mm of ex] (closed) {\textbf{Exact profile \& domain}\\closed form / quadrature};
-\draw[arrs] (ex.west)--node[above,lbl]{Yes}(closed.east);
-
-\node[dbox,right=7.5mm of ex] (reg) {Regular/singular\\solvability test};
-\draw[arrs] (ex.east)--node[above,lbl]{No}(reg.west);
-
-\node[cbox,text width=3.2cm,below left=5.5mm and -5mm of reg] (tay) {\textbf{Convergent germ}\\Taylor / B--B / Laurent};
-\node[ubox,text width=2.8cm,below right=5.5mm and -3mm of reg] (unres) {\textbf{Record unresolved}\\no nonexistence claim};
-\draw[arrs] (reg.south west)--node[left,lbl]{Proved\ }(tay.north);
-\draw[warr] (reg.south east)--node[right,lbl]{\ Unresolved}(unres.north);
-
-\node[cbox,text width=4.1cm,below=5mm of tay,xshift=6mm] (class) {\textbf{Classical continuation \& Cheb.}\\extend germ on admissible chart};
-\draw[arrs] (tay.south) -- ([xshift=-6mm]class.north);
-
-\node[fbox,text width=4.5cm] (ver) at ($(ex |- class.south)+(0,-6.8mm)$) {\textbf{Domain \& error verification}\\$h,u>0$, sonic limits $\Delta_c\neq0$, tail bounds};
-\draw[arrs] (closed.south) |- (ver.west);
-\draw[arrs] (class.south) |- (ver.east);
-
-\node[cbox,text width=3.9cm,below left=5.2mm and 3mm of ver.south] (rec) {\textbf{Physical reconstruction}\\lift water $(h,\mathbf w)$ \& sediment bed $B$};
-\node[sbox,text width=4.0cm,below right=5.2mm and 3mm of ver.south] (ml) {\textbf{Supplementary ML benchmarks}\\App.~\ref{app:ml}: \texttt{LNN-PINN} \& inverse tests};
-\draw[arrs] ([xshift=-1.2cm]ver.south) |- ([yshift=1.8mm]rec.north) -- (rec.north);
-\draw[warr] ([xshift=1.2cm]ver.south) |- ([yshift=1.8mm]ml.north) -- (ml.north);
-\draw[arrs,dashed,bend right=12] (ml.west) to (rec.east);
+\begin{tikzpicture}[font=\small,
+ stage/.style={draw=ink!55,fill=ink!3,rounded corners=2pt,text width=12.5cm,align=left,inner sep=6pt},
+ route/.style={stage,text width=5.68cm,align=center,minimum height=1.65cm},
+ link/.style={-{Latex[length=2mm]},ink,thick}]
+\node[stage] (sym) {\textbf{\color{ink}1 \quad Specify the model and its domain}\\Fix the closure, parameters and data. Compute $\mathfrak g_\mu=\ker\mathscr D_\mu$.};
+\node[stage,below=5mm of sym] (red) {\textbf{\color{ink}2 \quad Reduce on a regular orbit}\\Check rank and transversality. Substitute the invariant graph into the PDE and integrate any verified first integrals.};
+\node[route,draw=teal,fill=teal!5,below=7mm of red.south west,anchor=north west] (a) {\textbf{\color{teal}Exact profile}\\Give the domain of the explicit solution or quadrature.};
+\node[route,draw=warm,fill=warm!5,below=7mm of red.south east,anchor=north east] (b) {\textbf{\color{warm}Local series}\\Prove convergence, then continue on the admissible branch.};
+\node[stage,below=7mm of a.south west,anchor=north west] (ver) {\textbf{\color{ink}3 \quad Reconstruct and test the fields}\\Check positivity, denominators and critical compatibility. Evaluate the original balances and distinguish bounds from sampled residuals.};
+\draw[link] (sym)--(red);
+\foreach \n in {a,b}{
+ \draw[link] (red.south -| \n)--(\n.north);
+ \draw[link] (\n.south)--(ver.north -| \n);}
 \end{tikzpicture}
-\caption[Unified semi-analytical workflow]{Unified semi-analytical workflow from parameter-dependent Lie reduction and symbolic first integrals to analytical solvability tests, classical spectral continuation, and water/sediment-bed reconstruction, paired with supplementary machine-learning benchmarks and synthetic inverse tests in Appendix~\ref{app:ml}.}
+\caption[From Lie reduction to reconstructed flow]{Two routes from a regular reduction to water and bed profiles. If neither route establishes a solution, the case remains open. Appendix~\ref{app:ml} compares approximations on the verified annular branch.}
 \label{fig:workflow}
 \end{figure}
 
@@ -982,7 +954,7 @@ where $q_r=|\mathbf w|^{m-1}(KV-GZ')$ is the radial bedload flux. Physically, $2
 \end{equation}
 Nonzero $C_1$ guarantees radial water discharge; sediment discharge is set separately by $C_3$ and $c$. Equation~\eqref{eq:DN} is used on the \emph{full concentric annulus} of Section~\ref{sec:phys-config} (illustrated on $r\in[0.62,1.38]$ in Figure~\ref{fig:bend}, and reconstructed globally in Cartesian coordinates $(u,v,h,B)$ on $r\in[0.85,2.0]$ in Figure~\ref{fig:recon-conservation}). For this throughflow reduction, the implemented symbolic search did not identify an elementary quadrature (\code{has_closed_quadrature = False}), motivating local series analysis and spectral continuation.
 
-\begin{figure}[!ht]\centering
+\begin{figure}[p]\centering
 % --- Inlined from figures/planar/fig_bend.tex ---
 \begin{tikzpicture}
   % Left: full 360-degree fixed concentric annulus (no arbitrary angular cutoff)
@@ -1029,11 +1001,11 @@ Nonzero $C_1$ guarantees radial water discharge; sediment discharge is set separ
 
     \node[font=\scriptsize, text=warm, anchor=north, fill=white, fill opacity=0.88, text opacity=1, inner sep=1pt]
       at ({0.5*(\Rin+\Rout)}, -0.11) {section $\theta{=}0$};
-    \node[font=\tiny, text=ink!85, anchor=north] at (0.0, {-\Rout-0.36})
+    \node[font=\scriptsize, text=ink!85, anchor=north] at (0.0, {-\Rout-0.36})
       {full annulus $r_{\rm in}<r<r_{\rm out}$ (orbits $R$, fluxes $V,q_r$)};
-    \node[font=\tiny, text=keyred, fill=white, fill opacity=0.88, text opacity=1, inner sep=1pt]
+    \node[font=\scriptsize, text=keyred, fill=white, fill opacity=0.88, text opacity=1, inner sep=1pt]
       at (90:\Rmid) {$r_*{=}1$};
-    \node[font=\tiny, text=ink, anchor=west] at (\Rout+0.28, 0.0) {$r$};
+    \node[font=\scriptsize, text=ink, anchor=west] at (\Rout+0.28, 0.0) {$r$};
   \end{scope}
 
   % Right: well-separated radial cross-section along theta = 0 (generous horizontal margin)
@@ -1076,7 +1048,7 @@ Nonzero $C_1$ guarantees radial water discharge; sediment discharge is set separ
 
     \draw[keyred!65, densely dotted, line width=0.65pt]
       (axis cs:1.0,-3.25) -- (axis cs:1.0,2.45);
-    \node[font=\tiny, text=keyred, anchor=south east, inner sep=1.5pt]
+    \node[font=\scriptsize, text=keyred, anchor=south east, inner sep=1.5pt]
       at (axis cs:0.99, 1.90) {$\mathrm{Fr}_r=1$};
 
     \node[font=\scriptsize, text=teal!90!black, anchor=south east, inner sep=1.5pt]
@@ -1090,24 +1062,24 @@ Nonzero $C_1$ guarantees radial water discharge; sediment discharge is set separ
 
     \draw[-{Latex[length=1.4mm]}, ink!85, thick]
       (axis cs:0.68, -2.15) -- (axis cs:0.92, -2.15)
-      node[midway, below, font=\tiny, inner sep=1.5pt] {sediment $q_r$};
+      node[midway, below, font=\scriptsize, inner sep=1.5pt] {sediment $q_r$};
     \draw[-{Latex[length=1.5mm]}, warm, thick]
       (axis cs:1.04, -2.75) -- (axis cs:1.04, -1.65);
-    \node[font=\tiny, text=warm, anchor=west, align=left, inner sep=1.5pt]
+    \node[font=\scriptsize, text=warm, anchor=west, align=left, inner sep=1.5pt]
       at (axis cs:1.06, -2.20) {$T_c=\partial_t+c\,\partial_B$\\[-1pt](aggradation)};
   \end{axis}
 \end{tikzpicture}
-\caption[Full annular basin and radial cross-section]{Left: full $360^\circ$ fixed concentric annulus ($r_{\rm in}=0.62$, $r_{\rm out}=1.38$, critical circle $r_*=1$) with open radial throughflow $(V,q_r)$, circular rotation orbits $R$, and section $\theta=0$. Right: radial water depth $H(r)$, mobile sediment bed $Z(r)$, free surface $H+Z$, bedload flux $q_r$, and uniform vertical bed translation $T_c=\partial_t+c\partial_B$.}
+\caption[Annular domain and radial cross-section]{Left: full $360^\circ$ fixed concentric annulus ($r_{\rm in}=0.62$, $r_{\rm out}=1.38$, critical circle $r_*=1$) with open radial throughflow $(V,q_r)$, circular rotation orbits $R$, and section $\theta=0$. Right: radial water depth $H(r)$, mobile sediment bed $Z(r)$, free surface $H+Z$, bedload flux $q_r$, and uniform vertical bed translation $T_c=\partial_t+c\partial_B$.}
 \label{fig:bend}
 \end{figure}
 
-\begin{figure}[!ht]\centering
+\begin{figure}[p]\centering
 % --- Inlined from figures/planar/fig_recon_conservation.tex ---
 \begin{tikzpicture}
   % === Panel (a): 2D Annular Planform Lift (top-left) ===
   \begin{scope}[shift={(0, 5.45)}]
     \node[font=\footnotesize\bfseries, text=ink, anchor=south] at (2.85, 3.55)
-      {(a) 2D planform lift $(u,v,h,B)$ ($r\in[0.85,2.0]$)};
+      {(a) Plan view $(u,v,h,B)$ ($r\in[0.85,2.0]$)};
     \begin{scope}[shift={(2.85, 1.78)}]
       \def\Rsc{0.80}
       \fill[teal!10, even odd rule] (0,0) circle ({2.0*\Rsc}) (0,0) circle ({0.85*\Rsc});
@@ -1130,9 +1102,9 @@ Nonzero $C_1$ guarantees radial water discharge; sediment discharge is set separ
       \draw[warm, line width=1.1pt] ({0.85*\Rsc},0) -- ({2.0*\Rsc},0);
       \fill[keyred] ({1.0*\Rsc},0) circle (1.3pt);
       \fill[ink] (0,0) circle (1.0pt);
-      \node[font=\tiny, text=keyred, fill=white, fill opacity=0.85, text opacity=1, inner sep=0.8pt]
+      \node[font=\scriptsize, text=keyred, fill=white, fill opacity=0.85, text opacity=1, inner sep=0.8pt]
         at (135:{1.0*\Rsc}) {$r_*{=}1$};
-      \node[font=\tiny, text=ink!80, anchor=north] at (0,-1.72)
+      \node[font=\scriptsize, text=ink!80, anchor=north] at (0,-1.72)
         {open boundaries $r_{\rm in}{=}0.85$, $r_{\rm out}{=}2.0$};
     \end{scope}
   \end{scope}
@@ -1159,20 +1131,20 @@ Nonzero $C_1$ guarantees radial water discharge; sediment discharge is set separ
     title style={font=\footnotesize\bfseries, yshift=-3pt},
     title={(b) Radial cross-section ($\theta=0$)},
     legend pos=north west,
-    legend style={font=\tiny, draw=ink!25, fill=white, fill opacity=0.92,
+    legend style={font=\scriptsize, draw=ink!25, fill=white, fill opacity=0.92,
       inner sep=1.2pt, row sep=-1pt},
     legend cell align=left,
   ]
     \draw[keyred!70, densely dotted, line width=0.7pt] (axis cs:1.0,-4.6) -- (axis cs:1.0,9.8);
     \addplot[teal, line width=1.15pt] table[x=r, y=H] {figures/planar/ch3_recon_conservation.dat};
-    \addlegendentry{Depth $H(r)$}
+    \addlegendentry{$H$}
     \addplot[ink, line width=1.1pt] table[x=r, y=Z] {figures/planar/ch3_recon_conservation.dat};
-    \addlegendentry{Bed $Z(r)$}
+    \addlegendentry{$Z$}
     \addplot[warm, densely dashed, line width=1.05pt] table[x=r, y=HZ] {figures/planar/ch3_recon_conservation.dat};
-    \addlegendentry{Free surf.\ $H{+}Z$}
+    \addlegendentry{$H+Z$}
     \fill[keyred] (axis cs:1.0,1.0) circle (1.5pt);
-    \node[font=\tiny, text=keyred, anchor=south west, inner sep=1pt] at (axis cs:1.02, 2.1) {$r_*{=}1$};
-    \node[font=\tiny, text=ink!80, anchor=south west, fill=white, fill opacity=0.90, text opacity=1, inner sep=1.2pt]
+    \node[font=\scriptsize, text=keyred, anchor=south west, inner sep=1pt] at (axis cs:1.02, 2.1) {$r_*{=}1$};
+    \node[font=\scriptsize, text=ink!80, anchor=south west, fill=white, fill opacity=0.90, text opacity=1, inner sep=1.2pt]
       at (axis cs:0.86, -4.35) {$\Delta Q_s = -\frac{\Theta c}{2}(r_{\rm out}^2{-}r_{\rm in}^2)$};
   \end{axis}
 
@@ -1199,7 +1171,7 @@ Nonzero $C_1$ guarantees radial water discharge; sediment discharge is set separ
     title style={font=\footnotesize\bfseries, yshift=-3pt},
     title={(c) Conserved radial invariants},
     legend pos=north east,
-    legend style={font=\tiny, draw=ink!25, fill=white, fill opacity=0.92,
+    legend style={font=\scriptsize, draw=ink!25, fill=white, fill opacity=0.92,
       inner sep=1.2pt, row sep=-1pt},
     legend cell align=left,
   ]
@@ -1232,18 +1204,18 @@ Nonzero $C_1$ guarantees radial water discharge; sediment discharge is set separ
     axis line style={ink!75},
     tick style={ink!75},
     title style={font=\footnotesize\bfseries, yshift=-3pt},
-    title={(d) Full 2D PDE residuals ($\theta=\pi/4$)},
+    title={(d) PDE residuals ($\theta=\pi/4$)},
     legend pos=north east,
-    legend style={font=\tiny, draw=ink!25, fill=white, fill opacity=0.92,
+    legend style={font=\scriptsize, draw=ink!25, fill=white, fill opacity=0.92,
       inner sep=1.2pt, row sep=-1pt, legend columns=2},
     legend cell align=left,
   ]
     \draw[warm!80, densely dashed, line width=0.75pt] (axis cs:\NumAuditSonicMonitorTestOneR,1e-14) -- (axis cs:\NumAuditSonicMonitorTestOneR,1e-7);
     \draw[keyred!70, densely dotted, line width=0.7pt] (axis cs:1.0,1e-14) -- (axis cs:1.0,1e-7);
-    \node[font=\tiny, text=warm!90!black, anchor=south west, align=left, inner sep=1pt]
+    \node[font=\scriptsize, text=warm!90!black, anchor=south west, align=left, inner sep=1pt]
       at (axis cs:0.645, 2e-14) {Tuple~1\\[-1pt]threshold};
     \addplot[teal, line width=1.0pt] table[x=r, y=res_cont] {figures/planar/ch3_recon_conservation.dat};
-    \addlegendentry{Cont.}
+    \addlegendentry{Mass}
     \addplot[ink, line width=0.95pt] table[x=r, y=res_xmom] {figures/planar/ch3_recon_conservation.dat};
     \addlegendentry{$x$-Mom.}
     \addplot[authorblue, densely dotted, line width=1.0pt] table[x=r, y=res_ymom] {figures/planar/ch3_recon_conservation.dat};
@@ -1252,14 +1224,14 @@ Nonzero $C_1$ guarantees radial water discharge; sediment discharge is set separ
     \addlegendentry{Exner}
   \end{axis}
 \end{tikzpicture}
-\caption[Physical reconstruction, flux conservation, and 2D Cartesian PDE verification]{Four-panel verification of the reconstructed $(2+1)$D benchmark solution for Showcase Tuple~0 ($m=1.60,k=6.05,\delta=2.04$) on $r\in[0.85,2.0]$: (a) 2D planform lift showing reconstructed spiral velocity vectors $(u,v)=V\mathbf e_r+W\mathbf e_\theta$, boundaries, and $r_*=1$; (b) radial cross-section ($H,Z,H+Z$) and boundary flux balance~\eqref{eq:integral-flux}; (c) machine-floor constancy of $|rHV/C_1-1|$ ($\sim 10^{-16}$) and $|(rq_r+\tfrac{c}{2}r^2-C_3)/|C_3||$ ($\sim 10^{-15}$); (d) all four 2D Cartesian PDE component residuals (continuity $\NumTZCartCont$, $x$/$y$-momentum $\NumTZCartMom$, Exner $\NumTZCartExner$) together with Tuple~1's inward near-sonic event $r_{\rm stop}\approx\NumAuditSonicMonitorTestOneR$.}
+\caption[Physical reconstruction, flux conservation, and 2D Cartesian PDE verification]{Reconstruction for Tuple~0 ($m=1.60,k=6.05,\delta=2.04$) on $r\in[0.85,2.0]$: (a) Plan view showing reconstructed spiral velocity vectors $(u,v)=V\mathbf e_r+W\mathbf e_\theta$, boundaries, and $r_*=1$; (b) radial cross-section ($H,Z,H+Z$) and boundary flux balance~\eqref{eq:integral-flux}; (c) sampled relative errors in $|rHV/C_1-1|$ ($\sim 10^{-16}$) and $|(rq_r+\tfrac{c}{2}r^2-C_3)/|C_3||$ ($\sim 10^{-15}$); (d) all four 2D Cartesian PDE component residuals (continuity $\NumTZCartCont$, $x$/$y$-momentum $\NumTZCartMom$, Exner $\NumTZCartExner$) together with Tuple~1's inward near-sonic event $r_{\rm stop}\approx\NumAuditSonicMonitorTestOneR$.}
 \label{fig:recon-conservation}
 \end{figure}
 
 \section{Physical meaning of unit-Froude crossing and saddle theorem}\label{sec:saddle}
 
 \paragraph{Hydraulic interpretation of $\Delta_c=0$.}
-On a frozen bed, radial gravity-wave speeds are $\pm\sqrt{gH}$ relative to the fluid and $V\pm\sqrt{gH}$ in the fixed radial coordinate. Do not identify a zero frozen-bed speed with a zero characteristic speed of a coupled SVE system: for example $\det A_E=-ug\,\partial_u(\kappa u^m)\ne0$ on the wet positive Eulerian chart, including at frozen-bed criticality. In the steady annular quotient the Exner integral instead determines $Z'=P_Z(r,H)$ algebraically, leaving $\Delta_c=gH-V^2$ as the coefficient of $H'$ in~\eqref{eq:DN}. Hence the radial Froude number gives the exact quotient equivalence
+On a frozen bed, radial gravity-wave speeds are $\pm\sqrt{gH}$ relative to the fluid and $V\pm\sqrt{gH}$ in the fixed radial coordinate. A stationary frozen-bed wave need not be a stationary characteristic of the coupled system. For example, $\det A_E=-ug\,\partial_u(\kappa u^m)\ne0$ on the wet positive Eulerian chart, including at frozen-bed criticality. In the steady annular quotient the Exner integral instead determines $Z'=P_Z(r,H)$ algebraically, leaving $\Delta_c=gH-V^2$ as the coefficient of $H'$ in~\eqref{eq:DN}. Hence the radial Froude number gives the exact quotient equivalence
 \begin{equation}\label{eq:froude}
  \keyeq{\Delta_c(r,H)=gH-V^2=0\quad\Longleftrightarrow\quad \mathrm{Fr}_r:=\frac{|V|}{\sqrt{gH}}=1.}
 \end{equation}
@@ -1859,7 +1831,7 @@ Appendix~\ref{app:ml} documents two reproducible CPU studies comparing the cross
 
 \chapter{Conclusion, Limitations, and Future Work}\label{ch:conclusion}
 
-Parameters govern admitted symmetries. The chosen regular orbit rank fixes the number of reduced independent variables, local theorems determine the proved branches, and scale and residual checks screen the numerical profiles.
+The transport exponent changes the symmetry algebra at isolated values. The orbit rank then determines how many independent variables remain after reduction. At a hydraulic control, the reduced equation alone does not select a unique crossing. The saddle analysis gives two analytic branches, so the choice of data matters even for a smooth local solution.
 
 \section{Summary of proved and observed results}\label{sec:summary}
 
@@ -1923,7 +1895,7 @@ and drying. A matched external finite-volume/DG comparison still requires
 common closure, geometry, data, and observables; the published one-dimensional
 configurations in~\cite{burger2025,ersing2026} were not replayed here.
 
-\paragraph{Measured data and the kernel gate.}
+\paragraph{Prediction from measured data.}
 The corrected $\NumAuditFlumeRuns$-run QM4ZOO join gives held-out upstream-configuration
 log-RMSE $\NumAuditFlumePowerLogRMSE$ for a power law and $\NumAuditFlumeHybridLogRMSE$ for a discharge-threshold hybrid.
 On $\NumAuditFlumeSieveRuns$ runs with sieve data the discharge-dependent composition learner does
@@ -1941,6 +1913,7 @@ shallow-water equations. A spatial fit needs co-registered bed and wet-depth obs
 a validated surface-to-depth velocity observation operator, and matched
 boundary forcing in held-out discharges.
 
+\paragraph{Shared symmetries and linear stability.}
 The two templates share an exact five-dimensional \emph{interior} affine
 kernel: translations in $t,x,y,B$, and planar rotation. This is the class of
 parameter-independent affine generators shared across the exponent family,
@@ -2477,7 +2450,7 @@ $(1+1)$D Lagrangian compatibility ($\mathcal E_P$ vs.\ $\mathcal E_L$) & ChatGPT
 $(2+1)$D model declaration, potential lift, $\det\mathbf J_*$ & ChatGPT & Assisted in formulating $\mathcal E_2$, checking potential equivalence~\eqref{eq:potential-pde}, and deriving $\det\mathbf J_*$~\eqref{eq:bend-det} & Re-derived by hand; all $42$ symbolic identities independently verified in \code{verify_planar.py}\\
 Cubic Laurent tail bound~\eqref{eq:laurent-bound} & Claude Opus~5.5 & Suggested a contraction and tail estimate; the archived suggestion used a sup-norm ball & The analytic proof uses the weighted coefficient norm $\|v\|_{1/4}\le1/4$; rational bounds checked separately\\
 \texttt{SymPy} Lie reducer, numerical \& ML scripts & Claude Opus~5.5; Gemini; Grok & Implemented \code{delivery/lie_reduce/} and \code{planar_ode_experiments.py} (consolidating figure macro export and backward discovery); Grok independently audited Python code & Author specified scope, verified all symbolic assertions, inspected fair baseline scaling, and re-ran deterministic CPU receipts\\
-Prose editing, LaTeX formatting, TikZ/PGFPlots figures & Gemini; Claude (interactive \texttt{/grill-me}) & Assisted with academic prose refinement, background exposition, vector diagrams, and post-defense revision structure from author's handwritten outlines & Author reviewed all prose, terminology, references/DOIs, and compiled PDF pages directly against supervisor feedback\\\bottomrule
+Prose and vector figures & Gemini, Claude, OpenAI Codex & Edited exposition and revised TikZ diagrams and the flume comparison & Numerical labels and plotted values checked against archived results. Final editorial review remains with the author.\\ \bottomrule
 \end{tabularx}
 \caption[Step-by-step AI assistance disclosure]{Exact attribution of AI assistance across mathematical derivations, software implementation, auditing, and manuscript preparation.}
 \label{tab:ai-disclosure}
@@ -2538,7 +2511,7 @@ Forward \texttt{LNN-PINN} & $\NumLNNTrainSec$\,s & $\NumLNNQueryMs$\,ms & $\NumL
     title style={font=\footnotesize, yshift=-3pt},
     title={(a) Held-out depth error},
     legend style={font=\tiny, draw=ink!25, fill=white, fill opacity=0.92,
-      at={(0.98,0.54)}, anchor=east, inner sep=1.8pt, row sep=-1pt},
+      at={(0.5,-0.42)}, anchor=north, inner sep=1.8pt, row sep=-1pt},
     legend cell align=left,
   ]
     % Taylor K=16 global blow-up
@@ -2613,75 +2586,23 @@ The hard prefix $1+\ell_+(\nu)\rho$ sets the anchor and slope exactly. In this c
 Neural-PDE methods use symmetry in forward prediction~\cite{brandstetter2022mp,brandstetter2022lpsda,otto2025}. Figure~\ref{fig:data-lie-ml} pairs that idea with our synthetic inverse comparison. The forward channel approximates profiles in the fixed annular family; the inverse channel estimates $(m,k,\delta)$ in that same family before checking the recovered profiles. Inverse problems in holography~\cite{hashimoto2018,hashimoto2026} offer an analogy, not evidence for identifiability here. Graph surrogates trained against morphodynamic simulations~\cite{cao2026} and Bayesian calibration against dam-break observations~\cite{goeury2025} are distinct tasks.
 
 \begin{figure}[!ht]\centering
-\vspace{-1.5mm}
-% --- Inlined from figures/planar/fig_data_lie_ml.tex ---
-\begin{tikzpicture}[
-  core/.style={draw=ink, fill=ink!7, rounded corners=2.5pt, align=center, inner sep=4pt, font=\scriptsize, line width=0.8pt},
-  fwd/.style={draw=teal!90!ink, fill=teal!7, rounded corners=2.5pt, align=center, inner sep=3.8pt, font=\scriptsize, line width=0.7pt},
-  bwd/.style={draw=warm!90!ink, fill=warm!7, rounded corners=2.5pt, align=center, inner sep=3.8pt, font=\scriptsize, line width=0.7pt},
-  gate/.style={draw=keyred!85!ink, fill=keyred!5, rounded corners=2.5pt, align=center, inner sep=3.5pt, font=\scriptsize, line width=0.7pt, densely dashed},
-  farr/.style={-{Latex[length=1.7mm]}, thick, teal!85!ink},
-  barr/.style={-{Latex[length=1.7mm]}, thick, warm!90!ink},
-  carr/.style={-{Latex[length=1.7mm]}, thick, ink},
-  lbl/.style={font=\tiny, inner sep=1.4pt, align=center}
-]
-  % Band labels on far left
-  \node[font=\scriptsize\bfseries, text=teal!85!ink, rotate=90] at (-0.85, 2.70) {FORWARD};
-  \node[font=\scriptsize\bfseries, text=ink, rotate=90] at (-0.85, -0.05) {BACKBONE};
-  \node[font=\scriptsize\bfseries, text=warm!90!ink, rotate=90] at (-0.85, -3.15) {BACKWARD};
-
-  % Generously padded horizontal band backgrounds so subtitles never collide with boxes
-  \fill[teal!4, rounded corners=3pt] (-0.52, 1.50) rectangle (13.35, 3.92);
-  \fill[ink!4, rounded corners=3pt] (-0.52, -1.20) rectangle (13.35, 1.18);
-  \fill[warm!4, rounded corners=3pt] (-0.52, -4.55) rectangle (13.35, -1.60);
-
-  % Band subtitles in clean open top margin of each band
-  \node[font=\tiny\bfseries, text=teal!85!ink, anchor=north west] at (-0.38, 3.84)
-    {Normal-science forward channel: known PDE $\to$ verified baseline \& equivariance audit};
-  \node[font=\tiny\bfseries, text=ink, anchor=north west] at (-0.38, 1.10)
-    {Exact Lie-symmetry backbone (\texttt{SymPy} core \& conservation constraints)};
-  \node[font=\tiny\bfseries, text=warm!90!ink, anchor=north west] at (-0.38, -1.68)
-    {Discovery backward channel: noisy gauges};
-
-  % === CENTRAL SPINE: LIE-SYMMETRY BACKBONE ===
-  \node[core, text width=3.25cm] (pde) at (1.42, -0.22)
-    {\textbf{Compatible PDE} $\Delta_\mu=0$\\chart, $m\ge 1$, $\mathcal E_1/\mathcal E_L/\mathcal E_2$};
-  \node[core, text width=3.45cm] (sym) at (6.40, -0.22)
-    {\textbf{Determining kernel} $\mathfrak g_\mu=\ker\mathscr D_\mu$\\rank--nullity strata ($m=1,3$),\\quotient $\mathcal R_{\mathfrak h}[F]=0$};
-  \node[core, text width=3.45cm] (int) at (11.35, -0.22)
-    {\textbf{Exact invariants \& crossing}\\$rHV{=}C_1$, $rq_r{+}\frac{cr^2}{2}{=}C_3$,\\$\Delta_c H'{=}N$, $H{=}1{+}\ell_+\rho{+}\rho^2 w$};
-
-  \draw[carr] (pde) -- (sym);
-  \draw[carr] (sym) -- (int);
-
-  % === TOP CHANNEL: FORWARD SOLVERS & EQUIVARIANCE ===
-  \node[fwd, text width=3.25cm] (f_base) at (1.42, 2.52)
-    {\textbf{Classical baseline}\\Taylor germ + \texttt{DOP853}\\+ 1D Chebyshev (sampled)};
-  \node[fwd, text width=3.45cm] (f_ml) at (6.40, 2.52)
-    {\textbf{Supplementary ML surrogate}\\crossing-exact \texttt{LNN-PINN}\\(physics-only AST defect; fast query)};
-  \node[fwd, text width=3.45cm] (f_aud) at (11.35, 2.52)
-    {\textbf{Equivariance \& PDE audit}\\$SO(2)$ / $X_4-X_5$ checks,\\tail bounds, lift $(h,\mathbf w,B)$};
-
-  \draw[farr] ([xshift=-0.4cm]int.north) -- ++(0,0.68) -| (f_base.south);
-  \draw[farr] (f_base) -- node[above, lbl, text=teal!85!ink]{benchmark} (f_ml);
-  \draw[farr] (f_ml) -- node[above, lbl, text=teal!85!ink]{verify} (f_aud);
-  \draw[farr, densely dashed] ([xshift=0.4cm]int.north) -- ([xshift=0.4cm]f_aud.south);
-
-  % === BOTTOM CHANNEL: BACKWARD DISCOVERY FROM NOISY PHYSICAL DATA ===
-  \node[bwd, text width=3.45cm] (b_obs) at (11.35, -3.32)
-    {\textbf{Noisy synthetic observations}\\gauges $(H_j^{\mathrm{obs}}, Z_j^{\mathrm{obs}}) = (H,Z)+\varepsilon$\\($0\%$--$5\%$ measurement noise)};
-  \node[bwd, text width=3.45cm] (b_inv) at (6.40, -3.32)
-    {\textbf{Lie-backbone inverse ML}\\coarse \texttt{LNN-PINN} warm-start $\hat\nu_0$\\$\to$ Chebyshev ODE refinement\\[-1pt]{\tiny (avoids noisy $\widehat H',\widehat Z'$ diffs)}};
-  \node[gate, text width=3.25cm] (b_form) at (1.42, -3.32)
-    {\textbf{Interpret \& formalize}\\recovered $(\hat m,\hat k,\hat\delta)$ \& denoised $Z$,\\identifiability \& stratum check\\$\to$ assess the fixed model};
-
-  \draw[barr] (b_obs) -- node[above, lbl, text=warm!90!ink]{assimilate} (b_inv);
-  \draw[barr] (b_inv) -- node[above, lbl, text=warm!90!ink]{Step II--IV} (b_form);
-  \draw[barr] (b_form.north) -- node[pos=0.62, right, lbl, text=keyred!85!ink]{re-verify\\symmetries} (pde.south);
-  \draw[carr, densely dotted] (int.south) -- (11.35,-1.40) -- (6.40,-1.40) node[midway, above, lbl, text=ink]{hard constraints} -- (b_inv.north);
+\begin{tikzpicture}[font=\small,
+ col/.style={text width=5.9cm,align=center,inner sep=5pt,minimum height=1.2cm,rounded corners=2pt},
+ f/.style={col,fill=teal!6,draw=teal},i/.style={col,fill=warm!6,draw=warm},
+ flow/.style={thick,-{Latex[length=2mm]}}]
+\node[col,text width=12.8cm,fill=ink,text=white] (root) {\textbf{Shared annular model}\\Flux integrals, compatible crossing and local Taylor coefficients};
+\node[f,below=6mm of root.south west,anchor=north west] (f1) {\textbf{\color{teal}Forward problem}\\Given $(m,k,\delta)$};
+\node[i,below=6mm of root.south east,anchor=north east] (i1) {\textbf{\color{warm}Inverse problem}\\Given noisy synthetic gauges};
+\node[f,below=5mm of f1] (f2) {Compute $H,Z$ by collocation or a constrained neural surrogate};
+\node[i,below=5mm of i1] (i2) {Fit $(m,k,\delta)$ and reconstruct the corresponding profiles};
+\node[f,below=5mm of f2] (f3) {Compare with the ODE reference and check the PDE residual};
+\node[i,below=5mm of i2] (i3) {Score parameter error separately from withheld profile error};
+\foreach \n/\c in {f/teal,i/warm}{
+ \draw[flow,\c] (root.south -| \n1)--(\n1.north);
+ \draw[flow,\c] (\n1)--(\n2);
+ \draw[flow,\c] (\n2)--(\n3);}
 \end{tikzpicture}
-\vspace{-1.5mm}
-\caption[Bidirectional synthetic inverse estimation, Lie-symmetry backbone, and ML workflow]{Proposed bidirectional Lie--ML architecture unifying forward verified computation (top~\cite{brandstetter2022mp,brandstetter2022lpsda}) and backward synthetic inverse estimation (bottom~\cite{hashimoto2018,hashimoto2026}) around the symbolic Lie-symmetry backbone.}
+\caption[Forward and inverse experiments]{The two tests share a prescribed model. Only the observation-normalized inverse check scores predictions at withheld midpoints. The historical comparison scores the fitted gauges.}
 \label{fig:data-lie-ml}
 \vspace{-2mm}
 \end{figure}
@@ -2846,9 +2767,10 @@ These discrete tests use different normalizations. For the scale test, with grou
 \label{fig:discovery-equivariance}
 \end{figure}
 
-\section{Real-flume empirical stress test: alpine gravel-bed runs}\label{sec:real-flume}
+\clearpage
+\section{Outlet mass in a gravel-bed flume}\label{sec:real-flume}
 
-Table~\ref{tab:real-flume} and Figure~\ref{fig:real-flume} retain the original
+Table~\ref{tab:real-flume} retains the original
 in-sample integral mass--discharge regression on the Johannot et~al.\
 flume~\cite{johannot2026} as a historical control. The original join associates
 three clips from run 33 with run 34; the catalog and availability table instead
@@ -2856,8 +2778,7 @@ assign them to run 33. The corrected join in \code{flume.py} replaces 34 by
 33, retaining $\NumAuditFlumeRuns$ run units. Its pooled in-sample exponent is $\NumAuditFlumeCorrectedBeta$
 ($R^2_{\log}=\NumAuditFlumeCorrectedRSquared$), rather than the values in the historical table.
 Clip-associated discharge is not a time-weighted run mean, and the response is
-summed reported dry mass, not an imputed complete time series. The corrected
-held-out tests are reported in Section~\ref{sec:future-work}. Neither regression
+summed reported dry mass, not an imputed complete time series. Figure~\ref{fig:real-flume} shows the corrected observations and the held-out predictions summarized in Section~\ref{sec:future-work}. Neither regression
 estimates the local velocity exponent $m$, validates a field residual, or
 establishes a causal source of the scatter.
 
@@ -2874,61 +2795,25 @@ Config. & Runs $n$ & $Q$ (L/s) & Exponent $\beta$ & $R^2_{\log}$ & Med.\ err. & 
 
 \begin{figure}[!ht]\centering
 \begin{tikzpicture}
-  \begin{axis}[
-    scale only axis,
-    width=9.6cm,
-    height=4.7cm,
-    xmode=log,
-    ymode=log,
-    xmin=1.12, xmax=2.45,
-    ymin=8.0, ymax=260.0,
-    xtick={1.2, 1.4, 1.6, 1.8, 2.0, 2.3},
-    xticklabels={$1.2$, $1.4$, $1.6$, $1.8$, $2.0$, $2.3$},
-    ytick={10, 20, 40, 80, 160},
-    yticklabels={$10$, $20$, $40$, $80$, $160$},
-    tick label style={font=\scriptsize},
-    label style={font=\footnotesize},
-    xlabel={water discharge $Q$ ($\mathrm{L/s}$, log scale)},
-    ylabel={outlet sediment $M_{s,\mathrm{out}}$ ($\mathrm{kg}$)},
-    ylabel style={yshift=-1pt},
-    xlabel style={yshift=2pt},
-    axis line style={ink!75},
-    tick style={ink!75},
-    ymajorgrids=true,
-    xmajorgrids=true,
-    grid style={black!7},
-    unbounded coords=discard,
-    legend pos=north west,
-    legend style={font=\tiny, draw=ink!25, fill=white, fill opacity=0.92,
-      inner sep=1.8pt, row sep=-1pt, legend columns=2},
-    legend cell align=left,
-  ]
-    \addplot[only marks, teal, mark=*, mark size=2.1pt,
-      restrict expr to domain={\thisrow{uc}}{1:1}]
-      table[x=Q_Ls, y=Ms_out_kg] {figures/planar/real_flume_qm4zoo.dat};
-    \addlegendentry{\texttt{UC1} ($n=\NumAuditLegacyFlumeUCOneN$, $\beta=\NumQMUCOneBeta$)}
-
-    \addplot[only marks, warm, mark=square*, mark size=2.0pt,
-      restrict expr to domain={\thisrow{uc}}{2:2}]
-      table[x=Q_Ls, y=Ms_out_kg] {figures/planar/real_flume_qm4zoo.dat};
-    \addlegendentry{\texttt{UC2} ($n=\NumAuditLegacyFlumeUCTwoN$, $\beta=\NumQMUCTwoBeta$)}
-
-    \addplot[only marks, ink, mark=triangle*, mark size=2.3pt,
-      restrict expr to domain={\thisrow{uc}}{3:3}]
-      table[x=Q_Ls, y=Ms_out_kg] {figures/planar/real_flume_qm4zoo.dat};
-    \addlegendentry{\texttt{UC3} ($n=\NumAuditLegacyFlumeUCThreeN$, $\beta=\NumQMUCThreeBeta$)}
-
-    \addplot[keyred, densely dashed, line width=1.15pt]
-      coordinates {(\NumAuditLegacyFlumeQMin,\NumAuditLegacyFlumeFitAtMin)
-                    (\NumAuditLegacyFlumeQMax,\NumAuditLegacyFlumeFitAtMax)};
-    \addlegendentry{Pooled fit $M_{s,\mathrm{out}}\propto Q^{\NumQMAllBeta}$ ($R^2_{\log}=\NumQMAllRsq$)}
-
-    \node[font=\tiny, text=ink!85, fill=white, fill opacity=0.9, text opacity=1,
-      anchor=south east, align=right, inner sep=1.8pt]
-      at (axis cs:2.40, 8.8) {27\% med.\ / 184\% max rel.\ scatter\\[-1pt](legacy $Q$-fit; one misjoined pair)};
-  \end{axis}
+\begin{groupplot}[group style={group size=2 by 1,horizontal sep=1.65cm},
+ width=6.8cm,height=7.1cm,grid=major,grid style={ink!12},axis line style={ink!70},
+ tick label style={font=\footnotesize},label style={font=\footnotesize},
+ title style={font=\small\bfseries},ylabel={Reported mass (kg)},
+ ymin=0,ymax=120,ytick distance=20,legend style={font=\footnotesize,draw=none,fill=none,legend columns=3,/tikz/every even column/.append style={column sep=5pt},at={(1.15,-0.27)},anchor=north}]
+\nextgroupplot[title={(a) Corrected observations},xlabel={Discharge (L/s)},xmin=1.1,xmax=2.4,xtick={1.2,1.5,1.8,2.1,2.4}]
+\addplot[only marks,color=teal,mark=*,mark size=2.1pt] table[x=q,y=mass] {figures/planar/outlet_uc1.dat};
+\addplot[only marks,color=warm,mark=square*,mark size=2.1pt] table[x=q,y=mass] {figures/planar/outlet_uc2.dat};
+\addplot[only marks,color=ink,mark=triangle*,mark size=2.1pt] table[x=q,y=mass] {figures/planar/outlet_uc3.dat};
+\legend{UC1,UC2,UC3}
+\nextgroupplot[title={(b) Held-out predictions},xlabel={Reported mass (kg)},ylabel={Predicted mass (kg)},xmin=0,xmax=120,xtick distance=30]
+\addplot[ink!75,dashed,domain=0:120,samples=2] {x};
+\addplot[only marks,color=teal,mark=*,mark size=2.1pt] table[x=mass,y=power] {figures/planar/outlet_uc1.dat};
+\addplot[only marks,color=warm,mark=square*,mark size=2.1pt] table[x=mass,y=power] {figures/planar/outlet_uc2.dat};
+\addplot[only marks,color=ink,mark=triangle*,mark size=2.1pt] table[x=mass,y=power] {figures/planar/outlet_uc3.dat};
+\end{groupplot}
 \end{tikzpicture}
-\caption[Historical outlet-mass scatter plot]{Reported flume outlet mass versus clip-associated discharge by forcing configuration, as used in the original audit of~\cite{johannot2026}. The plot retains one misjoined pair and is not the corrected holdout result.}
+\par\vspace{8mm}
+\caption[Corrected flume observations and held-out mass predictions]{Each symbol represents one of $\NumAuditFlumeRuns$ runs in the corrected join~\cite{johannot2026}. (a) Similar discharges can yield very different outlet masses. (b) For each configuration (UC1--UC3), we fitted the power law using the other two. Points below the dashed equality line indicate underprediction.}
 \label{fig:real-flume}
 \end{figure}
 \FloatBarrier

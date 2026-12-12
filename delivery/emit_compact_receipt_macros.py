@@ -211,6 +211,10 @@ def historical_discovery(discovery):
 
 
 def modern_data(flume, kinect):
+    for fold in flume["experiments"]["upstream"]["folds"]:
+        rows = [(r["q_l_s"], r["observed_mass_kg"], r["mass_predictions_kg"]["power"])
+                for r in fold["predictions"]]
+        check_dat(f"outlet_{fold['held_out'].lower()}.dat", "q mass power", rows)
     upstream = flume["experiments"]["upstream"]["pooled_mass_metrics"]
     corrected = flume["legacy_misaligned_sensitivity"]["historical_in_sample"]["strict"]
     rmse = {method: score["rmse_mm"] for method, score in kinect["equal_map_mean_scores"].items()}
