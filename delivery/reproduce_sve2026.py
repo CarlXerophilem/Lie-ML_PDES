@@ -7,7 +7,6 @@ Use --order to choose the verified regular Taylor degree (3 through 8).
 from __future__ import annotations
 
 import argparse
-from fractions import Fraction as Q
 from functools import lru_cache
 from itertools import product
 import json

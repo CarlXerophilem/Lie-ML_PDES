@@ -5,6 +5,7 @@ Every operator (Delta_c, N, P_Z, Jacobian J_*, threshold gamma_*, Taylor recurre
 and parent 2+1D PDE residuals) is derived directly in memory from the verified
 symbolic reduction ``discover_planar_e2()`` without manual formula transcription.
 """
+
 from functools import lru_cache
 import numpy as np
 from scipy.integrate import solve_ivp
@@ -16,6 +17,7 @@ def compiled_planar_ast():
     """Extract and compile the live ReducedODE AST from Cartesian planar E2."""
     import os
     import sys
+
     delivery_dir = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
     if delivery_dir not in sys.path:
         sys.path.insert(0, delivery_dir)
@@ -118,6 +120,7 @@ def compiled_planar_ast():
 
 class _PolyJet:
     """1D truncated power-series jet in rho for exact AST Taylor recurrence at rho = 0."""
+
     __slots__ = ('c',)
 
     def __init__(self, c):
@@ -157,7 +160,7 @@ class _PolyJet:
         out = np.zeros(n)
         for i in range(n):
             if self.c[i] != 0.0:
-                out[i:] += self.c[i] * o.c[:n - i]
+                out[i:] += self.c[i] * o.c[: n - i]
         return _PolyJet(out)
 
     __rmul__ = __mul__
@@ -192,7 +195,7 @@ class _PolyJet:
             binom *= (alpha - (k - 1)) / k
             term = term * u_jet
             res += binom * term.c
-        return _PolyJet((b0 ** alpha) * res)
+        return _PolyJet((b0**alpha) * res)
 
 
 def _eval_sympy_jet(node, env):
@@ -232,6 +235,7 @@ def gamma_star(m, kappa, f=0.0):
     if abs(f) < 1e-15:
         return float(ast['gstar_f0_fn'](float(m), float(kappa)))
     from scipy.optimize import brentq
+
     return float(brentq(lambda g: Anchor(m, kappa, g, f).slopes()[0], -400.0, 400.0, xtol=1e-14))
 
 
@@ -250,18 +254,30 @@ class Anchor:
     def parts(self, r, H):
         r_a, H_a = np.asarray(r, dtype=float), np.asarray(H, dtype=float)
         ast = self._ast
-        V = np.broadcast_to(np.asarray(ast['V_fn'](r_a, H_a, self.m, self.kappa, self.gamma, self.f), float), H_a.shape)
-        W = np.broadcast_to(np.asarray(ast['W_fn'](r_a, H_a, self.m, self.kappa, self.gamma, self.f), float), H_a.shape)
+        V = np.broadcast_to(
+            np.asarray(ast['V_fn'](r_a, H_a, self.m, self.kappa, self.gamma, self.f), float), H_a.shape
+        )
+        W = np.broadcast_to(
+            np.asarray(ast['W_fn'](r_a, H_a, self.m, self.kappa, self.gamma, self.f), float), H_a.shape
+        )
         S = V * V + W * W
-        PZ = np.broadcast_to(np.asarray(ast['PZ_fn'](r_a, H_a, self.m, self.kappa, self.gamma, self.f), float), H_a.shape)
+        PZ = np.broadcast_to(
+            np.asarray(ast['PZ_fn'](r_a, H_a, self.m, self.kappa, self.gamma, self.f), float), H_a.shape
+        )
         return V, W, S, PZ
 
     def DN(self, r, H):
         r_a, H_a = np.asarray(r, dtype=float), np.asarray(H, dtype=float)
         ast = self._ast
-        Dc = np.broadcast_to(np.asarray(ast['Dc_fn'](r_a, H_a, self.m, self.kappa, self.gamma, self.f), float), H_a.shape)
-        N = np.broadcast_to(np.asarray(ast['N_fn'](r_a, H_a, self.m, self.kappa, self.gamma, self.f), float), H_a.shape)
-        PZ = np.broadcast_to(np.asarray(ast['PZ_fn'](r_a, H_a, self.m, self.kappa, self.gamma, self.f), float), H_a.shape)
+        Dc = np.broadcast_to(
+            np.asarray(ast['Dc_fn'](r_a, H_a, self.m, self.kappa, self.gamma, self.f), float), H_a.shape
+        )
+        N = np.broadcast_to(
+            np.asarray(ast['N_fn'](r_a, H_a, self.m, self.kappa, self.gamma, self.f), float), H_a.shape
+        )
+        PZ = np.broadcast_to(
+            np.asarray(ast['PZ_fn'](r_a, H_a, self.m, self.kappa, self.gamma, self.f), float), H_a.shape
+        )
         return Dc, N, PZ
 
     def frak_undivided(self, rho, w, ell):
@@ -273,7 +289,9 @@ class Anchor:
         return N / Dc - ell - w_a
 
     def jacobian(self):
-        Dr, DH, Nr, NH = (float(fn(self.m, self.kappa, self.gamma, self.f)) for fn in self._ast['jac_fns'])
+        Dr, DH, Nr, NH = (
+            float(fn(self.m, self.kappa, self.gamma, self.f)) for fn in self._ast['jac_fns']
+        )
         return Dr, DH, Nr, NH
 
     def slopes(self):
@@ -307,10 +325,20 @@ class Anchor:
             'gate_3_briot_bouquet_saddle': nonresonant,
             'det_J_star': det,
             'branches': {
-                '-': {'ell': branches[0][0], 'eigenvalue': branches[0][1], 'briot_bouquet_a': branches[0][2]},
-                '+': {'ell': branches[1][0], 'eigenvalue': branches[1][1], 'briot_bouquet_a': branches[1][2]},
+                '-': {
+                    'ell': branches[0][0],
+                    'eigenvalue': branches[0][1],
+                    'briot_bouquet_a': branches[0][2],
+                },
+                '+': {
+                    'ell': branches[1][0],
+                    'eigenvalue': branches[1][1],
+                    'briot_bouquet_a': branches[1][2],
+                },
             },
-            'selected_solver_class': 'briot_bouquet_series_plus_continuation' if nonresonant else 'unresolved',
+            'selected_solver_class': (
+                'briot_bouquet_series_plus_continuation' if nonresonant else 'unresolved'
+            ),
         }
 
     def parent_pde_residuals(self, r, H, dH_dr):
@@ -327,7 +355,7 @@ class Anchor:
             'azimuthal_momentum_max': 0.0,
             'exner_max': 0.0,
             'radial_momentum_max': float(np.max(np.abs(rad_mom))),
-            'radial_momentum_rms': float(np.sqrt(np.mean(rad_mom ** 2))),
+            'radial_momentum_rms': float(np.sqrt(np.mean(rad_mom**2))),
         }
 
 
@@ -340,7 +368,7 @@ def taylor(model: Anchor, ell: float, a: float, K: int = 16) -> np.ndarray:
     w = np.zeros(K + 1)
     for k in range(1, K + 1):
         rho_jet = _PolyJet([0.0, 1.0] + [0.0] * k)
-        w_jet = _PolyJet(list(w[:k + 1]) + [0.0])
+        w_jet = _PolyJet(list(w[: k + 1]) + [0.0])
         env = {
             rho_s: rho_jet,
             w_s: w_jet,
@@ -355,7 +383,7 @@ def taylor(model: Anchor, ell: float, a: float, K: int = 16) -> np.ndarray:
         # Cancel exact factor rho: d = Dc / rho, n = N / rho
         d_j = _PolyJet(Dc_j.c[1:])
         n_j = _PolyJet(N_j.c[1:])
-        fr_j = n_j / d_j - float(ell) - _PolyJet(w[:k + 1])
+        fr_j = n_j / d_j - float(ell) - _PolyJet(w[: k + 1])
         w[k] = fr_j.c[k] / (k - float(a))
     return w
 
@@ -371,8 +399,19 @@ def taylor_deriv(w: np.ndarray, rho) -> np.ndarray:
     return np.polyval(dw[::-1], np.asarray(rho, dtype=float))
 
 
-def reference(model: Anchor, ell: float, a: float, side: int, smax: float,
-              s0: float = 1e-3, K: int = 16, rtol: float = 1e-12, atol: float = 1e-13) -> dict:
+def reference(
+    model: Anchor,
+    ell: float,
+    a: float,
+    side: int,
+    smax: float,
+    s0: float = 1e-3,
+    K: int = 16,
+    rtol: float = 1e-12,
+    atol: float = 1e-13,
+    *,
+    dense_output: bool = True,
+) -> dict:
     """Local Briot-Bouquet Taylor germ on [0, s0] continued outward by SciPy DOP853 with chart events."""
     w_coef = taylor(model, ell, a, K)
     w0 = float(taylor_eval(w_coef, side * s0))
@@ -385,21 +424,32 @@ def reference(model: Anchor, ell: float, a: float, side: int, smax: float,
         rho = side * s
         Dc = float(model.DN(1.0 + rho, 1.0 + rho * (ell + y[0]))[0])
         return sgn0 * Dc / s - 1e-6
+
     sonic_event.terminal = True
 
     def dry_event(s, y):
         return 1.0 + side * s * (ell + y[0]) - 1e-3
+
     dry_event.terminal = True
 
     sol = solve_ivp(
-        rhs, (s0, smax), [w0], method='DOP853',
-        rtol=rtol, atol=atol, dense_output=True, events=[sonic_event, dry_event],
+        rhs,
+        (s0, smax),
+        [w0],
+        method='DOP853',
+        rtol=rtol,
+        atol=atol,
+        dense_output=dense_output,
+        events=[sonic_event, dry_event],
     )
     reason = (
-        'boundary_reached' if sol.status == 0
-        else 'sonic_critical_point' if len(sol.t_events[0])
-        else 'dry_bed' if len(sol.t_events[1])
-        else 'solver_failure'
+        'boundary_reached'
+        if sol.status == 0
+        else (
+            'sonic_critical_point'
+            if len(sol.t_events[0])
+            else 'dry_bed' if len(sol.t_events[1]) else 'solver_failure'
+        )
     )
     return {
         'taylor': w_coef,

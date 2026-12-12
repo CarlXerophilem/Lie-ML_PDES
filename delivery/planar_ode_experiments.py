@@ -13,6 +13,7 @@ Modes (--mode):
                  draft/figures/planar/{ch2,ch3,ch4}_*.dat, numbers_discovery.tex
   all       : Run forward -> figures -> discovery sequentially (default).
 """
+
 import argparse
 import json
 import math
@@ -66,7 +67,7 @@ def sci_tex(x, digits=2):
     if x == 0.0:
         return '0'
     exp = int(math.floor(math.log10(abs(x))))
-    mant = x / (10.0 ** exp)
+    mant = x / (10.0**exp)
     if round(abs(mant), digits) >= 10.0:
         mant /= 10.0
         exp += 1
@@ -104,21 +105,23 @@ def prepare_tuples(raw_tuples):
         ell_p, lam_p, a_p = br[1]
         gate = M.solvability_gate()
         assert gate['gate_3_briot_bouquet_saddle'], f'Tuple {idx} failed Briot-Bouquet gate!'
-        enriched.append({
-            'index': idx,
-            **raw,
-            'gamma': gamma,
-            'gamma_star': gs,
-            'det_J': det,
-            'ell_minus': ell_m,
-            'lam_minus': lam_m,
-            'a_minus': a_m,
-            'ell': ell_p,
-            'lam': lam_p,
-            'a': a_p,
-            'model': M,
-            'gate': gate,
-        })
+        enriched.append(
+            {
+                'index': idx,
+                **raw,
+                'gamma': gamma,
+                'gamma_star': gs,
+                'det_J': det,
+                'ell_minus': ell_m,
+                'lam_minus': lam_m,
+                'a_minus': a_m,
+                'ell': ell_p,
+                'lam': lam_p,
+                'a': a_p,
+                'model': M,
+                'gate': gate,
+            }
+        )
     return enriched
 
 
@@ -133,23 +136,27 @@ def verify_smooth_annulus(tuples):
         r_in = reference(M, t['ell'], t['a'], -1, B.ANNULUS['sides'][-1])
         if r_out['reason'] == 'boundary_reached' and r_in['reason'] == 'boundary_reached':
             annulus_ok += 1
-        probe = reference(M, t['ell'], t['a'], -1, B.INWARD_SONIC_PROBE_SMAX)
+        # Only the stopping time is needed. An event at a step endpoint can
+        # create duplicate interpolation nodes in older SciPy releases.
+        probe = reference(M, t['ell'], t['a'], -1, B.INWARD_SONIC_PROBE_SMAX, dense_output=False)
         if probe['reason'] != 'boundary_reached':
-            inward_sonic_hits.append({
-                'index': t['index'],
-                'm': t['m'],
-                'kappa': t['kappa'],
-                'delta': t['delta'],
-                'r_stop': float(1.0 - probe['extent']),
-                'reason': probe['reason'],
-            })
+            inward_sonic_hits.append(
+                {
+                    'index': t['index'],
+                    'm': t['m'],
+                    'kappa': t['kappa'],
+                    'delta': t['delta'],
+                    'r_stop': float(1.0 - probe['extent']),
+                    'reason': probe['reason'],
+                }
+            )
     return {
         'total_tuples': len(tuples),
         'smooth_on_0p85_to_2p0': annulus_ok,
         'inward_probe_to_0p50_stops': len(inward_sonic_hits),
-        'min_smooth_r_across_all_tuples': float(
-            min([h['r_stop'] for h in inward_sonic_hits] + [0.5])
-        ) if inward_sonic_hits else 0.5,
+        'min_smooth_r_across_all_tuples': (
+            float(min([h['r_stop'] for h in inward_sonic_hits] + [0.5])) if inward_sonic_hits else 0.5
+        ),
         'stops_detail': inward_sonic_hits,
     }
 
@@ -171,7 +178,15 @@ def bowl_control():
         Q_r = (np.abs(W) ** (m - 1.0)) * (-G * Zp)
         exner_int = r * Q_r + 0.5 * c * r * r
         worst = max(worst, float(np.max(np.abs(radial_mom))), float(np.max(np.abs(exner_int))))
-    return {'f': f, 'g': g, 'G': G, 'c': c, 'E': E, 'm_tested': [1.0, 1.5, 2.0, 3.0], 'max_residual_and_quadrature_diff': worst}
+    return {
+        'f': f,
+        'g': g,
+        'G': G,
+        'c': c,
+        'E': E,
+        'm_tested': [1.0, 1.5, 2.0, 3.0],
+        'max_residual_and_quadrature_diff': worst,
+    }
 
 
 def analytical_bounds_control(t0):
@@ -190,9 +205,9 @@ def analytical_bounds_control(t0):
     H_tay8 = 1.0 + rho_small * (ell + taylor_eval(w_c[:9], rho_small))
     actual_tail8 = float(np.max(np.abs(H_true - H_tay8)))
     R_loc = 0.25
-    R_w = float(np.max([abs(w_c[k]) * (R_loc ** k) for k in range(1, 17)]))
+    R_w = float(np.max([abs(w_c[k]) * (R_loc**k) for k in range(1, 17)]))
     theta = 0.05 / R_loc
-    cauchy_bound8 = float(R_w * R_loc * (theta ** 9) / (1.0 - theta))
+    cauchy_bound8 = float(R_w * R_loc * (theta**9) / (1.0 - theta))
     return {
         'regular_Y4_certified_radius': 1.0 / 64.0,
         'laurent_T_norm_upper_bound': float(t_norm_bound),
@@ -259,19 +274,23 @@ def run_forward():
         ref_out = reference(M, ell, a, +1, B.ANNULUS['sides'][1])
         dop_secs = time.perf_counter() - t0
 
-        w_dop = np.concatenate([
-            reference_w(ref_in, s_in[::-1]),
-            reference_w(ref_out, s_out),
-        ])
+        w_dop = np.concatenate(
+            [
+                reference_w(ref_in, s_in[::-1]),
+                reference_w(ref_out, s_out),
+            ]
+        )
         H_dop = 1.0 + rho_eval * (ell + w_dop)
         Z_dop = integrate_bed(M, r_eval, H_dop)
 
         rho_near = np.concatenate([-s_near[::-1], s_near])
         r_near = 1.0 + rho_near
-        w_dop_near = np.concatenate([
-            reference_w(ref_in, s_near[::-1]),
-            reference_w(ref_out, s_near),
-        ])
+        w_dop_near = np.concatenate(
+            [
+                reference_w(ref_in, s_near[::-1]),
+                reference_w(ref_out, s_near),
+            ]
+        )
         H_dop_near = 1.0 + rho_near * (ell + w_dop_near)
         Z_dop_near = integrate_bed(M, r_near, H_dop_near)
         w_tay_near = taylor_eval(w_tay_coef, rho_near)
@@ -303,7 +322,9 @@ def run_forward():
         Z_lnn = integrate_bed(M, r_eval, H_lnn)
         lnn_pde = M.parent_pde_residuals(r_eval, H_lnn, pred['dH_dr'])
 
-        probe_in = reference(M, ell, a, -1, B.INWARD_SONIC_PROBE_SMAX)
+        probe_in = reference(
+            M, ell, a, -1, B.INWARD_SONIC_PROBE_SMAX, dense_output=t['index'] in (0, 1)
+        )
         ref_minus_in = reference(M, t['ell_minus'], t['a_minus'], -1, 0.15)
         ref_minus_out = reference(M, t['ell_minus'], t['a_minus'], +1, 0.15)
 
@@ -374,11 +395,13 @@ def run_forward():
 
             s_m = np.linspace(1e-3, 0.15, 80)
             r_m = np.concatenate([1.0 - s_m[::-1], [1.0], 1.0 + s_m])
-            H_m = np.concatenate([
-                1.0 - s_m[::-1] * (t['ell_minus'] + reference_w(ref_minus_in, s_m[::-1])),
-                [1.0],
-                1.0 + s_m * (t['ell_minus'] + reference_w(ref_minus_out, s_m)),
-            ])
+            H_m = np.concatenate(
+                [
+                    1.0 - s_m[::-1] * (t['ell_minus'] + reference_w(ref_minus_in, s_m[::-1])),
+                    [1.0],
+                    1.0 + s_m * (t['ell_minus'] + reference_w(ref_minus_out, s_m)),
+                ]
+            )
             s_out1 = np.linspace(1e-3, 0.35, 90)
             r_out1 = 1.0 + s_out1
             H_out1 = 1.0 + s_out1 * (ell + reference_w(ref_out, s_out1))
@@ -424,15 +447,15 @@ def run_forward():
         'N_r_modes': N_r_tot,
         'M_per_parameter': M_param,
         'p3_active_box': {
-            'tensor_chebyshev_dof': int(N_r_tot * (M_param ** 3)),
+            'tensor_chebyshev_dof': int(N_r_tot * (M_param**3)),
             'lnn_pinn_params': B.n_params(B.LNNPINN(in_dim=4, width=32)),
         },
         'p6_unnormalized_f0': {
-            'tensor_chebyshev_dof': int(N_r_tot * (M_param ** 6)),
+            'tensor_chebyshev_dof': int(N_r_tot * (M_param**6)),
             'lnn_pinn_params': B.n_params(B.LNNPINN(in_dim=7, width=32)),
         },
         'p9_full_preserved_symbols': {
-            'tensor_chebyshev_dof': int(N_r_tot * (M_param ** 9)),
+            'tensor_chebyshev_dof': int(N_r_tot * (M_param**9)),
             'lnn_pinn_params': B.n_params(B.LNNPINN(in_dim=10, width=32)),
         },
     }
@@ -513,19 +536,26 @@ def run_forward():
     with open(os.path.join(OUT_PLANAR, 'planar_ode_grids.json'), 'w') as fh:
         json.dump(grids_payload, fh)
 
-    print(json.dumps({
-        'commit': summary['git_commit'][:7],
-        'smooth_annulus_train': f"{train_domain['smooth_on_0p85_to_2p0']}/{B.N_TRAIN}",
-        'smooth_annulus_test': f"{test_domain['smooth_on_0p85_to_2p0']}/{B.N_TEST}",
-        'taylor_near_max_err': summary['summary_held_out']['taylor_K16_near_max_H_err'],
-        'taylor_global_max_err': summary['summary_held_out']['taylor_K16_global_max_H_err'],
-        'chebyshev_vs_dop853_max': summary['summary_held_out']['chebyshev_max_H_diff_vs_dop853'],
-        'lnn_pinn_median_max_H_err': summary['summary_held_out']['lnn_pinn_median_max_H_err'],
-        'lnn_pinn_worst_max_H_err': summary['summary_held_out']['lnn_pinn_worst_max_H_err'],
-        'lnn_pinn_worst_pde_res': summary['summary_held_out']['lnn_pinn_worst_max_pde_res'],
-        'train_seconds': train_log['seconds'],
-        'wall_seconds': summary['total_wall_seconds'],
-    }, indent=2))
+    print(
+        json.dumps(
+            {
+                'commit': summary['git_commit'][:7],
+                'smooth_annulus_train': f"{train_domain['smooth_on_0p85_to_2p0']}/{B.N_TRAIN}",
+                'smooth_annulus_test': f"{test_domain['smooth_on_0p85_to_2p0']}/{B.N_TEST}",
+                'taylor_near_max_err': summary['summary_held_out']['taylor_K16_near_max_H_err'],
+                'taylor_global_max_err': summary['summary_held_out']['taylor_K16_global_max_H_err'],
+                'chebyshev_vs_dop853_max': summary['summary_held_out'][
+                    'chebyshev_max_H_diff_vs_dop853'
+                ],
+                'lnn_pinn_median_max_H_err': summary['summary_held_out']['lnn_pinn_median_max_H_err'],
+                'lnn_pinn_worst_max_H_err': summary['summary_held_out']['lnn_pinn_worst_max_H_err'],
+                'lnn_pinn_worst_pde_res': summary['summary_held_out']['lnn_pinn_worst_max_pde_res'],
+                'train_seconds': train_log['seconds'],
+                'wall_seconds': summary['total_wall_seconds'],
+            },
+            indent=2,
+        )
+    )
 
 
 def export_figures():
@@ -540,10 +570,19 @@ def export_figures():
     write_dat(
         os.path.join(OUT_FIGS, 'annulus_solvers.dat'),
         ['r', 'H_dop', 'H_cheb', 'H_lnn', 'H_tay', 'Z_dop', 'Z_cheb', 'Z_lnn', 'eta_dop'],
-        list(zip(
-            g0['r'], g0['H_dop'], g0['H_cheb'], g0['H_lnn'],
-            g0['H_tay_plot'], g0['Z_dop'], g0['Z_cheb'], g0['Z_lnn'], g0['eta_dop'],
-        )),
+        list(
+            zip(
+                g0['r'],
+                g0['H_dop'],
+                g0['H_cheb'],
+                g0['H_lnn'],
+                g0['H_tay_plot'],
+                g0['Z_dop'],
+                g0['Z_cheb'],
+                g0['Z_lnn'],
+                g0['eta_dop'],
+            )
+        ),
     )
 
     g1 = grids['1']
@@ -562,28 +601,39 @@ def export_figures():
     rows_err = []
     for idx_sorted, rec in enumerate(held, start=1):
         p = rec['parameters']
-        rows_err.append((
-            idx_sorted,
-            rec['index'],
-            p['m'],
-            p['kappa'],
-            p['delta'],
-            rec['taylor_K16']['near_0p9_1p1_max_H_err'],
-            rec['taylor_K16']['global_0p85_2p0_max_H_err'],
-            rec['chebyshev_1d']['max_H_diff_vs_dop853'],
-            rec['chebyshev_1d']['max_pde_res'],
-            rec['lnn_pinn_surrogate']['max_H_err_vs_dop853'],
-            rec['lnn_pinn_surrogate']['max_defect'],
-            rec['lnn_pinn_surrogate']['max_pde_res'],
-            rec['lnn_pinn_surrogate']['max_bed_Z_err_vs_dop853'],
-        ))
+        rows_err.append(
+            (
+                idx_sorted,
+                rec['index'],
+                p['m'],
+                p['kappa'],
+                p['delta'],
+                rec['taylor_K16']['near_0p9_1p1_max_H_err'],
+                rec['taylor_K16']['global_0p85_2p0_max_H_err'],
+                rec['chebyshev_1d']['max_H_diff_vs_dop853'],
+                rec['chebyshev_1d']['max_pde_res'],
+                rec['lnn_pinn_surrogate']['max_H_err_vs_dop853'],
+                rec['lnn_pinn_surrogate']['max_defect'],
+                rec['lnn_pinn_surrogate']['max_pde_res'],
+                rec['lnn_pinn_surrogate']['max_bed_Z_err_vs_dop853'],
+            )
+        )
     write_dat(
         os.path.join(OUT_FIGS, 'annulus_errors.dat'),
         [
-            'rank', 'tuple_id', 'm', 'kappa', 'delta',
-            'tay_near_err', 'tay_glob_err',
-            'cheb_H_diff', 'cheb_pde_res',
-            'lnn_H_err', 'lnn_defect', 'lnn_pde_res', 'lnn_Z_err',
+            'rank',
+            'tuple_id',
+            'm',
+            'kappa',
+            'delta',
+            'tay_near_err',
+            'tay_glob_err',
+            'cheb_H_diff',
+            'cheb_pde_res',
+            'lnn_H_err',
+            'lnn_defect',
+            'lnn_pde_res',
+            'lnn_Z_err',
         ],
         rows_err,
     )
@@ -642,13 +692,23 @@ def export_figures():
         'NumChebDOFpThree': f"{SC['p3_active_box']['tensor_chebyshev_dof']:,}",
         'NumChebDOFpNine': sci_tex(SC['p9_full_preserved_symbols']['tensor_chebyshev_dof'], 2),
         'NumLNNpNine': f"{SC['p9_full_preserved_symbols']['lnn_pinn_params']:,}",
-        'NumBowlMaxRes': sci_tex(res['appendix_controls']['convex_bowl_f_pos']['max_residual_and_quadrature_diff'], 1),
-        'NumFluxDriftRes': sci_tex(res['appendix_controls']['general_c2_flux_drift']['max_momentum_residual'], 1),
-        'NumTayEightErr': sci_tex(res['appendix_controls']['analytical_tail_bounds']['tuple0_K8_actual_err_on_0p05'], 2),
-        'NumTayEightBound': sci_tex(res['appendix_controls']['analytical_tail_bounds']['tuple0_K8_cauchy_majorant_on_0p05'], 2),
+        'NumBowlMaxRes': sci_tex(
+            res['appendix_controls']['convex_bowl_f_pos']['max_residual_and_quadrature_diff'], 1
+        ),
+        'NumFluxDriftRes': sci_tex(
+            res['appendix_controls']['general_c2_flux_drift']['max_momentum_residual'], 1
+        ),
+        'NumTayEightErr': sci_tex(
+            res['appendix_controls']['analytical_tail_bounds']['tuple0_K8_actual_err_on_0p05'], 2
+        ),
+        'NumTayEightBound': sci_tex(
+            res['appendix_controls']['analytical_tail_bounds']['tuple0_K8_cauchy_majorant_on_0p05'], 2
+        ),
     }
     with open(os.path.join(OUT_FIGS, 'numbers.tex'), 'w') as fh:
-        fh.write('% Auto-generated by delivery/planar_ode_experiments.py (--mode figures); do not hand-edit.\n')
+        fh.write(
+            '% Auto-generated by delivery/planar_ode_experiments.py (--mode figures); do not hand-edit.\n'
+        )
         for name, val in sorted(macros.items()):
             fh.write(f'\\providecommand{{\\{name}}}{{{val}}}\n')
 
@@ -703,14 +763,14 @@ def generate_ch2_data():
         out = np.zeros(deg + 1)
         for i in range(deg + 1):
             if a[i] != 0.0:
-                out[i:] += a[i] * b[:deg + 1 - i]
+                out[i:] += a[i] * b[: deg + 1 - i]
         return out
 
     def poly_inv(a, deg):
         q = np.zeros(deg + 1)
         inv0 = 1.0 / a[0]
         for k in range(deg + 1):
-            s = -np.dot(a[1:k + 1], q[k - 1::-1]) if k > 0 else 1.0
+            s = -np.dot(a[1 : k + 1], q[k - 1 :: -1]) if k > 0 else 1.0
             q[k] = s * inv0
         return q
 
@@ -746,12 +806,12 @@ def generate_ch2_data():
     rows_laurent = []
     for s in sigmas:
         F_ref = -1.0 / s + sum((c[n] / (4 * n - 1)) * (s ** (4 * n - 1)) for n in range(1, N_max + 1))
-        F_1 = -1.0 / s + (c[1] / 3.0) * (s ** 3)
-        F_2 = F_1 + (c[2] / 7.0) * (s ** 7)
+        F_1 = -1.0 / s + (c[1] / 3.0) * (s**3)
+        F_2 = F_1 + (c[2] / 7.0) * (s**7)
         F_4 = -1.0 / s + sum((c[n] / (4 * n - 1)) * (s ** (4 * n - 1)) for n in range(1, 5))
-        theta = 4.0 * (s ** 4)
-        bnd_2 = (17.0 / (16.0 * s)) * (theta ** 3) / (11.0 * (1.0 - theta))
-        bnd_4 = (17.0 / (16.0 * s)) * (theta ** 5) / (19.0 * (1.0 - theta))
+        theta = 4.0 * (s**4)
+        bnd_2 = (17.0 / (16.0 * s)) * (theta**3) / (11.0 * (1.0 - theta))
+        bnd_4 = (17.0 / (16.0 * s)) * (theta**5) / (19.0 * (1.0 - theta))
         rows_laurent.append((s, abs(F_ref - F_1), abs(F_ref - F_2), bnd_2, abs(F_ref - F_4), bnd_4))
     write_dat(
         os.path.join(OUT_FIGS, 'ch2_laurent_err.dat'),
@@ -787,26 +847,38 @@ def generate_ch3_phase_data():
     s_in = np.linspace(1e-3, min(0.28, ref_p_in['extent'] * 0.98), 45)
     s_out = np.linspace(1e-3, min(0.42, ref_p_out['extent'] * 0.98), 65)
     rho_p = np.concatenate([-s_in[::-1], [0.0], s_out])
-    H_p = np.concatenate([
-        1.0 - s_in[::-1] * (ell_p + reference_w(ref_p_in, s_in[::-1])),
-        [1.0],
-        1.0 + s_out * (ell_p + reference_w(ref_p_out, s_out)),
-    ])
+    H_p = np.concatenate(
+        [
+            1.0 - s_in[::-1] * (ell_p + reference_w(ref_p_in, s_in[::-1])),
+            [1.0],
+            1.0 + s_out * (ell_p + reference_w(ref_p_out, s_out)),
+        ]
+    )
     r_p = 1.0 + rho_p
-    Fr_p = 1.0 / (r_p * (H_p ** 1.5))
+    Fr_p = 1.0 / (r_p * (H_p**1.5))
 
     sm_in = np.linspace(1e-3, min(0.28, ref_m_in['extent'] * 0.98), 45)
     sm_out = np.linspace(1e-3, min(0.42, ref_m_out['extent'] * 0.98), 65)
     rho_m = np.concatenate([-sm_in[::-1], [0.0], sm_out])
-    H_m = np.concatenate([
-        1.0 - sm_in[::-1] * (ell_m + reference_w(ref_m_in, sm_in[::-1])),
-        [1.0],
-        1.0 + sm_out * (ell_m + reference_w(ref_m_out, sm_out)),
-    ])
+    H_m = np.concatenate(
+        [
+            1.0 - sm_in[::-1] * (ell_m + reference_w(ref_m_in, sm_in[::-1])),
+            [1.0],
+            1.0 + sm_out * (ell_m + reference_w(ref_m_out, sm_out)),
+        ]
+    )
     r_m = 1.0 + rho_m
 
-    write_dat(os.path.join(OUT_FIGS, 'ch3_phase_curves.dat'), ['r', 'H_sonic', 'H_null'], list(zip(r_grid, H_sonic, H_null)))
-    write_dat(os.path.join(OUT_FIGS, 'ch3_phase_sep_plus.dat'), ['r', 'H_plus', 'Fr_plus'], list(zip(r_p, H_p, Fr_p)))
+    write_dat(
+        os.path.join(OUT_FIGS, 'ch3_phase_curves.dat'),
+        ['r', 'H_sonic', 'H_null'],
+        list(zip(r_grid, H_sonic, H_null)),
+    )
+    write_dat(
+        os.path.join(OUT_FIGS, 'ch3_phase_sep_plus.dat'),
+        ['r', 'H_plus', 'Fr_plus'],
+        list(zip(r_p, H_p, Fr_p)),
+    )
     write_dat(os.path.join(OUT_FIGS, 'ch3_phase_sep_minus.dat'), ['r', 'H_minus'], list(zip(r_m, H_m)))
 
     def rhs_desing(tau, y):
@@ -825,7 +897,9 @@ def generate_ch3_phase_data():
         mask = (rr >= 0.70) & (rr <= 1.40) & (hh >= 0.68) & (hh <= 1.46)
         rr, hh = rr[mask], hh[mask]
         sel = np.linspace(0, len(rr) - 1, min(45, len(rr))).astype(int)
-        write_dat(os.path.join(OUT_FIGS, f'ch3_orbit_{idx}.dat'), ['r', 'H'], list(zip(rr[sel], hh[sel])))
+        write_dat(
+            os.path.join(OUT_FIGS, f'ch3_orbit_{idx}.dat'), ['r', 'H'], list(zip(rr[sel], hh[sel]))
+        )
 
     M_fold = Anchor(m0, k0, gs + 2.0, 0.0)
     Dr, DH, Nr, NH = [float(fn(m0, k0, gs + 2.0, 0.0)) for fn in M_fold._ast['jac_fns']]
@@ -863,7 +937,9 @@ def _fit_smooth_nn(r_obs, H_obs, Z_obs, seed=0):
     H_mu, H_sd = float(np.mean(H_obs)), max(float(np.std(H_obs)), 1e-6)
     Z_mu, Z_sd = float(np.mean(Z_obs)), max(float(np.std(Z_obs)), 1e-6)
     x_t = torch.tensor(((r_obs - r_mid) / r_half)[:, None], dtype=torch.float64)
-    y_t = torch.tensor(np.column_stack([(H_obs - H_mu) / H_sd, (Z_obs - Z_mu) / Z_sd]), dtype=torch.float64)
+    y_t = torch.tensor(
+        np.column_stack([(H_obs - H_mu) / H_sd, (Z_obs - Z_mu) / Z_sd]), dtype=torch.float64
+    )
     net = torch.nn.Sequential(
         torch.nn.Linear(1, 20),
         torch.nn.Tanh(),
@@ -892,8 +968,8 @@ def _fit_smooth_nn(r_obs, H_obs, Z_obs, seed=0):
 
     x_ev = torch.tensor(((r_obs - r_mid) / r_half)[:, None], dtype=torch.float64, requires_grad=True)
     y_ev = net(x_ev)
-    dH_dx, = torch.autograd.grad(y_ev[:, 0].sum(), x_ev, create_graph=False, retain_graph=True)
-    dZ_dx, = torch.autograd.grad(y_ev[:, 1].sum(), x_ev, create_graph=False)
+    (dH_dx,) = torch.autograd.grad(y_ev[:, 0].sum(), x_ev, create_graph=False, retain_graph=True)
+    (dZ_dx,) = torch.autograd.grad(y_ev[:, 1].sum(), x_ev, create_graph=False)
     H_hat = H_mu + H_sd * y_ev[:, 0].detach().numpy()
     Z_hat = Z_mu + Z_sd * y_ev[:, 1].detach().numpy()
     dH_dr = (H_sd / r_half) * dH_dx[:, 0].detach().numpy()
@@ -959,14 +1035,16 @@ def run_backward_discovery(net):
             else:
                 H_true[j] = 1.0 + rh * (ell + float(reference_w(ref_out, np.array([rh]))[0]))
         Z_true = integrate_bed(M, r_obs, H_true)
-        truth.append({
-            'index': idx,
-            'nu_true': np.array([raw['m'], raw['kappa'], raw['delta']], dtype=float),
-            'H_true': H_true,
-            'Z_true': Z_true,
-            'H_rms': float(np.sqrt(np.mean(H_true**2))),
-            'Z_rms': float(np.sqrt(np.mean(Z_true**2))),
-        })
+        truth.append(
+            {
+                'index': idx,
+                'nu_true': np.array([raw['m'], raw['kappa'], raw['delta']], dtype=float),
+                'H_true': H_true,
+                'Z_true': Z_true,
+                'H_rms': float(np.sqrt(np.mean(H_true**2))),
+                'Z_rms': float(np.sqrt(np.mean(Z_true**2))),
+            }
+        )
 
     lb = np.array([1.5, 2.0, 1.0])
     ub = np.array([3.5, 10.0, 3.0])
@@ -1020,7 +1098,9 @@ def run_backward_discovery(net):
                     Hp, Zp = _lnn_forward_HZ(net, r_obs, nu[0], nu[1], nu[2])
                     return np.concatenate([(Hp - H_obs) / scale_H, (Zp - Z_obs) / scale_Z])
 
-                sol_lnn = least_squares(res_lie_lnn, nu_center, bounds=(lb, ub), max_nfev=40, diff_step=1e-4)
+                sol_lnn = least_squares(
+                    res_lie_lnn, nu_center, bounds=(lb, ub), max_nfev=40, diff_step=1e-4
+                )
                 t_lnn = time.perf_counter() - t0
                 nu_lnn = sol_lnn.x
                 H_lnn_rec, Z_lnn_rec = _lnn_forward_HZ(net, r_obs, nu_lnn[0], nu_lnn[1], nu_lnn[2])
@@ -1041,11 +1121,19 @@ def run_backward_discovery(net):
                         return np.full(2 * len(r_obs), 1e3)
 
                 sol_cheb = least_squares(
-                    res_lie_cheb, nu_lnn, bounds=(lb, ub), max_nfev=10, ftol=1e-8, xtol=1e-8, diff_step=1e-4
+                    res_lie_cheb,
+                    nu_lnn,
+                    bounds=(lb, ub),
+                    max_nfev=10,
+                    ftol=1e-8,
+                    xtol=1e-8,
+                    diff_step=1e-4,
                 )
                 t_cheb = (time.perf_counter() - t0) + t_lnn
                 nu_cheb = sol_cheb.x
-                H_cheb_rec, Z_cheb_rec = _cheb_forward_HZ(r_obs, nu_cheb[0], nu_cheb[1], nu_cheb[2], n_in=16, n_out=28)
+                H_cheb_rec, Z_cheb_rec = _cheb_forward_HZ(
+                    r_obs, nu_cheb[0], nu_cheb[1], nu_cheb[2], n_in=16, n_out=28
+                )
                 cheb_p_errs.append(float(np.linalg.norm((nu_cheb - nu_true) / nu_span) / np.sqrt(3.0)))
                 cheb_H_errs.append(float(np.max(np.abs(H_cheb_rec - tr['H_true']))))
                 cheb_Z_errs.append(float(np.max(np.abs(Z_cheb_rec - tr['Z_true']))))
@@ -1067,12 +1155,20 @@ def run_backward_discovery(net):
             'lie_cheb_mean_ms': float(1e3 * np.mean(cheb_times)),
         }
         detailed[f'{100.0 * sig:.1f}pct'] = rec
-        summary_rows.append((
-            rec['noise_pct'],
-            rec['nn_raw_med_param_err'], rec['lie_lnn_med_param_err'], rec['lie_cheb_med_param_err'],
-            rec['nn_raw_med_Z_err'], rec['lie_lnn_med_Z_err'], rec['lie_cheb_med_Z_err'],
-            rec['nn_raw_med_H_err'], rec['lie_lnn_med_H_err'], rec['lie_cheb_med_H_err'],
-        ))
+        summary_rows.append(
+            (
+                rec['noise_pct'],
+                rec['nn_raw_med_param_err'],
+                rec['lie_lnn_med_param_err'],
+                rec['lie_cheb_med_param_err'],
+                rec['nn_raw_med_Z_err'],
+                rec['lie_lnn_med_Z_err'],
+                rec['lie_cheb_med_Z_err'],
+                rec['nn_raw_med_H_err'],
+                rec['lie_lnn_med_H_err'],
+                rec['lie_cheb_med_H_err'],
+            )
+        )
         print(
             f"[Noise {rec['noise_pct']:4.1f}%] param_err: NN-Raw={rec['nn_raw_med_param_err']:.3e} "
             f"| Lie-LNN={rec['lie_lnn_med_param_err']:.3e} | Lie-Cheb={rec['lie_cheb_med_param_err']:.3e} "
@@ -1083,9 +1179,15 @@ def run_backward_discovery(net):
         os.path.join(OUT_FIGS, 'ch4_discovery_noise.dat'),
         [
             'noise_pct',
-            'nn_param', 'lnn_param', 'cheb_param',
-            'nn_Z', 'lnn_Z', 'cheb_Z',
-            'nn_H', 'lnn_H', 'cheb_H',
+            'nn_param',
+            'lnn_param',
+            'cheb_param',
+            'nn_Z',
+            'lnn_Z',
+            'cheb_Z',
+            'nn_H',
+            'lnn_H',
+            'cheb_H',
         ],
         summary_rows,
     )
@@ -1112,7 +1214,9 @@ def run_equivariance_analysis(net):
     eq_summary = {}
 
     for tol in tols:
-        sol0 = solve_ivp(cubic_ode, (x0, x1), y0, method='RK45', t_eval=x_eval, rtol=tol, atol=tol * 1e-2)
+        sol0 = solve_ivp(
+            cubic_ode, (x0, x1), y0, method='RK45', t_eval=x_eval, rtol=tol, atol=tol * 1e-2
+        )
         Y0_traj = sol0.y
         errs_tol = []
         times_tol = []
@@ -1121,28 +1225,40 @@ def run_equivariance_analysis(net):
             y0_t = np.array([s * y0[0], (s**2) * y0[1], (s**2) * y0[2]])
             x_t = s * x_eval
             t_s = time.perf_counter()
-            sol_t = solve_ivp(cubic_ode, (s * x0, s * x1), y0_t, method='RK45', t_eval=x_t, rtol=tol, atol=tol * 1e-2)
+            sol_t = solve_ivp(
+                cubic_ode, (s * x0, s * x1), y0_t, method='RK45', t_eval=x_t, rtol=tol, atol=tol * 1e-2
+            )
             times_tol.append(time.perf_counter() - t_s)
             Y_transformed = np.vstack([s * Y0_traj[0], (s**2) * Y0_traj[1], (s**2) * Y0_traj[2]])
             rel_err = float(np.linalg.norm(sol_t.y - Y_transformed) / np.linalg.norm(sol_t.y))
             errs_tol.append(rel_err)
         eq_summary[f'tol_{tol:.0e}'] = {
             'max_equiv_err': float(np.max(errs_tol)),
-            'med_equiv_err': float(np.median([e for e, ep in zip(errs_tol, eps_grid) if abs(ep) > 1e-9])),
+            'med_equiv_err': float(
+                np.median([e for e, ep in zip(errs_tol, eps_grid) if abs(ep) > 1e-9])
+            ),
             'mean_ms': float(1e3 * np.mean(times_tol)),
             'errs': errs_tol,
         }
-        print(f"[m=3 Scaling Equivariance tol={tol:.0e}] med={eq_summary[f'tol_{tol:.0e}']['med_equiv_err']:.3e}, max={eq_summary[f'tol_{tol:.0e}']['max_equiv_err']:.3e}")
+        print(
+            f"[m=3 Scaling Equivariance tol={tol:.0e}] med={eq_summary[f'tol_{tol:.0e}']['med_equiv_err']:.3e}, max={eq_summary[f'tol_{tol:.0e}']['max_equiv_err']:.3e}"
+        )
 
     for idx, eps in enumerate(eps_grid):
-        eq_rows.append((
-            eps,
-            max(eq_summary['tol_1e-04']['errs'][idx], 1e-16),
-            max(eq_summary['tol_1e-06']['errs'][idx], 1e-16),
-            max(eq_summary['tol_1e-08']['errs'][idx], 1e-16),
-            max(eq_summary['tol_1e-10']['errs'][idx], 1e-16),
-        ))
-    write_dat(os.path.join(OUT_FIGS, 'ch4_equivariance_scaling.dat'), ['eps', 'err_1e4', 'err_1e6', 'err_1e8', 'err_1e10'], eq_rows)
+        eq_rows.append(
+            (
+                eps,
+                max(eq_summary['tol_1e-04']['errs'][idx], 1e-16),
+                max(eq_summary['tol_1e-06']['errs'][idx], 1e-16),
+                max(eq_summary['tol_1e-08']['errs'][idx], 1e-16),
+                max(eq_summary['tol_1e-10']['errs'][idx], 1e-16),
+            )
+        )
+    write_dat(
+        os.path.join(OUT_FIGS, 'ch4_equivariance_scaling.dat'),
+        ['eps', 'err_1e4', 'err_1e6', 'err_1e8', 'err_1e10'],
+        eq_rows,
+    )
 
     t0_raw = B.sample(B.BOX, B.N_TEST, B.SEED_TEST)[0]
     M0, gamma0, gs0, det0, br0 = B.tuple_model(t0_raw, B.F_BEND)
@@ -1185,7 +1301,9 @@ def run_equivariance_analysis(net):
         loss_c = torch.mean((cart_net(X_c) - Y_c) ** 2)
         loss_c.backward()
         opt_c.step()
-    opt_cl = torch.optim.LBFGS(cart_net.parameters(), lr=1.0, max_iter=60, line_search_fn='strong_wolfe')
+    opt_cl = torch.optim.LBFGS(
+        cart_net.parameters(), lr=1.0, max_iter=60, line_search_fn='strong_wolfe'
+    )
 
     def closure_c():
         opt_cl.zero_grad()
@@ -1198,8 +1316,12 @@ def run_equivariance_analysis(net):
     r_probe = np.linspace(0.85, 2.0, 30)
     xy_base = np.column_stack([r_probe, np.zeros_like(r_probe)])
     with torch.no_grad():
-        H_cart_base = H_c_mu + H_c_sd * cart_net(torch.tensor(xy_base / 2.0, dtype=torch.float64)).numpy()[:, 0]
-    H_lnn_base, _ = _lnn_forward_HZ(net, np.hypot(xy_base[:, 0], xy_base[:, 1]), t0_raw['m'], t0_raw['kappa'], t0_raw['delta'])
+        H_cart_base = (
+            H_c_mu + H_c_sd * cart_net(torch.tensor(xy_base / 2.0, dtype=torch.float64)).numpy()[:, 0]
+        )
+    H_lnn_base, _ = _lnn_forward_HZ(
+        net, np.hypot(xy_base[:, 0], xy_base[:, 1]), t0_raw['m'], t0_raw['kappa'], t0_raw['delta']
+    )
 
     angles_deg = np.linspace(-180.0, 180.0, 37)
     rot_rows = []
@@ -1208,9 +1330,14 @@ def run_equivariance_analysis(net):
     for deg in angles_deg:
         rad = math.radians(deg)
         c_a, s_a = math.cos(rad), math.sin(rad)
-        xy_rot = np.column_stack([c_a * xy_base[:, 0] - s_a * xy_base[:, 1], s_a * xy_base[:, 0] + c_a * xy_base[:, 1]])
+        xy_rot = np.column_stack(
+            [c_a * xy_base[:, 0] - s_a * xy_base[:, 1], s_a * xy_base[:, 0] + c_a * xy_base[:, 1]]
+        )
         with torch.no_grad():
-            H_cart_rot = H_c_mu + H_c_sd * cart_net(torch.tensor(xy_rot / 2.0, dtype=torch.float64)).numpy()[:, 0]
+            H_cart_rot = (
+                H_c_mu
+                + H_c_sd * cart_net(torch.tensor(xy_rot / 2.0, dtype=torch.float64)).numpy()[:, 0]
+            )
         r_rot = np.hypot(xy_rot[:, 0], xy_rot[:, 1])
         H_lnn_rot, _ = _lnn_forward_HZ(net, r_rot, t0_raw['m'], t0_raw['kappa'], t0_raw['delta'])
         e_cart = float(np.linalg.norm(H_cart_rot - H_cart_base) / np.linalg.norm(H_cart_base))
@@ -1219,13 +1346,21 @@ def run_equivariance_analysis(net):
         quot_rot_errs.append(e_quot)
         rot_rows.append((deg, max(e_cart, 1e-16), max(e_quot, 1e-16)))
 
-    write_dat(os.path.join(OUT_FIGS, 'ch4_equivariance_rotation.dat'), ['angle_deg', 'cart_mlp_err', 'lie_quot_err'], rot_rows)
-    print(f"[SO(2) Rotation Equivariance] Cartesian MLP max={max(cart_rot_errs):.3e} | Lie-Quotient max={max(quot_rot_errs):.3e}")
+    write_dat(
+        os.path.join(OUT_FIGS, 'ch4_equivariance_rotation.dat'),
+        ['angle_deg', 'cart_mlp_err', 'lie_quot_err'],
+        rot_rows,
+    )
+    print(
+        f"[SO(2) Rotation Equivariance] Cartesian MLP max={max(cart_rot_errs):.3e} | Lie-Quotient max={max(quot_rot_errs):.3e}"
+    )
     return {
         'm3_scaling_rk45': eq_summary,
         'so2_rotation': {
             'cart_mlp_max_err': float(max(cart_rot_errs)),
-            'cart_mlp_med_err': float(np.median([e for e, a in zip(cart_rot_errs, angles_deg) if abs(a) > 1e-9])),
+            'cart_mlp_med_err': float(
+                np.median([e for e, a in zip(cart_rot_errs, angles_deg) if abs(a) > 1e-9])
+            ),
             'lie_quot_max_err': float(max(quot_rot_errs)),
         },
     }
@@ -1269,7 +1404,9 @@ def export_discovery_macros(disc, eqv, ch3):
     }
     path = os.path.join(OUT_FIGS, 'numbers_discovery.tex')
     with open(path, 'w') as fh:
-        fh.write('% Auto-generated by delivery/planar_ode_experiments.py (--mode discovery); do not hand-edit.\n')
+        fh.write(
+            '% Auto-generated by delivery/planar_ode_experiments.py (--mode discovery); do not hand-edit.\n'
+        )
         for k, v in sorted(macros.items()):
             fh.write(f'\\providecommand{{\\{k}}}{{{v}}}\n')
     print('Wrote', path)
@@ -1309,6 +1446,7 @@ def run_discovery():
 
 
 def main(argv=None):
+    global OUT_PLANAR, OUT_DISC, OUT_FIGS, WEIGHTS_PATH
     parser = argparse.ArgumentParser(
         description='Unified CPU benchmark runner for planar ODEs, figure macros, and backward discovery.'
     )
@@ -1318,7 +1456,17 @@ def main(argv=None):
         default='all',
         help='Which stage(s) to execute (default: all).',
     )
+    parser.add_argument(
+        '--output-root',
+        help='Use a separate directory for planar_ml, data_discovery and figures. '
+        'Run forward first when using a new directory.',
+    )
     args = parser.parse_args(argv)
+    if args.output_root:
+        OUT_PLANAR = os.path.join(args.output_root, 'planar_ml')
+        OUT_DISC = os.path.join(args.output_root, 'data_discovery')
+        OUT_FIGS = os.path.join(args.output_root, 'figures')
+        WEIGHTS_PATH = os.path.join(OUT_PLANAR, 'weights_lnn_pinn.npz')
     if args.mode in ('all', 'forward'):
         run_forward()
     if args.mode in ('all', 'figures'):

@@ -1,4 +1,6 @@
-numpy==2.5.3
-scipy==1.18.1
+# Match the recorded planar benchmark. Use a separate CPU environment.
+sympy==1.14.0
 mpmath==1.3.0
-torch==2.14.0
+numpy==2.3.5
+scipy==1.17.1
+torch==2.12.0

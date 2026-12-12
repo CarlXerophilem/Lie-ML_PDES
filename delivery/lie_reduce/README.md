@@ -47,8 +47,8 @@ python -m lie_reduce.bed --flux 'Q(u)' > build/bed.json
 The optional regular numerical layer is installed with
 `python -m pip install -e ".[regular]"`; pass `--ml` only for a supplementary
 sampled comparison. Time limits use POSIX main-thread alarms for each quotient
-attempt; on platforms without them, use WSL or explicitly set
-`--stage-seconds 0` to disable these limits. Discovery itself is not bounded by
+attempt. The Windows CLI defaults to `--stage-seconds 0` because POSIX
+alarms are unavailable. Discovery itself is not bounded by
 the quotient timer.
 
 ### Python API

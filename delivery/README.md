@@ -1,8 +1,79 @@
 <!-- Math rendering: GitHub MathJax / KaTeX compatible LaTeX. Use $...$ or standalone $$ blocks; no custom macros or injected scripts. -->
 
-# `@delivery` User Manual: Symbolic PDE-to-ODE Reduction & Unparsed ML Pipeline
+# Reproduce the SVE experiments
 
-`delivery/` contains the executable symbolic Lie-symmetry reducer, in-memory AST numerical/ML profile solvers, planar transcritical Briot–Bouquet ODE benchmark suite, verification logs, and PDF build scripts for the dissertation ([`../draft/dissertation_wku_compact.tex`](../draft/dissertation_wku_compact.tex)) and defense slides ([`../draft/defense_wku_madrid.tex`](../draft/defense_wku_madrid.tex)).
+Start at the repository root with Python 3.12. Create a fresh environment with
+`python -m venv .venv`. Activate it with `.\.venv\Scripts\Activate.ps1` in
+PowerShell or `source .venv/bin/activate` in Bash. If PowerShell blocks
+activation, use `.\.venv\Scripts\python.exe` in place of `python` below.
+
+~~~sh
+python -m pip install -r delivery/requirements.txt
+python delivery/reproduce.py
+python delivery/reproduce.py tests
+~~~
+
+The first replay should print `basis=4` and `verified=1`. Open
+`build/reproduction/smoke/E1.json` and inspect `reductions[0].reduced_equations`.
+The tests run offline. For symbolic work alone, `python -m pip install -e .`
+installs the reducer and SymPy without the numerical stack.
+
+## Choose one experiment
+
+Run `python delivery/reproduce.py NAME` in either shell. Use `--help` to list
+the choices. The runner works from other directories too if you give it
+the path to the script. Keep Python assertions enabled.
+
+| NAME | What to expect | Where to read the code |
+|---|---|---|
+| `smoke` | One Eulerian quotient, the default | [CLI](lie_reduce/cli.py) and [equations](lie_reduce/models.py) |
+| `symbolic` | Five dissertation reports, including 9 sections and 23 Taylor jets | [Source replay](reproduce_sve2026.py) and [verification guide](VERIFICATION.md) |
+| `points` | Smooth point checks without assuming polynomial coefficients | [Calculations](future_work/point_audit.py) and [proof scope](future_work/point_audit.md) |
+| `tests` | Offline unit tests for the follow-up experiments | [Test examples](future_work/test_point_audit.py) |
+| `flume` | 24 runs using bundled outlet tables, no download | [Join and holdouts](future_work/flume.py) |
+| `inlet` | Meter and inverse checks. Fetches missing [pinned records](future_work/inlet.sha256) into `build/inlet` | [Loader](future_work/inlet.py) and [inverse calculation](future_work/qm4zoo_inverse.py) |
+| `numerics` | Critical points, wet-flow tests, resonances and shared kernel | [Experiment index](future_work/README.md) |
+| `maps` | 12 bed predictions and 11 paired surface comparisons. Requires the cache below | [Map analysis](future_work/dambreak.py) |
+| `ml` | CPU training, figure tables and synthetic inverse benchmarks. Uses a separate environment | [Benchmark stages](planar_ode_experiments.py) |
+
+Results go to `build/reproduction/NAME/`. The file `NAME-run.json` records
+the interpreter, package versions and output names. Use `--output-dir PATH`
+to keep a second run. A failed computation leaves the previous reports in
+place. Compare mathematical checks, split membership and errors within
+tolerance. Timing, source hashes and floating-point rounding can change.
+The published [logs](logs/) remain separate.
+
+### Optional maps and figures
+
+~~~sh
+python -m pip install -r delivery/requirements-maps.txt
+python delivery/future_work/plot_inverse.py --output build/outlet.png
+python delivery/future_work/dambreak_fetch.py --surface
+python delivery/reproduce.py maps
+python delivery/future_work/plot_measurements.py --output build/measurements.png
+~~~
+
+The outlet figure uses the bundled tables. The fetch command downloads
+selected public [Kinect files](future_work/dambreak.md). The measurements
+figure uses the cached O2 fields and the published inlet and map scores.
+
+### Optional training
+
+In a separate virtual environment install
+`python -m pip install -r delivery/requirements-ml.txt` and run
+`python delivery/reproduce.py ml`. Its numerical pins follow the
+[published environment](logs/planar_ml/planar_ode_results.json).
+The older `bash delivery/reproduce_ml.sh` command writes directly into the
+published logs and manuscript figure directories.
+
+### Read the symbolic code
+
+Start with [models.py](lie_reduce/models.py) for the equations, then
+[jets.py](lie_reduce/jets.py) for total derivatives and prolongation.
+[determining.py](lie_reduce/determining.py) builds the symmetry checks.
+[reduce.py](lie_reduce/reduce.py) and [multid.py](lie_reduce/multid.py)
+construct the quotients. The [dissertation](../draft/dissertation_wku_compact.pdf)
+states the hypotheses for using them.
 
 ---
 
@@ -14,7 +85,7 @@ On a verified transverse invariant chart the pipeline maps a system of nonlinear
    A PDE system $\Delta(x, u^{(k)}; \mu) = 0$ is compiled directly in SymPy on a complete jet space $J^k(\mathbb{R}^d, \mathbb{R}^m)$ via `JetSpace` and `PDESpec`. `PDESpec.shell_certificate()` verifies a square, explicitly solvable principal derivative block, nonvanishing principal Jacobian on shell, and nonvanishing denominators on the declared positive cone.
 2. **Infinitesimal Prolongation & Parameter Strata (`lie_reduce/determining.py`, `lie_reduce/hidden.py`)**:
    Point generators $X = \xi^i(x,u)\partial_{x_i} + \eta^a(x,u)\partial_{u^a}$ are prolonged to order $k$ via total derivatives $D_i$ and constrained by $\mathrm{pr}^{(k)}X(\Delta)\big|_{\Delta=0}=0$. Symbolic affine powers such as $u^m$ and $(u^2+v^2)^{(m-1)/2}$ are normalized into independent positive base symbols before polynomial jet splitting.
-   - `--smooth-check` replays uniform determining rows on the registered $P,M$ charts. Its exploratory elimination can be inconclusive for $E_1$. See the [point audit](future_work/point_audit.md) for the independent proof checks and shared planar families.
+   - `--smooth-check` replays uniform determining rows on the registered $P,M$ charts. For $E_1$ it eliminates forced dependencies before splitting affine coefficients. See the [point audit](future_work/point_audit.md) for the independent proof checks and shared planar families.
    - `--strata` extracts exact pivot-minor factors of $\mathsf{A}(\mu)a = 0$ and power resonances, deciding every candidate jump stratum by exact specialization (`{E1: [0,3], P: [0,1,3], M: [0,3]}`).
 3. **Canonical Basis & Subalgebra Enumeration (`lie_reduce/algebra.py`)**:
    Discovered generators are RREF-normalized into a deterministic basis (`X1..Xn` or `Y1..Yn`). Closed, projectable rank $d-1$ subalgebras $[\mathfrak{h}, \mathfrak{h}] \subset \mathfrak{h}$ are enumerated from basis singletons and symbolic linear combinations $X_i + \alpha_1 X_j$.
@@ -62,7 +133,7 @@ lie-reduce --model my_model.py --output build/my_model.json
 #### Examples with repository PDE specifications
 
 ```sh
-# 1+1D Eulerian SVE (E1): discover symmetries, prove smooth->affine, find m-strata, reduce all subalgebras, and run ML handoff
+# Verify one time-translation quotient of the Eulerian system
 lie-reduce --model E1 --subalgebra X1 --output build/E1.json
 # Optional full symbolic stratum check
 lie-reduce --model E1 --strata --smooth-check --output build/E1_strata.json
@@ -114,8 +185,8 @@ lie-reduce --model my_model.py --output build/my_model.json
 # Current exact symbolic and source-paper verification (no training)
 bash delivery/reproduce_all.sh
 
-# Run the planar river-bend Briot-Bouquet ODE, 1D Chebyshev, LNN-PINN, figure macros, and backward discovery suite
-bash delivery/reproduce_ml.sh
+# Run the optional training and synthetic inverse suite in build/
+python delivery/reproduce.py ml
 
 # Build vector workflow figures, compact dissertation PDF, and Madrid defense slides PDF
 bash delivery/build_pdfs.sh
@@ -150,7 +221,7 @@ These are recorded research receipts. Earlier per-model ML and multi-dimensional
 3. **Subalgebra combinations & orbit-chart quotients**:
    - `enumerate_subalgebras` deterministically tests basis singletons and combinations up to `--max-combo-terms` (default `2`, i.e., $X_i + \alpha_1 X_j$). Exhaustive classification of connected-adjoint optimal systems in dimension $\ge 2$ is not claimed.
    - `orbit_graph` constructs matrix-exponential coordinate charts for affine generators on $(x, u)$ with equal base and point orbit rank $d-1$ on a transverse slice, requiring $\Delta(z,\mathbf{v}) = \mathsf{M}(z,\mathbf{v})\,\mathcal{E}[F](z)$ with profile-free $\mathsf{M}$ and $\det\mathsf{M} \not\equiv 0$. Non-affine generators (e.g., degree at least 2 base fields) are discovered in `discovery.basis` but rejected at the matrix-exponential chart stage unless a section is supplied.
-   - Stage execution is bounded by `--stage-seconds` (default `20s` per subalgebra) using `SIGALRM` (`POSIX`/`Linux` main thread).
+   - On POSIX the CLI defaults to a 20-second timer per quotient. Windows has no POSIX alarm, so the timer defaults to zero there. Discovery itself has no timer.
 4. **Variational quadrature & multi-profile elimination**:
    - `integrate_and_eliminate` integrates exact total-derivative balances detected via the Euler operator $\mathsf{E}_a(\mu_\ell \mathcal{E}) = 0$ for multipliers $\mu_\ell \in \{1, z, z^{-1}, z^2\}$ and eliminates algebraically solvable or cyclic profiles. Coupled reduced ODE systems without enough elementary variational integrals remain verified multi-component ODEs (`len(reduced_equations) > 1`) rather than scalar ODEs.
 5. **Numerical/ML solver & certification scope**:

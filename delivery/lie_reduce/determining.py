@@ -1,9 +1,16 @@
 """Complete-JetSpace infinitesimal determining solvers (polynomial and smooth-to-affine)."""
+
 import sympy as sp
 from sympy.core.function import AppliedUndef
 from sympy.polys.matrices import DomainMatrix
 
-from .hidden import determining as _poly_determining, normalize_powers, special_kernel, specialize, strata
+from .hidden import (
+    determining as _poly_determining,
+    normalize_powers,
+    special_kernel,
+    specialize,
+    strata,
+)
 from .identities import require_zero
 from .strata import rank_locus
 
@@ -23,9 +30,8 @@ def symmetries(spec, degree=1, exponent=None):
         basis.append(tuple(sp.factor(sp.cancel(c / lead)) for c in vec))
     shell, denominators = spec.shell()
     for generator in basis:
-        for equation in spec.equations:
-            require_zero(spec.jets.act(equation, generator).subs(shell, simultaneous=True),
-                         'full prolongation sufficiency')
+        for action in spec.jets.act_on_system(spec.equations, generator):
+            require_zero(action.subs(shell, simultaneous=True), 'full prolongation sufficiency')
     return {
         'full_prolongation_verified': True,
         'symmetry_type': 'point',
@@ -47,7 +53,7 @@ def _row_atoms(rows, known_syms=()):
         ds = r.atoms(sp.Derivative)
         found |= ds
         found |= sp.sympify(r.xreplace({d: sp.S.Zero for d in ds})).atoms(AppliedUndef)
-        found |= (r.free_symbols - known)
+        found |= r.free_symbols - known
     return sorted(found, key=lambda a: (-getattr(a, 'derivative_count', 0), sp.default_sort_key(a)))
 
 
@@ -94,6 +100,34 @@ def _diff_power_safe(expr, var, exponent=None):
     return num
 
 
+def _simplify_field(field, forced):
+    """Apply proven zero conditions in a stable order, once per function.
+
+    Remove all independent arguments together. Recompute the rows before
+    splitting a remaining function that is affine in one coordinate.
+    """
+    replacements = {a: sp.S.Zero for a in forced if isinstance(a, (AppliedUndef, sp.Symbol))}
+    functions = {f for expr in field for f in expr.atoms(AppliedUndef)}
+    for f in sorted(functions - replacements.keys(), key=sp.default_sort_key):
+        args = tuple(v for v in f.args if f.diff(v) not in forced)
+        name = f.func.__name__
+        if args != f.args:
+            replacements[f] = f.func(*args) if args else sp.Symbol(name + '_c')
+            continue
+
+        # Coordinate order, not set iteration order, selects the next split.
+        for v in args:
+            if f.diff(v, 2) in forced:
+                other = tuple(w for w in args if w != v)
+                intercept, slope = (
+                    sp.Function(name + suffix)(*other) if other else sp.Symbol(name + suffix)
+                    for suffix in ('_0', '_1')
+                )
+                replacements[f] = intercept + v * slope
+                break
+    return [sp.expand(expr.xreplace(replacements)) for expr in field]
+
+
 def _prove_hessian_zero(spec, exponent=None):
     """Generic Spencer/prolongation elimination on unrestricted smooth coefficients Xi_k(coords).
 
@@ -107,21 +141,20 @@ def _prove_hessian_zero(spec, exponent=None):
     free_jets = tuple(v for v in j.jets.values() if v not in shell and v not in dep)
     funcs = [sp.Function(f'Xi_{k}')(*coords) for k in range(len(coords))]
     current_field = list(funcs)
-    zero_derivs = {}
 
     for _ in range(16):
         store, roots, seen = {}, {}, {}
         raw_rows = []
-        for eq in spec.equations:
-            tangent = sp.expand(j.act(eq, current_field).subs(shell, simultaneous=True))
-            if zero_derivs:
-                tangent = sp.expand(tangent.xreplace(zero_derivs))
+        for action in j.act_on_system(spec.equations, current_field):
+            tangent = sp.expand(action.subs(shell, simultaneous=True))
             if tangent == 0:
                 continue
             num, _, _, _ = normalize_powers(tangent, exponent, store, roots, seen)
-            jet_vars = (free_jets
-                        + tuple(W for (b, _), W in store.items() if b.free_symbols & set(free_jets))
-                        + tuple(R for (b, _), R in roots.items() if b.free_symbols & set(free_jets)))
+            jet_vars = (
+                free_jets
+                + tuple(W for (b, _), W in store.items() if b.free_symbols & set(free_jets))
+                + tuple(R for (b, _), R in roots.items() if b.free_symbols & set(free_jets))
+            )
             if jet_vars:
                 raw_rows.extend(sp.Poly(num, *jet_vars).coeffs())
             else:
@@ -132,37 +165,14 @@ def _prove_hessian_zero(spec, exponent=None):
         known = (*all_sym_vars, *spec.parameters)
         atoms = _row_atoms(rows, known)
         forced = _forced_zero_atoms(rows, atoms)
-        changed = False
-        for d in forced:
-            if isinstance(d, (AppliedUndef, sp.Symbol)):
-                current_field = [sp.expand(e.subs(d, sp.S.Zero).doit()) for e in current_field]
-                zero_derivs = {}
-                changed = True
-            elif isinstance(d, sp.Derivative) and d.derivative_count == 1 and isinstance(d.expr, AppliedUndef):
-                f_old = d.expr
-                var_drop = d.variables[0]
-                if var_drop in f_old.args:
-                    new_args = tuple(a for a in f_old.args if a != var_drop)
-                    f_new = sp.Function(f_old.func.__name__)(*new_args) if new_args else sp.Symbol(f_old.func.__name__ + '_c')
-                    current_field = [sp.expand(e.subs(f_old, f_new).doit()) for e in current_field]
-                    zero_derivs = {}
-                    changed = True
-            elif isinstance(d, sp.Derivative) and d.derivative_count == 2 and isinstance(d.expr, AppliedUndef) and len(set(d.variables)) == 1:
-                # d^2 f / dv^2 == 0 => f is affine in v
-                f_old = d.expr
-                v_lin = d.variables[0]
-                if v_lin in f_old.args:
-                    other = tuple(a for a in f_old.args if a != v_lin)
-                    nm = f_old.func.__name__
-                    f0 = sp.Function(nm + '_0')(*other) if other else sp.Symbol(nm + '_0')
-                    f1 = sp.Function(nm + '_1')(*other) if other else sp.Symbol(nm + '_1')
-                    current_field = [sp.expand(e.subs(f_old, f0 + v_lin * f1).doit()) for e in current_field]
-                    zero_derivs = {}
-                    changed = True
-        if changed:
+        simplified = _simplify_field(current_field, forced)
+        if simplified != current_field:
+            current_field = simplified
             continue
 
-        surviving_funcs = sorted({f for e in current_field for f in e.atoms(AppliedUndef)}, key=sp.default_sort_key)
+        surviving_funcs = sorted(
+            {f for e in current_field for f in e.atoms(AppliedUndef)}, key=sp.default_sort_key
+        )
         if not surviving_funcs:
             return {'proved': True, 'surviving_functions': []}
 
@@ -182,31 +192,9 @@ def _prove_hessian_zero(spec, exponent=None):
         p_atoms = _row_atoms(prolonged, known)
         p_forced = _forced_zero_atoms(prolonged, p_atoms)
 
-        # Check if any 1st or unmixed 2nd derivative became forced zero after prolongation
-        progressed_prolong = False
-        for d in p_forced:
-            if isinstance(d, (AppliedUndef, sp.Symbol)):
-                current_field = [sp.expand(e.subs(d, sp.S.Zero).doit()) for e in current_field]
-                progressed_prolong = True
-            elif isinstance(d, sp.Derivative) and d.derivative_count == 1 and isinstance(d.expr, AppliedUndef):
-                f_old = d.expr
-                var_drop = d.variables[0]
-                if var_drop in f_old.args:
-                    new_args = tuple(a for a in f_old.args if a != var_drop)
-                    f_new = sp.Function(f_old.func.__name__)(*new_args) if new_args else sp.Symbol(f_old.func.__name__ + '_c')
-                    current_field = [sp.expand(e.subs(f_old, f_new).doit()) for e in current_field]
-                    progressed_prolong = True
-            elif isinstance(d, sp.Derivative) and d.derivative_count == 2 and isinstance(d.expr, AppliedUndef) and len(set(d.variables)) == 1:
-                f_old = d.expr
-                v_lin = d.variables[0]
-                if v_lin in f_old.args:
-                    other = tuple(a for a in f_old.args if a != v_lin)
-                    nm = f_old.func.__name__
-                    f0 = sp.Function(nm + '_0')(*other) if other else sp.Symbol(nm + '_0')
-                    f1 = sp.Function(nm + '_1')(*other) if other else sp.Symbol(nm + '_1')
-                    current_field = [sp.expand(e.subs(f_old, f0 + v_lin * f1).doit()) for e in current_field]
-                    progressed_prolong = True
-        if progressed_prolong:
+        simplified = _simplify_field(current_field, p_forced)
+        if simplified != current_field:
+            current_field = simplified
             continue
 
         hessian = {sp.diff(f, v1, v2) for f in surviving_funcs for v1 in f.args for v2 in f.args}
@@ -214,16 +202,22 @@ def _prove_hessian_zero(spec, exponent=None):
             return {'proved': True, 'surviving_functions': [str(f) for f in surviving_funcs]}
         break
 
-    surviving_funcs = sorted({f for e in current_field for f in e.atoms(AppliedUndef)}, key=sp.default_sort_key)
+    surviving_funcs = sorted(
+        {f for e in current_field for f in e.atoms(AppliedUndef)}, key=sp.default_sort_key
+    )
     return {'proved': False, 'surviving_functions': [str(f) for f in surviving_funcs]}
 
 
 def _same_scalar_chart(spec, expected):
-    return (spec.jets.independent == expected.jets.independent
-            and spec.jets.dependent == expected.jets.dependent
-            and spec.jets.jets == expected.jets.jets
-            and all(getattr(spec, key) == getattr(expected, key) for key in
-                    ('principal', 'parameters', 'conditions', 'positive', 'domain_exclusions')))
+    return (
+        spec.jets.independent == expected.jets.independent
+        and spec.jets.dependent == expected.jets.dependent
+        and spec.jets.jets == expected.jets.jets
+        and all(
+            getattr(spec, key) == getattr(expected, key)
+            for key in ('principal', 'parameters', 'conditions', 'positive', 'domain_exclusions')
+        )
+    )
 
 
 def _unverified_scalar():
@@ -243,8 +237,12 @@ def smooth_symmetries(spec, exponent=None):
 
         if exponent is None:
             # Do not let omitting the selector bypass the chart/rank checks.
-            power_symbols = {sym for eq in spec.equations for node in eq.atoms(sp.Pow)
-                             for sym in node.exp.free_symbols}
+            power_symbols = {
+                sym
+                for eq in spec.equations
+                for node in eq.atoms(sp.Pow)
+                for sym in node.exp.free_symbols
+            }
             if power_symbols:
                 if len(power_symbols) != 1 or not power_symbols.issubset(spec.parameters):
                     raise ValueError('symbolic scalar powers require a declared exponent Symbol')
@@ -257,7 +255,7 @@ def smooth_symmetries(spec, exponent=None):
                 mixed = template.jets.jet(0, 1, 2)
                 # This coefficient at p=1 determines m for the registered equation.
                 coeff = sp.diff(spec.equations[0], mixed)
-                value = sp.cancel(-(coeff + g/q**2)*q/(g*k)).subs(p, 1)
+                value = sp.cancel(-(coeff + g / q**2) * q / (g * k)).subs(p, 1)
                 if value.is_Rational is not True or value < 1:
                     return _unverified_scalar()
                 if spec.equations != scalar_spec(spec.name, value).equations:
@@ -274,8 +272,12 @@ def smooth_symmetries(spec, exponent=None):
                     'unrestricted_method': 'uniform scalar rows on the registered positive chart',
                 }
 
-    if exponent is not None and (not isinstance(exponent, sp.Symbol) or exponent not in spec.parameters):
-        raise ValueError('exponent must be a declared parameter Symbol; omit it for fixed-exponent equations')
+    if exponent is not None and (
+        not isinstance(exponent, sp.Symbol) or exponent not in spec.parameters
+    ):
+        raise ValueError(
+            'exponent must be a declared parameter Symbol; omit it for fixed-exponent equations'
+        )
     if exponent is not None and spec.name in {'P', 'M'}:
         template = scalar_spec(spec.name, exponent)
         if not _same_scalar_chart(spec, template) or spec.equations != template.equations:
@@ -283,8 +285,11 @@ def smooth_symmetries(spec, exponent=None):
         certificate = verify_uniform_rows('L' if spec.name == 'M' else 'P')
         strata_result = strata(spec, exponent, degree=1, exponent=True)
         candidates = set(certificate['unrestricted_resonances'])
-        candidates.update(row['value'] for row in strata_result['strata']
-                          if row['value'].is_real is True and row['value'] >= 1)
+        candidates.update(
+            row['value']
+            for row in strata_result['strata']
+            if row['value'].is_real is True and row['value'] >= 1
+        )
         # The uniform proof applies at these values, even when raw monomials coalesce.
         # Also recompute the affine rank on each actual specialized equation.
         for value in sorted(candidates):
@@ -306,7 +311,9 @@ def smooth_symmetries(spec, exponent=None):
         for s_row in strata_result['strata']:
             val = s_row['value']
             if val.is_number and val >= 1:
-                stratum_hess[str(val)] = _prove_hessian_zero(specialize(spec, {exponent: val}), exponent=None)['proved']
+                stratum_hess[str(val)] = _prove_hessian_zero(
+                    specialize(spec, {exponent: val}), exponent=None
+                )['proved']
         smooth_proved = bool(generic_hess['proved'] and all(stratum_hess.values()))
         return {
             'smooth_to_affine_proved': smooth_proved,

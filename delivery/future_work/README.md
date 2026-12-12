@@ -24,16 +24,14 @@ The claim ledger freezes the original follow-up run. In particular, its
 build hashes refer to the pre-revision manuscript and PDF, not the current
 dissertation files.
 
-From the repository root, with Python, NumPy, SciPy and SymPy:
+From the repository root, use the [replay guide](../README.md) to set up
+Python. The following commands are offline and write to `build/reproduction/`.
 
 ```powershell
-$env:OPENBLAS_NUM_THREADS='1'
-$env:OMP_NUM_THREADS='1'
-python delivery/future_work/critical.py
-python delivery/future_work/ibvp.py
-python delivery/future_work/flume.py
-python delivery/future_work/verify_kernel.py
-python -m unittest discover -s delivery/future_work -v
+python delivery/reproduce.py tests
+python delivery/reproduce.py points
+python delivery/reproduce.py flume
+python delivery/reproduce.py numerics
 ```
 
 The optional [spatial-map replay](dambreak.md) uses version-pinned public

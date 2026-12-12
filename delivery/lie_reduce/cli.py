@@ -11,11 +11,12 @@ to ``_profile_learning.Case.from_reduction``.
 
 Usage examples (run from repository root):
   python delivery/reduce_pde.py --model delivery/lie_reduce/models.py:euler_spec \\
-      --output delivery/logs/reduce_E1.json
+      --output build/reduce_E1.json
   python delivery/reduce_pde.py --model delivery/lie_reduce/models.py:planar_e2_spec \\
-      --subalgebra "X5 ; X1 + alpha_1*X4" --output delivery/logs/reduce_E2.json
-  python delivery/reduce_pde.py --model custom_model.py --ml --output delivery/logs/custom.json
+      --subalgebra "X5 ; X1 + alpha_1*X4" --output build/reduce_E2.json
+  python delivery/reduce_pde.py --model custom_model.py --ml --output build/custom.json
 """
+
 import argparse
 import importlib.util
 import json
@@ -41,7 +42,6 @@ from lie_reduce.models import (
     scalar_spec,
 )
 from lie_reduce.reduce import reduce
-
 
 BUILTIN_MODELS = {
     'E1': lambda: euler_spec(),
@@ -141,7 +141,10 @@ def _run_ml_handoff(spec: PDESpec, reduction):
     orders = [d.derivative_count for d in ode_expr.atoms(sp.Derivative) if d.expr == f_target]
     order = int(max(orders, default=0))
     if order < 1 or order > 3:
-        return {'status': 'skipped', 'reason': f'ML layer supports scalar ODE orders 1..3, got order {order}'}
+        return {
+            'status': 'skipped',
+            'reason': f'ML layer supports scalar ODE orders 1..3, got order {order}',
+        }
 
     p_sym = sp.Symbol('p_trace', real=True)
     param_vals = {}
@@ -166,8 +169,15 @@ def _run_ml_handoff(spec: PDESpec, reduction):
         parameter_symbol=p_sym,
         parameter_values=param_vals,
     )
-    settings = Settings(seed=27, width=5, chebyshev_degree=20, taylor_degree=22,
-                        train_coordinates=20, test_coordinates=201, max_nfev=100)
+    settings = Settings(
+        seed=27,
+        width=5,
+        chebyshev_degree=20,
+        taylor_degree=22,
+        train_coordinates=20,
+        test_coordinates=201,
+        max_nfev=100,
+    )
     record = compare(ml_case, settings)
     return {
         'status': 'completed',
@@ -199,14 +209,15 @@ def run_pipeline(args) -> dict:
         strata_result = sm.get('strata_classification') or {}
         smooth_report = {
             'smooth_to_affine_proved': sm.get('smooth_to_affine_proved'),
-            'generic_dimension': (strata_result.get('generic_kernel_dimension', sm.get('dimension'))
-                                  if sm.get('smooth_to_affine_proved') else None),
+            'generic_dimension': (
+                strata_result.get('generic_kernel_dimension', sm.get('dimension'))
+                if sm.get('smooth_to_affine_proved')
+                else None
+            ),
         }
 
     candidates = (
-        [s for s in subalgebras if s['id'] == args.subalgebra]
-        if args.subalgebra
-        else list(subalgebras)
+        [s for s in subalgebras if s['id'] == args.subalgebra] if args.subalgebra else list(subalgebras)
     )
     if args.subalgebra and not candidates:
         available = [s['id'] for s in subalgebras]
@@ -218,13 +229,15 @@ def run_pipeline(args) -> dict:
         stage = timed(lambda g=sub['generators']: reduce(spec, g), args.stage_seconds)
         red = stage['value']
         if red is None:
-            reductions.append({
-                'subalgebra_id': sub['id'],
-                'generators': sub['generators'],
-                'status': stage['status'],
-                'reason': stage['reason'],
-                'wall_seconds': round(stage['wall_seconds'], 4),
-            })
+            reductions.append(
+                {
+                    'subalgebra_id': sub['id'],
+                    'generators': sub['generators'],
+                    'status': stage['status'],
+                    'reason': stage['reason'],
+                    'wall_seconds': round(stage['wall_seconds'], 4),
+                }
+            )
             continue
         entry = {
             'subalgebra_id': sub['id'],
@@ -238,7 +251,9 @@ def run_pipeline(args) -> dict:
             'first_integrals': red.first_integrals,
             'eliminated_profiles': {str(k): str(v) for k, v in red.eliminated.items()},
             'reduced_equations': [str(e) + ' = 0' for e in red.reduced_equations],
-            'integrated_ode': str(red.integrated_ode) + ' = 0' if red.integrated_ode is not None else None,
+            'integrated_ode': (
+                str(red.integrated_ode) + ' = 0' if red.integrated_ode is not None else None
+            ),
             'reconstructed_lifts': [str(l) for l in red.reconstructed_lifts],
             'checks': red.checks,
         }
@@ -246,7 +261,10 @@ def run_pipeline(args) -> dict:
         if verified_scalar is None and red.status == 'verified' and len(red.reduced_equations) == 1:
             ode_cand = red.reduced_equations[0]
             f_cand = red.target_profile or red.graph.profiles[0]
-            ord_cand = max((d.derivative_count for d in ode_cand.atoms(sp.Derivative) if d.expr == f_cand), default=0)
+            ord_cand = max(
+                (d.derivative_count for d in ode_cand.atoms(sp.Derivative) if d.expr == f_cand),
+                default=0,
+            )
             if 1 <= ord_cand <= 3:
                 verified_scalar = (sub['id'], red)
 
@@ -329,19 +347,49 @@ def main(argv=None):
         default=None,
         help='Optional specific enumerated subalgebra ID to reduce (reduces all enumerated subalgebras if omitted).',
     )
-    parser.add_argument('--degree', type=int, default=1, help='Polynomial degree in point-symmetry ansatz (default: 1).')
-    parser.add_argument('--exponent', default=None, help='Optional symbolic exponent parameter name (auto-detected if omitted).')
-    parser.add_argument('--max-combo-terms', type=int, default=2, help='Max basis generators per linear combination (default: 2).')
-    parser.add_argument('--stage-seconds', type=float, default=20.0, help='Per-subalgebra symbolic timeout in seconds (default: 20); 0 disables the timer.')
-    parser.add_argument('--strata', action='store_true', help='Also compute exact symbolic parameter/exponent jump strata.')
-    parser.add_argument('--smooth-check', action='store_true', help='Also run Spencer second-partial smooth-to-affine check.')
-    parser.add_argument('--ml', action='store_true', help='Pass first verified scalar ReducedODE AST directly in-memory to ML comparison.')
+    parser.add_argument(
+        '--degree', type=int, default=1, help='Polynomial degree in point-symmetry ansatz (default: 1).'
+    )
+    parser.add_argument(
+        '--exponent',
+        default=None,
+        help='Optional symbolic exponent parameter name (auto-detected if omitted).',
+    )
+    parser.add_argument(
+        '--max-combo-terms',
+        type=int,
+        default=2,
+        help='Max basis generators per linear combination (default: 2).',
+    )
+    parser.add_argument(
+        '--stage-seconds',
+        type=float,
+        default=0.0 if os.name == 'nt' else 20.0,
+        help='Per-quotient timeout in seconds (20 on POSIX, disabled on Windows). Use 0 for no timer.',
+    )
+    parser.add_argument(
+        '--strata',
+        action='store_true',
+        help='Also compute exact symbolic parameter/exponent jump strata.',
+    )
+    parser.add_argument(
+        '--smooth-check',
+        action='store_true',
+        help='Also run Spencer second-partial smooth-to-affine check.',
+    )
+    parser.add_argument(
+        '--ml',
+        action='store_true',
+        help='Pass first verified scalar ReducedODE AST directly in-memory to ML comparison.',
+    )
 
     args = parser.parse_args(argv)
     args.model = args.model or args.positional_model
     args.output = args.output or args.positional_output
     if not args.model:
-        parser.error('a model target is required via --model <path-to-model.py[:spec]> (or positional argument)')
+        parser.error(
+            'a model target is required via --model <path-to-model.py[:spec]> (or positional argument)'
+        )
     report = serial(run_pipeline(args))
     rendered = json.dumps(report, indent=2, default=str)
 

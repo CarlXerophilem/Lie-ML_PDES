@@ -23,3 +23,8 @@ Repository = "https://github.com/CarlXerophilem/Lie-ML_PDES"
 package-dir = {"" = "delivery"}
 packages = ["lie_reduce"]
 py-modules = ["_profile_learning"]
+
+[tool.black]
+line-length = 104
+skip-string-normalization = true
+force-exclude = '/(bin|\.old|delivery/annular-transcritical-theorem-20261101)/'

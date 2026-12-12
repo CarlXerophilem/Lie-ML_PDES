@@ -33,14 +33,16 @@ This dissertation studies Saint–Venant–Exner systems through exact symmetry 
 
 ## Quick start
 
-Requires Python 3.10 or later. From a fresh clone:
+For a first symbolic check, use Python 3.10 or later in a fresh environment.
 
 ```bash
 python -m pip install -e .
-lie-reduce --model E1 --subalgebra X1 --output build/E1.json
-bash delivery/reproduce_all.sh
+python delivery/reproduce.py smoke
+python delivery/reproduce.py symbolic
 ```
 
+Fresh results go under `build/reproduction/`. The [Python replay guide](delivery/README.md)
+lists offline tests, numerical dependencies, measured-data runs and optional training.
 The core requires SymPy only. Installation also supports `python -m lie_reduce`
 and the former `python delivery/reduce_pde.py` entry point. Use a trusted local
 Python module exporting `PDESpec` to analyze your own equations. See the

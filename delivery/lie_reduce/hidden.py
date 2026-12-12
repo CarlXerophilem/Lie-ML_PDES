@@ -3,6 +3,7 @@
 Symbolic exponents (including half-integer/rational multiples on composite bases such as
 (u**2 + v**2)**((m - 1)/2)) and all other symbolic PDE parameters are preserved exactly.
 """
+
 from itertools import combinations
 import sympy as sp
 from sympy.polys.matrices import DomainMatrix
@@ -20,7 +21,12 @@ def normalize_powers(expr, parameter=None, store=None, roots=None, seen=None):
 
     if parameter is None:
         exp_syms = sorted(
-            {s for p in expr.atoms(sp.Pow) if p.base.free_symbols and not p.exp.is_Integer for s in p.exp.free_symbols},
+            {
+                s
+                for p in expr.atoms(sp.Pow)
+                if p.base.free_symbols and not p.exp.is_Integer
+                for s in p.exp.free_symbols
+            },
             key=sp.default_sort_key,
         )
         if len(exp_syms) == 1:
@@ -64,7 +70,7 @@ def normalize_powers(expr, parameter=None, store=None, roots=None, seen=None):
     for (base, q), R in roots.items():
         numerator = sp.expand(numerator).replace(
             lambda e, R=R, q=q: e.is_Pow and e.base == R and e.exp.is_Integer and e.exp >= q,
-            lambda e, base=base, R=R, q=q: R**(e.exp % q) * base**(e.exp // q),
+            lambda e, base=base, R=R, q=q: R ** (e.exp % q) * base ** (e.exp // q),
         )
     return numerator, store, roots, seen
 
@@ -74,13 +80,15 @@ def determining(spec, parameters=(), degree=1, exponent=None):
     base = j.independent + j.dependent
     monomials = sorted(sp.itermonomials(base, degree), key=sp.default_sort_key)
     constants = sp.symbols(f'a:{len(base)*len(monomials)}')
-    field = tuple(sum(c*v for c, v in zip(constants[i*len(monomials):(i+1)*len(monomials)], monomials))
-                  for i in range(len(base)))
+    field = tuple(
+        sum(c * v for c, v in zip(constants[i * len(monomials) : (i + 1) * len(monomials)], monomials))
+        for i in range(len(base))
+    )
     shell, _ = spec.shell()
     free = tuple(v for v in j.jets.values() if v not in shell and v not in j.dependent)
     store, roots, seen, rows, resonant = {}, {}, {}, [], set()
-    for eq in spec.equations:
-        tangent = sp.expand(j.act(eq, field).subs(shell, simultaneous=True))
+    for action in j.act_on_system(spec.equations, field):
+        tangent = sp.expand(action.subs(shell, simultaneous=True))
         numerator, _, _, _ = normalize_powers(tangent, exponent, store, roots, seen)
         gens = free + base + tuple(store.values()) + tuple(roots.values())
         poly = sp.Poly(sp.expand(numerator), *gens)
@@ -126,41 +134,58 @@ def _candidates(minor, parameters, positive):
 def special_kernel(spec, degree=1, exponent=None):
     """Exact kernel on complete JetSpace, preserving symbolic parameters."""
     from .identities import require_zero
+
     matrix, field, constants, _ = determining(spec, spec.parameters, degree, exponent=exponent)
     dM = DomainMatrix.from_Matrix(matrix)
     dM = dM.convert_to(dM.domain.get_field())
     rank = len(dM.rref()[1])
     kernel = dM.nullspace().to_Matrix() if rank < len(constants) else sp.zeros(0, len(constants))
     coords = spec.jets.independent + spec.jets.dependent
-    basis = [_normalize(tuple(sp.expand(v.subs(dict(zip(constants, kernel.row(i))))) for v in field), coords)
-             for i in range(kernel.rows)]
+    basis = [
+        _normalize(tuple(sp.expand(v.subs(dict(zip(constants, kernel.row(i))))) for v in field), coords)
+        for i in range(kernel.rows)
+    ]
     shell, _ = spec.shell()
     for X in basis:
-        for eq in spec.equations:
-            require_zero(spec.jets.act(eq, X).subs(shell, simultaneous=True), 'full prolongation sufficiency')
+        for action in spec.jets.act_on_system(spec.equations, X):
+            require_zero(action.subs(shell, simultaneous=True), 'full prolongation sufficiency')
     return {'basis': basis, 'rank': rank, 'dimension': len(basis)}
 
 
 def specialize(spec, values):
     eqs = tuple(sp.expand(sp.powsimp(e.subs(values))) for e in spec.equations)
-    return PDESpec(f'{spec.name}{values}', spec.jets, eqs, spec.principal,
-                   tuple(p for p in spec.parameters if p not in values), spec.conditions,
-                   spec.positive, spec.domain_exclusions)
+    return PDESpec(
+        f'{spec.name}{values}',
+        spec.jets,
+        eqs,
+        spec.principal,
+        tuple(p for p in spec.parameters if p not in values),
+        spec.conditions,
+        spec.positive,
+        spec.domain_exclusions,
+    )
 
 
 def strata(spec, parameter, degree=1, exponent=False):
-    matrix, field, constants, resonant = determining(spec, spec.parameters or (parameter,), degree,
-                                                     parameter if exponent else None)
+    matrix, field, constants, resonant = determining(
+        spec, spec.parameters or (parameter,), degree, parameter if exponent else None
+    )
     dM = DomainMatrix.from_Matrix(matrix)
     dM = dM.convert_to(dM.domain.get_field())
     _, cols = dM.rref()
     _, rows = dM.transpose().rref()
     rank = len(cols)
-    minor = sp.factor(dM.extract(list(rows), list(cols)).to_Matrix().det(method='berkowitz')) if rank else sp.S.One
+    minor = (
+        sp.factor(dM.extract(list(rows), list(cols)).to_Matrix().det(method='berkowitz'))
+        if rank
+        else sp.S.One
+    )
     kernel = dM.nullspace().to_Matrix() if rank < len(constants) else sp.zeros(0, len(constants))
     coords = spec.jets.independent + spec.jets.dependent
-    generic = [_normalize(tuple(sp.expand(v.subs(dict(zip(constants, kernel.row(i))))) for v in field), coords)
-               for i in range(kernel.rows)]
+    generic = [
+        _normalize(tuple(sp.expand(v.subs(dict(zip(constants, kernel.row(i))))) for v in field), coords)
+        for i in range(kernel.rows)
+    ]
     found = _candidates(minor, (parameter,), spec.positive).get(parameter, set())
     out = {
         'parameter': str(parameter),
@@ -181,21 +206,23 @@ def strata(spec, parameter, degree=1, exponent=False):
         dim = len(special['basis'])
         limit = [_limit(X, parameter, value) for X in generic]
         extra = _complement(limit, special['basis'], coords)
-        out['strata'].append({
-            'value': value,
-            'status': 'decided',
-            'kernel_dimension': dim,
-            'jump': dim - out['generic_kernel_dimension'],
-            'extra': extra,
-            'basis': special['basis'],
-            'source': 'pivot minor' if value in found else 'power resonance',
-        })
+        out['strata'].append(
+            {
+                'value': value,
+                'status': 'decided',
+                'kernel_dimension': dim,
+                'jump': dim - out['generic_kernel_dimension'],
+                'extra': extra,
+                'basis': special['basis'],
+                'source': 'pivot minor' if value in found else 'power resonance',
+            }
+        )
     return out
 
 
 def _limit(X, parameter, value):
     for k in (0, 1, 2, 3, -1, -2, -3):
-        Y = tuple(sp.cancel(c*(parameter - value)**k).subs(parameter, value) for c in X)
+        Y = tuple(sp.cancel(c * (parameter - value) ** k).subs(parameter, value) for c in X)
         if not any(v.has(sp.zoo, sp.nan, sp.oo) for v in Y) and any(v != 0 for v in Y):
             return Y
     raise ArithmeticError('generic generator has no finite limit on the stratum')
@@ -203,7 +230,7 @@ def _limit(X, parameter, value):
 
 def _normalize(X, coords):
     lead = next(sp.Poly(c, *coords).coeffs()[0] for c in X if c != 0)
-    return tuple(sp.factor(sp.cancel(c/lead)) for c in X)
+    return tuple(sp.factor(sp.cancel(c / lead)) for c in X)
 
 
 def _complement(generic, special, coords):
@@ -224,5 +251,10 @@ def _rank(fields, coords):
         for comp in X:
             monos |= set(sp.Poly(sp.expand(comp), *coords).monoms())
     monos = sorted(monos)
-    M = sp.Matrix([[sp.Poly(sp.expand(comp), *coords).coeff_monomial(m) for comp in X for m in monos] for X in fields])
+    M = sp.Matrix(
+        [
+            [sp.Poly(sp.expand(comp), *coords).coeff_monomial(m) for comp in X for m in monos]
+            for X in fields
+        ]
+    )
     return M.rank()

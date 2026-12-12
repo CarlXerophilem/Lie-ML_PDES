@@ -29,20 +29,23 @@ From a fresh clone, with Python 3.10 or later and without the optimization flag
 
 ```sh
 python -m pip install -e .
-lie-reduce --model E1 --subalgebra X1 --output build/E1.json
-bash delivery/reproduce_all.sh
+python delivery/reproduce.py smoke
+python delivery/reproduce.py symbolic
+python delivery/reproduce.py points
 python -B delivery/check_thesis_math_audit.py
 python -B delivery/check_thesis_scalar_resonances.py --repo-m5
 python -B delivery/emit_compact_receipt_macros.py --check
 ```
 
-The default replay writes independent reports beneath `build/reproduction/`:
+The [Python runner](README.md) writes symbolic reports in `build/reproduction/symbolic/`.
+The Bash compatibility command `bash delivery/reproduce_all.sh` preserves the
+older `build/reproduction/` destination. Both commands run the same checks,
 three symbolic model checks, 42 planar identities, and the 2026 scalar
 reproduction (9 sections, 11 displayed-equation audits and 23 regular Taylor
 jets). The machine-learning comparison is a separate optional experiment;
-install `delivery/requirements-ml.txt` before running `bash delivery/reproduce_ml.sh`.
-It regenerates the planar receipts and figure data, so run it in a working copy
-if you need to retain the published values. The earlier experiments and original
+install `delivery/requirements-ml.txt` separately before running `python delivery/reproduce.py ml`.
+It places fresh planar receipts and figure data in `build/reproduction/ml/`.
+The earlier experiments and original
 Klausen replay are in [bin](../bin/README.md). Their existing logs are retained,
 not used to silently substitute for current symbolic verification.
 
