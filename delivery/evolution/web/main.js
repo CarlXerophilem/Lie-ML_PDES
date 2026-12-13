@@ -95,9 +95,9 @@ function interval(x) {
 function renderDual() {
   const m=current;
   if (!m) return;
-  const n=m.n, cols=2*n, size=n*cols, both=m.values;
-  const data=[both.subarray(0,4*size),both.subarray(4*size,8*size)];
-  const layers=data.map(a=>a.subarray(layer*size,(layer+1)*size));
+  const n=m.n, both=m.values;
+  const data=[both.subarray(2*n,6*n),both.subarray(6*n,10*n)];
+  const layers=data.map(a=>a.subarray(layer*n,(layer+1)*n));
   const span=interval([...layers[0],...layers[1]]);
   if (!norms) norms=[];
   if (norms[layer]) {
@@ -106,37 +106,37 @@ function renderDual() {
   }
   norms[layer]=span;
   const top=el("projection").value==="top";
-  ["balance","quotient"].forEach((id,i)=>Plot.ring(el(id),data[i],m,layer,...span,rotation,top));
+  ["balance","quotient"].forEach((id,i)=>Plot.cloud(el(id),data[i],m,layer,...span,rotation,top));
   el("low").textContent=number(span[0]);
   el("high").textContent=number(span[1]);
   el("clock").textContent="t = "+m.time.toFixed(4);
   labels(el("metrics"),[
-    ["四分量加权 RMS",sci(m.rms)],["最大分量差",sci(m.peak)],
-    ["最小 1 − Fr²",number(m.gap)],["单步收支误差",sci(m.budget)],
+    ["点云加权 RMS",sci(m.rms)],[m.probes+" 个留出点 RMS",sci(m.unseen_rms)],
+    ["最小 1 − Fr²",number(m.gap)],["累计平均平衡残差",sci(m.balance)],
   ]);
   el("coefficients").textContent=["g","K","G","f"].map((k,i)=>k+" = "+number(m.params[i])).join("   ·   ")+
-    "   /   已推进 "+m.steps+" 个有限体积步";
+    "   /   已推进 "+m.steps+" 步，点上最大分量差 "+sci(m.peak);
   const paired=m.bed_contrast!==null;
   el("changeKey").hidden=!paired;
   el("checkKey").hidden=paired;
   if (paired) {
-    const limit=Plot.signedMap(el("line"),both.subarray(8*size),m);
+    const limit=Plot.signedMap(el("line"),both.subarray(10*n),m);
     el("checkTitle").textContent="横向通量引起的床面差 · 半径 r 与角度 θ";
     el("changeKey").textContent=limit===0?"两种 PDE 的床面重合":
       "蓝色为负，橙色为正 · 当前色标 ±"+sci(limit);
   } else {
-    const radii=Array.from({length:n},(_,i)=>Math.exp(m.width*((i+.5)/n-.5)));
-    const means=layers.map(a=>radii.map((_,i)=>a.subarray(cols*i,cols*(i+1)).reduce((p,q)=>p+q,0)/cols));
-    Plot.lines(el("line"),radii,means);
-    el("checkTitle").textContent=fields[layer]+" · 角向均值随半径 r 变化";
+    const order=Array.from({length:n},(_,i)=>i).sort((a,b)=>both[a]-both[b]);
+    const radii=order.map(i=>Math.exp(both[i]));
+    Plot.lines(el("line"),radii,layers.map(a=>order.map(i=>a[i])),1,false,true);
+    el("checkTitle").textContent=fields[layer]+" · 随机采样点与约化曲线随半径 r 的变化";
   }
   el("parentModel").textContent=paired?"核方程 · 含横向通量":"核方程";
   el("contrast").hidden=!paired;
-  if (paired) el("contrast").textContent="同一步长下，两种 PDE 的床面差 RMS = "+sci(m.bed_contrast)+
-    "。横向系数 χ = "+m.strength+"。旋转对称时这项散度为零，勾选床面扰动可检验两种模型的差异。";
+  if (paired) el("contrast").textContent="两种 PDE 在同一时刻的床面差 RMS = "+sci(m.bed_contrast)+
+    "。横向系数 χ = "+m.strength+"。旋转对称时附加散度理论上为零。点云微分会留下误差，可加密点云并比较扰动前后。";
   el("scope").textContent=el("disturb").checked ?
-    "二维床面加入角向随机扰动，约化系统仍取原有的对称初值。两图的差值包含扰动响应和离散误差。" :
-    "立体图展示同一对数半径单元。两侧共享随机截面初值，二维网格按群作用连接相邻单元。时间推进互不传值。RMS 按实际面积加权，收支误差计入径向净通量。";
+    "点云床面在两个方向加入随机扰动，约化系统仍取原有的对称初值。两图的差值包含扰动响应和离散误差。" :
+    "两侧共享随机截面初值。左图在散点上计算二维通量，右图独立积分后按群作用重建。留出点只用于检验。RMS 按面积加权，平衡残差检验归一化水量与床面量的平均变化。";
 }
 function renderRadial() {
   const m=current;
@@ -232,7 +232,7 @@ async function load(play=false) {
   status(active==="measured"?"检验实测数据":"Python · 计算中",true);
   try {
     if (active==="dual") {
-      const body={seed:seed(),n:Number(el("rings").value),speed:Number(el("speed").value),step:tick,
+      const body={seed:seed(),n:Number(el("sites").value),speed:Number(el("speed").value),step:tick,
         play,disturb:el("disturb").checked,transverse:el("transverse").checked};
       await readFrames(await post("dual",body,signal),signal);
       if (!signal.aborted) {
@@ -289,7 +289,7 @@ function chooseTab(name) {
   el("dual").hidden=radial;
   el("model").textContent=radial?"02 / ANNULAR SV–EXNER · r > 0":"01 / PLANAR SV–EXNER · m = 3";
   el("title").textContent=radial?"沿半径延拓约化系统":"同一初值，两条演化路径";
-  el("subtitle").textContent=radial?"自变量是半径 r。两种积分器从同一随机截面出发，保留床面二阶项。":"二维守恒律与 Lie 约化系统独立推进。颜色与高度使用相同标尺，箭头表示水平流向。";
+  el("subtitle").textContent=radial?"自变量是半径 r。两种积分器从同一随机截面出发，保留床面二阶项。":"二维点云与 Lie 约化系统独立推进。两图共用色标，每个点对应同一位置，箭头表示水平流向。";
   el("checkKey").hidden=radial;
   el("line").hidden=radial;
   el("checkTitle").parentNode.hidden=radial;
@@ -318,7 +318,7 @@ el("sample").onclick=()=>{
   el("seed").value=crypto.getRandomValues(new Uint32Array(1))[0];
   reset(true);
 };
-for(const name of ["disturb","transverse","rings"]) el(name).onchange=()=>reset(playing);
+for(const name of ["disturb","transverse","sites"]) el(name).onchange=()=>reset(playing);
 el("play").onclick=()=>playing?stop():load(true);
 el("speed").onchange=()=>{if(playing) load(true);};
 el("reset").onclick=()=>reset();

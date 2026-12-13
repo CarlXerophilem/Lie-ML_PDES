@@ -2,7 +2,7 @@
 
 import argparse
 import json
-from math import isfinite
+from math import isfinite, log10
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
@@ -89,18 +89,44 @@ def validate(scope, ev, inverse):
             metrics["min_gap"]["min"] > 0.04 and metrics["min_principal_singular_value"]["min"] > 0,
             "left the noncritical chart",
         )
-    v = ev["volume"]
     require(
-        v["strictly_decreasing"] == v["accepted"] == ev["draws"], "mesh discrepancies did not decrease"
+        scope["cloud_flux"]
+        == dict(conservative_rows=4, state_weights=[2, 3, 3, 2], skew_term_verified=True),
+        "parent flux or dilation weights changed",
     )
-    require(v["min_gap"] > 0.04 and v["budget_max_abs"] < 1e-11, "wet or volume-budget check failed")
-    require(ev["broken_orbit"]["symmetry_break"]["min"] > 0, "missed spatial perturbations")
+    v = ev["cloud"]
+    require(
+        ev["sites"] == [256, 1024, 4096]
+        and v["neighbors"] == 24
+        and v["probes"] == 64
+        and len(v["levels"]) == 3,
+        "point-cloud comparison protocol changed",
+    )
+    require(
+        v["strictly_decreasing"] == v["accepted"] == ev["draws"], "withheld errors did not decrease"
+    )
+    for level in v["levels"]:
+        require(level["min_gap"]["min"] > 0.04 and level["steps"]["min"] > 0, "invalid cloud step")
+        require(
+            level["condition"]["max"] < 1e4 and level["moment"]["max"] < 1e-10, "unreliable stencil"
+        )
+    require(v["levels"][-1]["balance"]["max"] < 1e-5, "large mean-balance residual")
+    control = ev["off_orbit"]
+    require(
+        max(control[k]["max"] for k in ("rotation", "dilation", "permutation", "combined")) < 1e-10,
+        "failed point-cloud covariance",
+    )
+    require(control["missing_velocity_action"]["min"] > 1e-3, "velocity negative control failed")
+    require(
+        control["refinement_ratio"]["min"] > 1 and control["timestep_ratio"]["min"] > 1,
+        "check off-orbit refinements",
+    )
     require(
         ev["linear_constant_state"]["backward_diffusion_control_growth"] > 0, "unstable control missed"
     )
     paired = ev["transverse"]
     require(
-        [level["rings"] for level in paired["levels"]] == [12, 24, 48]
+        [level["sites"] for level in paired["levels"]] == ev["sites"]
         and paired["pairs"] == 8
         and paired["strength"] == 0.125
         and paired["relative_bed_rms"] == 0.005,
@@ -108,15 +134,29 @@ def validate(scope, ev, inverse):
     )
     for level in paired["levels"]:
         require(
-            level["invariant"]["max"] < 1e-12 and level["perturbed"]["min"] > 1e-6,
+            level["leakage_ratio"]["max"] < 0.01 and level["perturbed"]["min"] > 1e-6,
             "transverse flux separation failed",
         )
-        require(
-            level["min_gap"]["min"] > 0.04 and level["budget"]["max"] < 1e-11,
-            "transverse experiment left its chart",
-        )
+        require(level["min_gap"]["min"] > 0.04, "transverse experiment left its chart")
     known = inverse["known_family"]
     require(known["seed"] == ev["seed"] and not known["diagnostics"], "review inverse diagnostics")
+    require(
+        known["source"] == "independent unstructured cloud" and known["cloud_sites"] == 1024,
+        "check source of inverse measurements",
+    )
+    readout = known["readout"]
+    require(
+        readout["accepted"] == known["draws"]
+        and readout["sites"] == readout["angles"] == 64
+        and readout["bins"] == 4
+        and set(readout["rms"])
+        == {"depth", "velocity", "bed_increment", "water_discharge", "sediment_bins"},
+        "incomplete projected-channel comparison",
+    )
+    require(
+        all(0 <= r["min"] <= r["median"] <= r["max"] for r in readout["rms"].values()),
+        "invalid projected errors",
+    )
     require(len(known["summaries"]) == 4, "missing instrument or noise level")
     for summary in known["summaries"].values():
         require(summary["numerical_rank"]["min"] == 3, "inverse sensitivity rank changed")
@@ -145,26 +185,42 @@ def labels(folder):
     def add(name, value):
         lines.append(r"\providecommand{\Live" + name + "}{" + str(value) + "}")
 
-    v = ev["volume"]
+    v = ev["cloud"]
+    levels = v["levels"]
     time = ev["time"]["diagnostics"]
     radial = ev["radius"]["diagnostics"]
     add("Count", ev["draws"])
     add("Seed", ev["seed"])
-    add("MinGap", f"{v['min_gap']:.3f}")
-    add("Budget", scientific(v["budget_max_abs"]))
-    add("Fine", scientific(v["rms"][-1]["median"]))
-    add("Coarse", scientific(v["rms"][0]["median"]))
+    add("Probes", v["probes"])
+    add("MinGap", f"{min(r['min_gap']['min'] for r in levels):.3f}")
+    add("Balance", scientific(levels[-1]["balance"]["max"]))
+    add("Moment", scientific(max(r["moment"]["max"] for r in levels)))
+    add("Condition", f"{max(r['condition']['max'] for r in levels):.1f}")
+    for key, r in zip(("Coarse", "Middle", "Fine"), levels, strict=True):
+        add(key, scientific(r["rms"]["median"]))
     add("FineOrder", f"{v['observed_order'][-1]['median']:.2f}")
+    control = ev["off_orbit"]
+    add(
+        "Covariance",
+        scientific(max(control[k]["max"] for k in ("rotation", "dilation", "permutation", "combined"))),
+    )
+    add("BadAction", scientific(control["missing_velocity_action"]["min"]))
+    for field in ("rotation", "dilation", "permutation", "combined"):
+        add(field.title(), scientific(control[field]["max"]))
+    for name in ("coarse", "fine"):
+        add("Off" + name.title(), scientific(control[name + "_difference"]["median"]))
+    add("OffRatio", f"{control['refinement_ratio']['median']:.2f}")
+    add("OffGain", f"{control['pde_gain']['max']:.2f}")
     add("TimeDiscrepancy", scientific(time["solver_difference"]["max"]))
     add("RadialDiscrepancy", scientific(radial["solver_difference"]["max"]))
     add("RadialSingular", scientific(radial["min_principal_singular_value"]["min"]))
     add("RadialDrift", scientific(radial["water_flux_drift"]["max"]))
     add("TimeGain", f"{time['initial_gain']['max']:.2f}")
     add("RadiusGain", f"{radial['initial_gain']['max']:.2f}")
-    add("StepRatio", f"{ev['broken_orbit']['timestep_ratio']['median']:.2f}")
-    add("PerturbRatio", f"{ev['broken_orbit']['perturbation_ratio']['median']:.4f}")
+    add("StepRatio", f"{control['timestep_ratio']['median']:.2f}")
+    add("PerturbRatio", f"{control['perturbation_ratio']['median']:.4f}")
     for key, sequence in (
-        ("Mesh", v["rms"]),
+        ("Cloud", [r["rms"] for r in levels]),
         ("Stencil", [time[f"cartesian_level_{i}"] for i in (1, 2, 3)]),
         ("Steps", [time[f"rk4_{i}"] for i in (4, 8, 16)]),
     ):
@@ -177,13 +233,21 @@ def labels(folder):
     add("ContrastTime", paired["horizon"])
     add("ContrastStrength", paired["strength"])
     add("ContrastWave", paired["relative_bed_rms"])
+    add("Leakage", scientific(levels[-1]["invariant"]["median"]))
+    add("LeakRatio", scientific(levels[-1]["leakage_ratio"]["max"]))
     positions = []
     for i, item in enumerate(levels):
-        vals = [f"{1e4*item['perturbed'][key]:.5f}" for key in ("min", "median", "max")]
-        positions.append("/".join([str(3 - i), str(item["rings"]), str(item["sectors"]), *vals]))
+        vals = [
+            f"{8+log10(item[trial][key]):.6f}"
+            for trial in ("invariant", "perturbed")
+            for key in ("min", "median", "max")
+        ]
+        positions.append("/".join([str(3 - i), str(item["sites"]), *vals]))
     add("ContrastRows", ", ".join(positions))
     known = inv["known_family"]
     add("InverseCount", known["draws"])
+    for name, errors in known["readout"]["rms"].items():
+        add("Sensor" + name.title().replace("_", ""), scientific(errors["median"]))
     rows = []
     for instrument, name in (("full", "Full state"), ("radial_flux", "Radial flux")):
         for scale in ("0", "0.001"):

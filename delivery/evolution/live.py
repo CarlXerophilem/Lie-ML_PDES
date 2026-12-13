@@ -6,12 +6,12 @@ import time
 
 import numpy as np
 
-from .balance import Mesh, conserved, primitive
-from .experiments import HORIZON, design, grid_error, split
+from .cloud import Cloud, Sensors, discrepancy, lift, sites
+from .experiments import HORIZON, design, probes, split
 from .measurements import fishway, flume, measured_bins, surveys
 from .observations import bin_operator, fish_report, kinect_report, qm_report, spatial_scores
 from .quotient import check_wet, radial_operator, time_operator
-from .transverse import PAIR, STRENGTH, contrast, disturb_bed
+from .transverse import PAIR, STRENGTH, bed_change, contrast, disturb_bed
 
 FRAMES = 120
 
@@ -38,20 +38,21 @@ def draw(data, axis):
 def frames(data):
     """A generator owns the solution for just one response. Disconnection drops its state."""
     p, y = draw(data, "time")
-    n = integer(data, "n", 48)
+    n = integer(data, "n", 4096)
     start = integer(data, "step", FRAMES)
     speed = data["speed"]
-    if type(speed) not in (int, float) or n not in (12, 24, 36, 48) or speed not in (0.5, 1, 2):
-        raise ValueError("invalid grid or speed")
+    if type(speed) not in (int, float) or n not in (256, 1024, 2048, 4096) or speed not in (0.5, 1, 2):
+        raise ValueError("invalid point count or speed")
     op = time_operator()
     paired = data.get("transverse") is True
-    mesh = Mesh(op, n, sectors=2 * n, transverse=PAIR if paired else None)
-    initial = mesh.reconstruct(y)
+    cloud = Cloud(sites(n, [data["seed"], n, 93]))
+    sensors = Sensors(cloud, probes(data["seed"]))
+    initial = lift(op, cloud, y)
     if data.get("disturb") is True:
-        disturb_bed(initial, data["seed"])
-    q = conserved(np.stack([initial, initial], axis=1) if paired else initial)
+        disturb_bed(initial, cloud, data["seed"])
+    q = cloud.pack(np.stack([initial, initial], axis=-1) if paired else initial)
     gap = check_wet(initial, p[0])
-    t = budget = 0.0
+    t = ledger = 0.0
     steps = 0
     end = FRAMES if data.get("play") is True else start
     try:
@@ -60,31 +61,36 @@ def frames(data):
             before = time.monotonic()
             target = HORIZON * frame / FRAMES
             if target > t:
-                q, checks = mesh.advance(q, p, target - t)
+                q, checks = cloud.evolve(q, p, target - t, chi=PAIR if paired else 0.0)
                 y = op.integrate([t, target], y, p)[:, -1]
                 t = target
                 steps += checks["steps"]
                 gap = min(gap, checks["min_gap"], check_wet(y, p[0]))
-                budget = max(budget, checks["budget_max_abs"])
+                ledger = ledger + checks["balance"]
             if frame < start:
                 continue
-            displayed = q[:, 1] if paired else q
-            rms, peaks = grid_error(mesh, displayed, y)
-            change = (q[3, 1] - q[3, 0],) if paired else ()
+            selected = q[:, :, 1] if paired else q
+            unseen, _ = discrepancy(sensors, sensors.sample(selected), lift(op, sensors, y))
+            displayed = cloud.unpack(selected)
+            reference = lift(op, cloud, y)
+            rms, peaks = discrepancy(cloud, displayed, reference)
+            change = (bed_change(cloud, q),) if paired else ()
             yield dict(
                 step=frame,
                 time=t,
                 n=n,
                 steps=steps,
                 gap=gap,
-                budget=budget,
+                balance=float(np.max(abs(ledger))),
                 rms=float(rms),
+                probes=sensors.n,
+                unseen_rms=float(unseen),
                 peak=float(peaks.max()),
                 params=p.tolist(),
-                width=mesh.width,
-                bed_contrast=contrast(q, mesh) if paired else None,
+                width=cloud.width,
+                bed_contrast=contrast(cloud, q) if paired else None,
                 strength=STRENGTH if paired else 0.0,
-                fields=packet(primitive(displayed), mesh.reconstruct(y), *change),
+                fields=packet(cloud.s, cloud.angle, displayed, reference, *change),
             )
             delay = 0.065 / speed - (time.monotonic() - before)
             if frame < end and delay > 0:

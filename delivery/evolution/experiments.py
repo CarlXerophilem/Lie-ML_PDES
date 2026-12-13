@@ -4,14 +4,15 @@ import numpy as np
 from scipy.stats import qmc
 
 from lie_reduce.validation import NUMERIC_ERRORS, finite
-from .balance import Mesh, conserved, primitive
+from .cloud import Cloud, Sensors, NEIGHBORS, WIDTH, discrepancy, lift, sites
 from .cartesian import check_cartesian
-from .transverse import AMPLITUDE, STRENGTH, discriminate
+from .transverse import AMPLITUDE, STRENGTH, discriminate, disturb_bed, wave
 from .quotient import OutsideChart, check_wet, radial_operator, time_operator
 
 SEED = 1308225
 HORIZON = 0.32
-LEVELS = (8, 16, 32)
+LEVELS = (256, 1024, 4096)
+PROBES = 64
 # Columns are physical coefficients, initial section data, and radial-only inputs.
 BOUNDS = np.array(
     [
@@ -52,14 +53,6 @@ def stats(values):
         return None
     finite(x, "summary")
     return dict(zip(("min", "median", "max"), map(float, np.quantile(x, [0, 0.5, 1])), strict=True))
-
-
-def grid_error(mesh, q, section):
-    delta = primitive(q) - mesh.reconstruct(section)
-    global_rms = np.sqrt(
-        (delta**2 * mesh.area).sum(axis=(0, -1, -2)) / (4 * mesh.sectors * mesh.area.sum())
-    )
-    return global_rms, np.max(np.abs(delta), axis=(-2, -1))
 
 
 def rk4(op, init, params, steps):
@@ -108,136 +101,207 @@ def failure(index, stage, exc):
     return dict(index=int(index), stage=stage, kind=type(exc).__name__, reason=str(exc))
 
 
-def compare_meshes(op, rows, targets, indices):
-    """Share only the start. Split a failed vectorized batch to identify the failing trials."""
-    initial = rows[:, 4:8].T
-    params = rows[:, :4].T[..., None, None]
-    metrics = [dict(index=i) for i in indices]
-    try:
-        for n in LEVELS:
-            mesh = Mesh(op, n)
-            q = conserved(mesh.reconstruct(initial))
-            q, report = mesh.advance(q, params, HORIZON)
-            rms, field_error = grid_error(mesh, q, targets.T)
-            for k, rec in enumerate(metrics):
-                rec[f"rms_{n}"] = float(rms[k])
-                rec["budget"] = max(rec.get("budget", 0.0), report["budget_max_abs"])
-                rec["min_gap"] = min(rec.get("min_gap", 1.0), report["min_gap"])
-                rec["component_error"] = field_error[:, k]
-    except NUMERIC_ERRORS as exc:
-        if len(indices) == 1:
-            return [], [failure(indices[0], f"volume_{n}", exc)]
-        half = len(indices) // 2
-        left, fl = compare_meshes(op, rows[:half], targets[:half], indices[:half])
-        right, fr = compare_meshes(op, rows[half:], targets[half:], indices[half:])
-        return left + right, fl + fr
-    return metrics, []
-
-
-def growth_tests(op, rows, seed):
-    """Break the group orbit with spatial noise. Test dependence and angular transport."""
-    mesh = Mesh(op, 20, sectors=32)
-    results = []
-    for i, row in enumerate(rows):
-        p, y = split(row)
-        initial = mesh.reconstruct(y)
-        rng = np.random.default_rng(seed + i)
-        # A random zero-mean angular perturbation with no axisymmetric component.
-        z = rng.normal(size=initial.shape)
-        z -= z.mean(axis=-1, keepdims=True)
-        z /= np.sqrt(np.mean(z * z))
-        endpoints = []
-        for eps in (0.0, 1e-5, 5e-6):
-            q, _ = mesh.advance(conserved(initial + eps * z), p, HORIZON)
-            endpoints.append(primitive(q))
-        d1, d2 = [item - endpoints[0] for item in endpoints[1:]]
-        # An independent time-step test isolates the integrator at fixed spatial resolution.
-        q = conserved(initial + 1e-5 * z)
-        finer = [primitive(mesh.advance(q, p, HORIZON, cfl=c)[0]) for c in (0.17, 0.085)]
-
-        def norm(a):
-            return float(np.sqrt(np.mean(a * a)))
-
-        results.append(
-            dict(
-                pde_gain=norm(d1) / 1e-5,
-                perturbation_ratio=norm(d1) / norm(d2),
-                symmetry_break=norm(d1 - d1.mean(axis=-1, keepdims=True)),
-                timestep_ratio=norm(endpoints[1] - finer[0]) / norm(finer[0] - finer[1]),
-            )
-        )
-    return summarize(results)
-
-
 def summarize(rows):
     return {key: stats([r[key] for r in rows]) for key in rows[0]} if rows else {}
 
 
-def transverse_tests(op, rows, seed):
-    """Check that a symmetry-invisible change of constitutive law is visible off the orbit."""
-    horizon = HORIZON / 4
-    levels = []
-    for rings in (12, 24, 48):
-        trials = [discriminate(op, *split(row), seed + i, rings, horizon) for i, row in enumerate(rows)]
-        levels.append(dict(rings=rings, sectors=2 * rings, **summarize(trials)))
-    return dict(
-        pairs=len(rows), horizon=horizon, relative_bed_rms=AMPLITUDE, strength=STRENGTH, levels=levels
+def probes(seed):
+    """Fix unseen locations per trial so all refinement levels use the same test set."""
+    return np.random.default_rng([seed, 122]).uniform(
+        [-WIDTH / 2, 0.0], [WIDTH / 2, 2 * np.pi], size=(PROBES, 2)
     )
 
 
-def evolution(count=64, seed=SEED):
+def compare_clouds(op, row, target, seed):
+    p, y = split(row)
+    query = probes(seed)
+    report = []
+    for n in LEVELS:
+        cloud = Cloud(sites(n, [seed, n, 29]))
+        sensor = Sensors(cloud, query)
+        start = lift(op, cloud, y)
+        q, checks = cloud.evolve(cloud.pack(start), p, HORIZON)
+        # Neither the end section nor test-site values are used to evolve q.
+        test, reference = sensor.sample(q), lift(op, sensor, target)
+        rms, peak = discrepancy(sensor, test, reference)
+        node_rms, _ = discrepancy(cloud, cloud.unpack(q), lift(op, cloud, target))
+        report.append(
+            dict(
+                rms=float(rms),
+                node_rms=float(node_rms),
+                peak=float(peak.max()),
+                min_gap=min(checks["min_gap"], check_wet(test, p[0])),
+                balance=float(np.max(np.abs(checks["balance"]))),
+                moment=max(cloud.moment_error, sensor.moment_error),
+                condition=max(cloud.condition, sensor.condition),
+                steps=checks["steps"],
+            )
+        )
+    return report
+
+
+def equivariance(op, cloud, state, p, seed):
+    """Move the actual off-orbit state, rebuild the stencils and evolve again."""
+    rng = np.random.default_rng(seed)
+    angle = rng.uniform(0.6, 2.8)
+    displacement = rng.uniform(0.15, 0.5)
+    shuffle = rng.permutation(cloud.n)
+    q = cloud.pack(state)
+    baseline, _ = cloud.evolve(q, p, 0.08, chi=STRENGTH)
+    result = {}
+    for label, move in (
+        ("rotation", (0.0, angle)),
+        ("dilation", (displacement, 0.0)),
+        ("permutation", (0.0, 0.0)),
+        ("combined", (displacement, angle)),
+    ):
+        dr, da = move
+        order = shuffle if label in ("permutation", "combined") else np.arange(cloud.n)
+        moved = Cloud(cloud.points[order] + move, cloud.width)
+        start = op.lift(0, da, dr, state[:, order])
+        expected = op.lift(0, da, dr, cloud.unpack(baseline)[:, order])
+        got, _ = moved.evolve(moved.pack(start), p, 0.08, chi=STRENGTH)
+        result[label] = float(np.max(np.abs(moved.unpack(got) - expected)))
+        if label == "combined":
+            # Omit vector rotation on both paths so the control agrees at time zero.
+            def unrotate(data, da=da):
+                wrong = data.copy()
+                x, y = data[1:3]
+                wrong[1:3] = [x * np.cos(da) + y * np.sin(da), y * np.cos(da) - x * np.sin(da)]
+                return wrong
+
+            bad, _ = moved.evolve(moved.pack(unrotate(start)), p, 0.08, chi=STRENGTH)
+            result["missing_velocity_action"] = float(
+                np.max(abs(moved.unpack(bad) - unrotate(expected)))
+            )
+    return result
+
+
+def off_orbit(op, row, seed):
+    """No ODE reference exists for these data. Test self-refinement on unseen sites."""
+    p, y = split(row)
+    readings = []
+    for n in LEVELS:
+        cloud = Cloud(sites(n, [seed, n, 45]))
+        sensor = Sensors(cloud, probes(seed))
+        state = lift(op, cloud, y)
+        disturb_bed(state, cloud, seed)
+        q = cloud.pack(state)
+        end, _ = cloud.evolve(q, p, HORIZON)
+        readings.append(sensor.sample(end))
+        if n != LEVELS[1]:
+            continue
+        action = equivariance(op, cloud, state, p, seed)
+
+        def norm(a):
+            return float(np.sqrt(np.mean(a * a)))
+
+        def propagate(data, cfl=0.35, cloud=cloud):
+            return cloud.unpack(cloud.evolve(data, p, HORIZON, cfl=cfl)[0])
+
+        finer = [propagate(q, c) for c in (0.175, 0.0875)]
+        ratio = norm(cloud.unpack(end) - finer[0]) / norm(finer[0] - finer[1])
+        z = np.stack([wave(cloud.points, seed + i + 1, cloud.width) for i in range(4)])
+        z /= norm(z)
+        base = cloud.unpack(end)
+        d1, d2 = [propagate(cloud.pack(state + eps * z)) - base for eps in (1e-5, 5e-6)]
+        result = dict(
+            pde_gain=norm(d1) / 1e-5,
+            perturbation_ratio=norm(d1) / norm(d2),
+            timestep_ratio=ratio,
+            **action,
+        )
+    coarse, fine = [
+        discrepancy(sensor, a, b)[0] for a, b in zip(readings[:-1], readings[1:], strict=True)
+    ]
+    result.update(coarse_difference=coarse, fine_difference=fine, refinement_ratio=coarse / fine)
+    return result
+
+
+def run_design(test, count, seed, workers):
+    """Send only random inputs to a worker. Collect just diagnostics, in draw order."""
+    jobs = [(i, row, seed + i) for i, row in enumerate(design(count, seed))]
+    if workers == 1:
+        return list(map(test, jobs))
+    from concurrent.futures import ProcessPoolExecutor
+
+    with ProcessPoolExecutor(max_workers=min(count, workers)) as pool:
+        return list(pool.map(test, jobs))
+
+
+def forward_draw(job):
+    i, row, seed = job
+    rejected = []
+    result = {"rejected": rejected}
+    for op in (time_operator(), radial_operator()):
+        if i == 0:
+            result[op.axis + "_chart"] = dict(certificate=op.certificate, orders=op.orders)
+        try:
+            metrics, endpoint = ode_test(op, row, np.random.default_rng(seed + 1))
+            result[op.axis] = metrics
+        except NUMERIC_ERRORS as exc:
+            rejected.append(failure(i, op.axis, exc))
+            continue
+        if op.axis == "time":
+            try:
+                result["cloud"] = compare_clouds(op, row, endpoint, seed)
+            except NUMERIC_ERRORS as exc:
+                rejected.append(failure(i, "cloud", exc))
+    if i < 8:
+        op = time_operator()
+        try:
+            result["off_orbit"] = off_orbit(op, row, seed)
+        except NUMERIC_ERRORS as exc:
+            rejected.append(failure(i, "off_orbit", exc))
+        for n in LEVELS:
+            try:
+                result[n] = discriminate(op, *split(row), seed, n, HORIZON / 4)
+            except NUMERIC_ERRORS as exc:
+                rejected.append(failure(i, f"transverse_{n}", exc))
+    return result
+
+
+def evolution(count=64, seed=SEED, workers=1):
     from verify_kernel import fourier_certificate
 
-    rows = design(count, seed)
-    ops = (time_operator(), radial_operator())
+    outcomes = run_design(forward_draw, count, seed, workers)
+
+    def selected(key):
+        return [r[key] for r in outcomes if key in r]
+
     report = dict(
         seed=seed,
         draws=count,
         horizon=HORIZON,
-        rings=LEVELS,
-        rejected=[],
+        sites=LEVELS,
+        rejected=[event for r in outcomes for event in r["rejected"]],
         linear_constant_state=fourier_certificate(),
     )
-    targets, valid = [], []
-    for op in ops:
-        results = []
-        for i, row in enumerate(rows):
-            try:
-                metrics, endpoint = ode_test(op, row, np.random.default_rng(seed + i + 1))
-                results.append(metrics)
-                if op.axis == "time":
-                    targets.append(endpoint)
-                    valid.append(i)
-            except NUMERIC_ERRORS as exc:
-                report["rejected"].append(failure(i, op.axis, exc))
-        report[op.axis] = dict(
-            certificate=op.certificate,
-            orders=op.orders,
-            accepted=len(results),
-            diagnostics=summarize(results),
+    for axis in ("time", "radius"):
+        results = selected(axis)
+        report[axis] = dict(
+            **outcomes[0][axis + "_chart"], accepted=len(results), diagnostics=summarize(results)
         )
-    if not valid:
-        raise OutsideChart("empty admissible time ensemble")
-    volumes = []
-    for start in range(0, len(valid), 8):
-        group = valid[start : start + 8]
-        metrics, rejected = compare_meshes(
-            ops[0], rows[group], np.array(targets[start : start + 8]), group
-        )
-        report["rejected"].extend(rejected)
-        volumes.extend(metrics)
-    if not volumes:
+    comparisons = selected("cloud")
+    if not comparisons:
         raise OutsideChart("empty admissible PDE ensemble")
-    errors = np.array([[entry[f"rms_{n}"] for entry in volumes] for n in LEVELS])
-    report["volume"] = dict(
-        accepted=len(volumes),
-        rms=[stats(e) for e in errors],
-        observed_order=[stats(e) for e in np.log2(errors[:-1] / errors[1:])],
-        strictly_decreasing=int((np.diff(errors, axis=0) < 0).all(axis=0).sum()),
-        worst_per_component=np.max([m["component_error"] for m in volumes], axis=0).tolist(),
-        budget_max_abs=max(m["budget"] for m in volumes),
-        min_gap=min(m["min_gap"] for m in volumes),
+    levels = [summarize(list(values)) for values in zip(*comparisons, strict=True)]
+    errors = np.array([[v["rms"] for v in group] for group in comparisons])
+    report["cloud"] = dict(
+        accepted=len(comparisons),
+        probes=PROBES,
+        neighbors=NEIGHBORS,
+        levels=levels,
+        observed_order=[stats(r) for r in np.log2(errors[:, :-1] / errors[:, 1:]).T],
+        strictly_decreasing=int((np.diff(errors, axis=1) < 0).all(axis=1).sum()),
     )
-    report["broken_orbit"] = growth_tests(ops[0], rows[valid[:8]], seed)
-    report["transverse"] = transverse_tests(ops[0], rows[valid[:8]], seed)
+    report["off_orbit"] = summarize(selected("off_orbit"))
+    pairs = [dict(sites=n, **summarize(selected(n))) for n in LEVELS]
+    report["transverse"] = dict(
+        pairs=min(count, 8),
+        horizon=HORIZON / 4,
+        relative_bed_rms=AMPLITUDE,
+        strength=STRENGTH,
+        levels=pairs,
+    )
     return report

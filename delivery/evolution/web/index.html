@@ -32,7 +32,7 @@
   <div class="intro">
     <div><p class="overline" id="model">01 / PLANAR SV–EXNER · m = 3</p>
       <h1 id="title">同一初值，两条演化路径</h1>
-      <p id="subtitle">二维守恒律与 Lie 约化系统独立推进。颜色与高度使用相同标尺，箭头表示水平流向。</p></div>
+      <p id="subtitle">二维点云与 Lie 约化系统独立推进。两图共用色标，每个点对应同一位置，箭头表示水平流向。</p></div>
     <div class="sampling"><label for="seed">随机种子</label>
       <input id="seed" type="number" step="1" min="0" max="4294967295" value="1308225">
       <button id="sample" class="outline"><span aria-hidden="true">⤨</span> 重新采样</button>
@@ -47,12 +47,12 @@
       <div class="choices"><label><input type="checkbox" id="disturb"> 床面扰动</label>
         <label><input type="checkbox" id="transverse"> 横向通量</label>
         <select id="projection" aria-label="投影"><option value="iso">立体视图</option><option value="top">俯视图</option></select>
-        <select id="rings" aria-label="径向和角向网格"><option value="12">12 × 24</option><option value="24" selected>24 × 48</option>
-        <option value="36">36 × 72</option><option value="48">48 × 96</option></select>
+        <select id="sites" aria-label="随机点云规模"><option value="256">256 点</option><option value="1024" selected>1,024 点</option>
+        <option value="2048">2,048 点</option><option value="4096">4,096 点</option></select>
       </div>
     </div>
     <div class="duo">
-      <figure><figcaption><b>A</b><strong id="parentModel">核方程</strong><span>二维有限体积 · SSPRK3</span></figcaption>
+      <figure><figcaption><b>A</b><strong id="parentModel">核方程</strong><span>无网格 GMLS · SSPRK3</span></figcaption>
         <canvas id="balance" aria-label="二维守恒律演化，拖动旋转"></canvas></figure>
       <figure><figcaption><b>B</b><strong>Lie 约化重建</strong><span>四维时间 ODE · DOP853</span></figcaption>
         <canvas id="quotient" aria-label="约化解重建，拖动旋转"></canvas></figure>
@@ -72,7 +72,7 @@
   </div>
   <div id="metrics" class="metrics"></div>
   <section class="details">
-    <div><h2 id="checkTitle">同一半径上的角向均值</h2>
+    <div><h2 id="checkTitle">按半径查看随机采样点</h2>
       <div class="inline-key" id="checkKey"><i class="dot"></i>核方程 <i class="dot alt"></i>约化重建</div>
       <div id="changeKey" class="inline-key" hidden></div>
       <canvas id="line" aria-label="径向对比曲线"></canvas>

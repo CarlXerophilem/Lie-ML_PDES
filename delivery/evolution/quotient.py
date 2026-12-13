@@ -11,24 +11,7 @@ from lie_reduce.determining import symmetries
 from lie_reduce.models import polar_e2_spec
 from lie_reduce.multid import reduce_nd
 from lie_reduce.validation import check_ivp, finite
-
-
-class OutsideChart(ArithmeticError):
-    """A local reduction cannot safely continue through this state."""
-
-
-def check_wet(state, g, *, margin=0.04):
-    """Use the full speed. This implies a subcritical radial Froude number too."""
-    if not np.isfinite(g).all() or np.any(np.asarray(g) <= 0):
-        raise OutsideChart("positive finite gravity required")
-    h, v, w = finite(np.asarray(state), "state")[:3]
-    speed2 = v * v + w * w
-    if np.any(h <= 1e-7) or np.any(speed2 <= 1e-10):
-        raise OutsideChart("dry or stagnant state")
-    gap = 1 - speed2 / (g * h)
-    if np.any(gap <= margin):
-        raise OutsideChart("subcritical margin exhausted")
-    return float(np.min(gap))
+from .domain import OutsideChart, check_wet
 
 
 def select(basis, spec, motion, datum=0):

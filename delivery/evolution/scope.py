@@ -5,12 +5,13 @@ import sympy as sp
 from lie_reduce.bed import bed_spec, discover
 from lie_reduce.cli import BUILTIN_MODELS
 from lie_reduce.determining import symmetries
-from lie_reduce.models import polar_e2_spec
+from lie_reduce.models import planar_e2_spec, polar_e2_spec
 from lie_reduce.jets import JetSpace
 from verify_kernel import affine_certificate
 from lie_reduce.multid import reduce_nd
 from lie_reduce.reduce import reduce
 from point_audit import audit
+from .cloud import fluxes
 from .regularity import wet_blocks
 from .transverse import ambiguity
 
@@ -75,6 +76,46 @@ def covariant_bed():
     )
 
 
+def cartesian_flux():
+    """Bind the numerical flux to the four parent residuals on unrestricted jets."""
+    spec = planar_e2_spec(3)
+    j = spec.jets
+    h, u, v, b = j.dependent
+    dt, dx, dy = (lambda e, i=i: j.D(e, i) for i in range(3))
+    water, x, y, bed = spec.equations
+    chi, scale = sp.symbols("chi scale", real=True)
+    jacobian = dy(h) * dx(b) - dx(h) * dy(b)
+    conserved = (h, h * u, h * v, b)
+    expected = (water, u * water + h * x, v * water + h * y, bed + chi * jacobian)
+
+    def evaluate(a):
+        return fluxes(
+            a**2 * h,
+            a**3 * h * u,
+            a**3 * h * v,
+            a * u,
+            a * v,
+            a * dx(b),
+            a * dy(b),
+            a**2 * (u**2 + v**2),
+            spec.parameters,
+            chi,
+        )
+
+    base = evaluate(1)
+    degrees = (2, 3, 3, 2)
+    for field, residual, row, moved, k in zip(
+        conserved, expected, base, evaluate(scale), degrees, strict=True
+    ):
+        f, g, source = row
+        if sp.expand(dt(field) + dx(f) + dy(g) - source - residual):
+            raise ArithmeticError("point-cloud flux differs from the Cartesian model")
+        for entry, lifted, power in zip(row, moved, (k + 1, k + 1, k), strict=True):
+            if sp.expand(lifted - scale**power * entry):
+                raise ArithmeticError("incompatible cloud homogeneity")
+    return dict(conservative_rows=len(base), state_weights=degrees, skew_term_verified=True)
+
+
 def scope():
     coverage = {}
     for name, build in BUILTIN_MODELS.items():
@@ -112,6 +153,7 @@ def scope():
         arbitrary_bed=arbitrary,
         planar_flux=covariant_bed(),
         wet_blocks=wet_blocks(),
+        cloud_flux=cartesian_flux(),
         transverse_flux=ambiguity(),
         dilation=samples,
         shared_smooth_rows=rows["shared_necessary_rows"],

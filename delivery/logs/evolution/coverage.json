@@ -65,6 +65,16 @@
     "bed_divergence_identity": true,
     "diffusion_positive_on_moving_chart": true
   },
+  "cloud_flux": {
+    "conservative_rows": 4,
+    "state_weights": [
+      2,
+      3,
+      3,
+      2
+    ],
+    "skew_term_verified": true
+  },
   "transverse_flux": {
     "distinct_balances": true,
     "same_rotation_quotient": true,

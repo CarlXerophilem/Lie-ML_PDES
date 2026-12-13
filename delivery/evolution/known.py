@@ -3,23 +3,27 @@
 import numpy as np
 
 from lie_reduce.validation import NUMERIC_ERRORS, FitAudit
-from .balance import Mesh, conserved, primitive
-from .experiments import BOUNDS, HORIZON, SEED, design, failure, split, stats
+from .cloud import Cloud, Sensors, lift, sites
+from .experiments import BOUNDS, HORIZON, PROBES, SEED, failure, run_design, split, stats, summarize
+from .instruments import channels, compare, locations
 from .quotient import time_operator
 
 
-def gauges(mesh, row, times):
-    """Sample a single gauge at r=1 from finite volumes. No quotient prediction is used."""
+def gauges(op, row, times, seed, count):
+    """One withheld location at unit radius. The quotient contributes initial data only."""
     params, initial = split(row)
-    middle = len(mesh.s) // 2
-    if abs(mesh.s[middle, 0]) > 1e-12:
-        raise ValueError("the gauge needs an odd number of rings")
-    q = conserved(mesh.reconstruct(initial))
-    values = [initial]
+    cloud = Cloud(sites(count, [seed, 508]))
+    sensor = Sensors(cloud, locations(seed))
+    q = cloud.pack(lift(op, cloud, initial))
+    values, slopes = [sensor.sample(q)], [sensor.bed_slope(q)]
     for dt in np.diff(times):
-        q, _ = mesh.advance(q, params, dt)
-        values.append(primitive(q)[:, middle, 0])
-    return np.stack(values, axis=1)
+        q, _ = cloud.evolve(q, params, dt)
+        values.append(sensor.sample(q))
+        slopes.append(sensor.bed_slope(q))
+    data = np.stack(values, axis=-1)
+    gauge = data[:, 0].copy()
+    gauge[:, 0] = initial  # The full initial gauge is given independently.
+    return gauge, channels(data, np.stack(slopes, axis=-1), params, times)
 
 
 def observe(state, instrument):
@@ -51,60 +55,87 @@ def fit_known(op, g, initial, times, observations, instrument, audit):
     )
 
 
-def inverse_control(count=16, seed=SEED):
-    """Only publish errors, sensitivity diagnostics and reasons for rejection."""
+SITES = 1024
+TIMES = np.linspace(0, HORIZON, 9)
+CUTOFF = 7
+
+
+def inverse_draw(job):
+    i, row, seed = job
     op = time_operator()
-    mesh = Mesh(op, 33, 12)
-    times = np.linspace(0, HORIZON, 9)
-    cutoff = 7
     lo, hi = BOUNDS[1:4].T
-    results = {}
-    diagnostics = []
-    for i, row in enumerate(design(count, seed)):
-        p, _ = split(row)
-        gauge = gauges(mesh, row, times)
-        for instrument in ("full", "radial_flux"):
-            fit_data = observe(gauge[:, 1:cutoff], instrument)
-            noise = np.random.default_rng(seed + 2000 + i).normal(size=fit_data.shape)
-            for sigma in (0.0, 0.001):
-                label = f"{instrument}_{sigma:g}"
-                rows = results.setdefault(label, [])
-                audit = FitAudit(label)
-                try:
-                    fit = fit_known(
-                        op,
-                        p[0],
-                        gauge[:, 0],
-                        times[:cutoff],
-                        fit_data + sigma * noise,
-                        instrument,
-                        audit,
+    results, diagnostics = {}, []
+    p, _ = split(row)
+    try:
+        gauge, readings = gauges(op, row, TIMES, seed, SITES)
+    except NUMERIC_ERRORS as exc:
+        diagnostics.append(failure(i, "cloud_gauge", exc))
+        return results, diagnostics, None
+    try:
+        check = compare(op, row, TIMES, seed, readings)
+    except NUMERIC_ERRORS as exc:
+        diagnostics.append(failure(i, "projected_channels", exc))
+        check = None
+    for instrument in ("full", "radial_flux"):
+        fit_data = observe(gauge[:, 1:CUTOFF], instrument)
+        noise = np.random.default_rng(seed + 2000).normal(size=fit_data.shape)
+        for sigma in (0.0, 0.001):
+            label = f"{instrument}_{sigma:g}"
+            rows = results.setdefault(label, [])
+            audit = FitAudit(label)
+            try:
+                fit = fit_known(
+                    op,
+                    p[0],
+                    gauge[:, 0],
+                    TIMES[:CUTOFF],
+                    fit_data + sigma * noise,
+                    instrument,
+                    audit,
+                )
+                prediction = op.integrate(TIMES, gauge[:, 0], np.r_[p[0], fit.x])
+                J = fit.jac * (hi - lo)
+                s = np.linalg.svd(J, compute_uv=False)
+                holdout = prediction[:, CUTOFF:] - gauge[:, CUTOFF:]
+                rows.append(
+                    dict(
+                        parameter_rms=np.sqrt(np.mean(((fit.x - p[1:]) / (hi - lo)) ** 2)),
+                        future_state_rms=np.sqrt(np.mean(holdout**2)),
+                        training_rms=np.sqrt(np.mean(fit.fun**2)),
+                        min_scaled_sensitivity=s[-1],
+                        numerical_rank=int(np.linalg.matrix_rank(J)),
+                        boundary=bool(fit.active_mask.any()),
                     )
-                    prediction = op.integrate(times, gauge[:, 0], np.r_[p[0], fit.x])
-                    J = fit.jac * (hi - lo)
-                    s = np.linalg.svd(J, compute_uv=False)
-                    holdout = prediction[:, cutoff:] - gauge[:, cutoff:]
-                    rows.append(
-                        dict(
-                            parameter_rms=np.sqrt(np.mean(((fit.x - p[1:]) / (hi - lo)) ** 2)),
-                            future_state_rms=np.sqrt(np.mean(holdout**2)),
-                            training_rms=np.sqrt(np.mean(fit.fun**2)),
-                            min_scaled_sensitivity=s[-1],
-                            numerical_rank=int(np.linalg.matrix_rank(J)),
-                            boundary=bool(fit.active_mask.any()),
-                        )
-                    )
-                except NUMERIC_ERRORS as exc:
-                    diagnostics.append({**failure(i, label, exc), **audit.record(exc)})
-                    continue
-                if audit.rejected_trials:
-                    diagnostics.append({"index": i, **audit.record()})
+                )
+            except NUMERIC_ERRORS as exc:
+                diagnostics.append({**failure(i, label, exc), **audit.record(exc)})
+                continue
+            if audit.rejected_trials:
+                diagnostics.append({"index": i, **audit.record()})
+    return results, diagnostics, check
+
+
+def inverse_control(count=16, seed=SEED, workers=1):
+    """Only publish errors, sensitivity diagnostics and reasons for rejection."""
+    results, diagnostics = {}, []
+    readouts = []
+    for scores, events, check in run_design(inverse_draw, count, seed, workers):
+        if check is not None:
+            readouts.append(check)
+        diagnostics.extend(events)
+        for key, entries in scores.items():
+            results.setdefault(key, []).extend(entries)
     return dict(
         draws=count,
         seed=seed,
-        fit_times=cutoff - 1,
-        held_out_times=len(times) - cutoff,
+        fit_times=CUTOFF - 1,
+        held_out_times=len(TIMES) - CUTOFF,
         known="initial full gauge and gravity",
+        source="independent unstructured cloud",
+        cloud_sites=SITES,
+        readout=dict(
+            accepted=len(readouts), sites=PROBES, angles=PROBES, bins=4, rms=summarize(readouts)
+        ),
         summaries={
             name: dict(
                 accepted=len(rows),

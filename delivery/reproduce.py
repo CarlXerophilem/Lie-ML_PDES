@@ -94,9 +94,9 @@ def replay(profile, out, options):
         elif profile == "evolution":
             from evolution.experiments import evolution
 
-            result = evolution(options.samples or 64, options.seed)
+            result = evolution(options.samples or 64, options.seed, options.workers)
             print(
-                f"Accepted PDE trials {result['volume']['accepted']}/{result['draws']}. "
+                f"Accepted cloud trials {result['cloud']['accepted']}/{result['draws']}. "
                 f"Recorded exclusions {len(result['rejected'])}."
             )
         else:
@@ -104,7 +104,9 @@ def replay(profile, out, options):
             from evolution.observations import observations
 
             result = observations(options.offline)
-            result["known_family"] = inverse_control(options.samples or 16, options.seed)
+            result["known_family"] = inverse_control(
+                options.samples or 16, options.seed, options.workers
+            )
         (out / f"{profile}.json").write_text(
             json.dumps(result, indent=2, allow_nan=False) + "\n", encoding="utf-8"
         )
@@ -177,6 +179,7 @@ def main():
         "--output-dir", type=Path, help="Destination relative to your current directory"
     )
     parser.add_argument("--samples", type=int, help="Number of ideal draws for evolution or inverse")
+    parser.add_argument("--workers", type=int, default=1, help="Parallel processes for ideal draws")
     parser.add_argument("--seed", type=int, default=1308225, help="Seed for the ideal design")
     parser.add_argument(
         "--offline", action="store_true", help="Require cached measurements for inverse or demo"
@@ -190,6 +193,8 @@ def main():
     args = parser.parse_args()
     if args.samples is not None and (args.samples < 1 or args.profile not in ("evolution", "inverse")):
         parser.error("--samples requires a positive number for evolution or inverse")
+    if args.workers < 1 or (args.workers != 1 and args.profile not in ("evolution", "inverse")):
+        parser.error("--workers requires a positive count for evolution or inverse")
     if args.seed < 0 or not 0 <= args.port <= 65535:
         parser.error("Use a non-negative seed and a port between 0 and 65535")
     if args.offline and args.profile not in ("demo", "inverse"):
