@@ -12,7 +12,7 @@ import numpy as np
 import scipy
 from numpy.polynomial.chebyshev import chebval
 from scipy.interpolate import CubicSpline
-from scipy.optimize import least_squares
+from lie_reduce.validation import FitAudit, NUMERIC_ERRORS, RejectedFit, finite
 import torch
 
 from planar import bench as B
@@ -103,23 +103,17 @@ def classical_predictor(nu):
     return lambda r: np.vstack((depth(r), z(r) - z(1)))
 
 
-def solve(predictor, data, initial):
+def solve(predictor, data, initial, audit):
     """No clean profile, clean RMS, midpoint target, or true nu is accepted."""
     scales = np.maximum(np.sqrt(np.mean(data**2, axis=1)), [0.25, 0.25])[:, None]
-    rejected = 0
 
     def res(nu):
-        nonlocal rejected
-        try:
-            return ((predictor(nu)(FIT) - data) / scales).ravel()
-        except ValueError:
-            rejected += 1
-            return np.full(data.size, 1e4)
+        return ((predictor(nu)(FIT) - data) / scales).ravel()
 
-    fit = least_squares(
+    return audit.solve(
         res,
         initial,
-        bounds=(LO, HI),
+        (LO, HI),
         x_scale=HI - LO,
         diff_step=1e-4,
         ftol=1e-8,
@@ -127,12 +121,44 @@ def solve(predictor, data, initial):
         gtol=1e-8,
         max_nfev=25,
     )
-    return fit, rejected
+
+
+def evaluate(lnn, data, truth, nu):
+    results = {}
+    warm = None
+    for name, predictor in (
+        ("lnn", lnn),
+        ("cheb_box_center", classical_predictor),
+        ("cheb_lnn_start", classical_predictor),
+    ):
+        audit = FitAudit(name)
+        try:
+            start = warm if name == "cheb_lnn_start" else CENTER
+            if start is None:
+                raise RejectedFit("no accepted neural warm start")
+            fit = solve(predictor, data, start, audit)
+            err = finite(np.max(np.abs(predictor(fit.x)(CHECK) - truth(CHECK)), axis=1), name)
+            if name == "lnn":
+                warm = fit.x
+        except NUMERIC_ERRORS as exc:
+            results[name] = {**audit.record(exc), "fit_success": False}
+            continue
+        results[name] = {
+            **audit.record(),
+            "fit_status": int(fit.status),
+            "fit_success": True,
+            "fit_cost": float(fit.cost),
+            "optimizer_nfev": int(fit.nfev),
+            "scaled_param_rms": float(np.sqrt(np.mean(((fit.x - nu) / (HI - LO)) ** 2))),
+            "midpoint_max_abs_H": err[0],
+            "midpoint_max_abs_Z": err[1],
+        }
+    return results
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--out", type=Path, default=HERE / "logs/data_discovery/observation_only.json")
+    parser.add_argument("--out", type=Path, default=HERE.parent / "build/inverse/observation_only.json")
     args = parser.parse_args()
     torch.set_default_dtype(torch.float64)
     torch.set_num_threads(1)
@@ -158,39 +184,14 @@ def main():
             data = exact_samples + sigma * np.sqrt(np.mean(exact_samples**2, axis=1))[
                 :, None
             ] * rng.normal(size=exact_samples.shape)
-            neural, net_rejections = solve(lnn, data, CENTER)
-            cold, cold_rejections = solve(classical_predictor, data, CENTER)
-            warm, warm_rejections = solve(classical_predictor, data, neural.x)
-            row = {"tuple": i, "noise": sigma, "truth": nu.tolist(), "methods": {}}
-            for name, fit, rejected, predictor in (
-                ("lnn", neural, net_rejections, lnn),
-                ("cheb_box_center", cold, cold_rejections, classical_predictor),
-                ("cheb_lnn_start", warm, warm_rejections, classical_predictor),
-            ):
-                try:
-                    err = np.max(np.abs(predictor(fit.x)(CHECK) - truth(CHECK)), axis=1)
-                    valid = True
-                except ValueError:
-                    err, valid = [None, None], False
-                row["methods"][name] = {
-                    "fit_status": int(fit.status),
-                    "fit_success": bool(fit.success and valid),
-                    "fit_cost": float(fit.cost),
-                    "optimizer_nfev": int(fit.nfev),
-                    "rejected_candidate_evaluations": rejected,
-                    "nu": fit.x.tolist(),
-                    "scaled_param_rms": float(np.sqrt(np.mean(((fit.x - nu) / (HI - LO)) ** 2))),
-                    "midpoint_max_abs_H": err[0],
-                    "midpoint_max_abs_Z": err[1],
-                }
-            results.append(row)
+            results.append({"tuple": i, "noise": sigma, "methods": evaluate(lnn, data, truth, nu)})
         print(f"completed tuple {i+1}/{B.N_TEST}", flush=True)
     summary = {}
     for sigma in (0.0, 0.02):
         methods = {}
         for name in ("lnn", "cheb_box_center", "cheb_lnn_start"):
             rows = [r["methods"][name] for r in results if r["noise"] == sigma]
-            valid = [r for r in rows if r["midpoint_max_abs_H"] is not None]
+            valid = [r for r in rows if r["fit_success"]]
             metrics = ("scaled_param_rms", "midpoint_max_abs_H", "midpoint_max_abs_Z")
             methods[name] = {
                 "valid_profiles": len(valid),

@@ -1,17 +1,13 @@
 """Unified reproducible CPU runner for Chapter 2-4 planar ODE, figure macros,
 noisy backward discovery, and Lie-equivariance benchmarks.
 
-Modes (--mode):
-  forward   : SymPy-AST Briot-Bouquet Taylor, DOP853 continuation, 1D Chebyshev,
-              joint-parameter LNN-PINN surrogate, and Appendix A controls
-              -> delivery/logs/planar_ml/{planar_ode_results.json, planar_ode_grids.json, weights_lnn_pinn.npz}
-  figures   : Export annulus_*.dat and numbers.tex macros from planar_ode_results.json
-              -> draft/figures/planar/{annulus_*.dat, numbers.tex}
-  discovery : Chapter 2 1D drift & cubic Laurent tables, Chapter 3 (r, H) saddle/node phase tables,
-              Chapter 4 noisy backward discovery (0%-5%), and RK45 / SO(2) Lie-equivariance audits
-              -> delivery/logs/data_discovery/discovery_results.json,
-                 draft/figures/planar/{ch2,ch3,ch4}_*.dat, numbers_discovery.tex
-  all       : Run forward -> figures -> discovery sequentially (default).
+This is the historical ML benchmark. Use reproduce.py demo for the in-memory viewer.
+All files from this runner go under --output-root (default build/planar-replay).
+
+  forward     Continue the annular profiles, collocate and train in planar_ml/.
+  figures     Read that run and export its plot inputs to figures/.
+  discovery   Replay the noise and rotation controls and write data_discovery/.
+  all         Run these three stages in order.
 """
 
 import argparse
@@ -25,7 +21,7 @@ import time
 import numpy as np
 import scipy
 from scipy.integrate import cumulative_trapezoid, solve_ivp
-from scipy.optimize import brentq, least_squares
+from scipy.optimize import brentq
 import sympy
 import torch
 
@@ -33,6 +29,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 if HERE not in sys.path:
     sys.path.insert(0, HERE)
 
+from lie_reduce.validation import FitAudit, NUMERIC_ERRORS, RejectedFit, check_ivp, finite
 from planar import bench as B
 from planar.classical import collocate, eval_cheb_side
 from planar.model import (
@@ -49,20 +46,24 @@ from planar.model import (
 torch.set_default_dtype(torch.float64)
 torch.set_num_threads(1)
 
-OUT_PLANAR = os.path.join(HERE, 'logs', 'planar_ml')
-OUT_DISC = os.path.join(HERE, 'logs', 'data_discovery')
-OUT_FIGS = os.path.join(HERE, '..', 'draft', 'figures', 'planar')
+DEFAULT_OUTPUT = os.path.join(HERE, '..', 'build', 'planar-replay')
+OUT_PLANAR = os.path.join(DEFAULT_OUTPUT, 'planar_ml')
+OUT_DISC = os.path.join(DEFAULT_OUTPUT, 'data_discovery')
+OUT_FIGS = os.path.join(DEFAULT_OUTPUT, 'figures')
 WEIGHTS_PATH = os.path.join(OUT_PLANAR, 'weights_lnn_pinn.npz')
 
 
 def git_rev():
     try:
         return subprocess.check_output(['git', 'rev-parse', 'HEAD'], cwd=HERE, text=True).strip()
-    except Exception:
+    except (subprocess.CalledProcessError, OSError) as exc:
+        print(f"Git revision unavailable ({type(exc).__name__}): {exc}", file=sys.stderr)
         return 'unknown'
 
 
 def sci_tex(x, digits=2):
+    if x is None:
+        return r'\mathrm{NA}'
     x = float(x)
     if x == 0.0:
         return '0'
@@ -90,7 +91,9 @@ def write_dat(path, cols, rows):
 
 
 def integrate_bed(M: Anchor, r_grid: np.ndarray, H_grid: np.ndarray) -> np.ndarray:
-    """Integrate Z'(r) = P_Z(r, H(r)) from Z(1) = 0 on a sorted radial grid containing r = 1."""
+    """Integrate Z'(r) = P_Z(r, H(r)) from Z(1) = 0 by interpolating the primitive at r = 1."""
+    if not (r_grid[0] <= 1 <= r_grid[-1]) or not np.all(np.diff(r_grid) > 0):
+        raise ValueError('the sorted radial grid must span the anchor')
     _, _, PZ = M.DN(r_grid, H_grid)
     Z_raw = cumulative_trapezoid(PZ, r_grid, initial=0.0)
     z_at_1 = float(np.interp(1.0, r_grid, Z_raw))
@@ -172,6 +175,8 @@ def bowl_control():
             np.log(r) if m == 3.0 else (r ** (3.0 - m) - 1.0) / (3.0 - m)
         )
         H = E - Z - (f * f * r * r) / (8.0 * g)
+        if np.min(finite(H, "bowl depth")) <= 0:
+            raise ArithmeticError("bowl control left the wet chart")
         Hp = -Zp - (f * f * r) / (4.0 * g)
         W = -0.5 * f * r
         radial_mom = -(W * W) / r - f * W + g * (Hp + Zp)
@@ -221,7 +226,7 @@ def analytical_bounds_control(t0):
 def flux_drift_control():
     """Verify Theorem 2.9 (closed-form drift wave) for non-power-law C^2 flux Q(u) = u^3 + 0.5*u*exp(-u/4)."""
     g, q0, alpha, U0 = 1.0, 1.2, 0.25, 1.1
-    u = np.linspace(0.55, 1.1, 300)
+    u = np.linspace(0.55, U0, 300)
     dQ = lambda v: 3.0 * v**2 + (0.5 - 0.125 * v) * np.exp(-0.25 * v)
     U_xi = -alpha / dQ(u)
     exner_res = alpha + dQ(u) * U_xi
@@ -719,7 +724,7 @@ def export_figures():
 # Discovery & Equivariance Benchmark Helpers (consolidated)
 # ---------------------------------------------------------------------------
 def load_trained_lnn():
-    """Load the committed trained LNN-PINN weights without retraining."""
+    """Read the weights produced by the forward stage in this output directory."""
     net = B.LNNPINN(in_dim=4, width=32)
     data = np.load(WEIGHTS_PATH)
     with torch.no_grad():
@@ -832,12 +837,17 @@ def generate_ch3_phase_data():
     r_grid = np.linspace(0.68, 1.42, 120)
     H_sonic = r_grid ** (-2.0 / 3.0)
     H_null = []
+    unbracketed = 0
     for rv in r_grid:
-        try:
-            hn = brentq(lambda hv: float(M_sad.DN(rv, hv)[1]), 0.45, 2.2)
-            H_null.append(hn)
-        except ValueError:
+
+        def numerator(hv):
+            return float(finite(M_sad.DN(rv, hv)[1], "phase nullcline"))
+
+        if numerator(0.45) * numerator(2.2) > 0:
+            unbracketed += 1
             H_null.append(np.nan)
+        else:
+            H_null.append(brentq(numerator, 0.45, 2.2))
 
     ref_p_in = reference(M_sad, ell_p, a_p, -1, 0.30)
     ref_p_out = reference(M_sad, ell_p, a_p, +1, 0.42)
@@ -892,6 +902,8 @@ def generate_ch3_phase_data():
     for idx, (r0, h0) in enumerate(seeds_orbits):
         sol_f = solve_ivp(rhs_desing, (0.0, 1.2), [r0, h0], max_step=0.01, rtol=1e-9, atol=1e-11)
         sol_b = solve_ivp(rhs_desing, (0.0, -1.2), [r0, h0], max_step=0.01, rtol=1e-9, atol=1e-11)
+        check_ivp(sol_f, "forward phase portrait")
+        check_ivp(sol_b, "backward phase portrait")
         rr = np.concatenate([sol_b.y[0][::-1], sol_f.y[0][1:]])
         hh = np.concatenate([sol_b.y[1][::-1], sol_f.y[1][1:]])
         mask = (rr >= 0.70) & (rr <= 1.40) & (hh >= 0.68) & (hh <= 1.46)
@@ -912,6 +924,7 @@ def generate_ch3_phase_data():
         'm': m0,
         'k': k0,
         'gamma_star': float(gs),
+        'unbracketed_nullcline_points': unbracketed,
         'saddle': {
             'delta': 2.0,
             'det_J': float(det_sad),
@@ -988,7 +1001,9 @@ def _lnn_forward_HZ(net, r_grid, m_val, k_val, delta_val):
         nu_t = torch.tensor([B.nu_hat(t)] * len(rho), dtype=torch.float64)
         R_val = net(rh_t, nu_t).numpy()
     H = 1.0 + rho * (ell + rho * R_val)
-    Z = integrate_bed(M, r_grid, np.maximum(H, 0.05))
+    if np.min(finite(H, "forward depth")) <= 0:
+        raise RejectedFit("non-wet forward profile")
+    Z = integrate_bed(M, r_grid, H)
     return H, Z
 
 
@@ -1011,7 +1026,9 @@ def _cheb_forward_HZ(r_grid, m_val, k_val, delta_val, n_in=12, n_out=20):
         H[out_mask] = 1.0 + rho[out_mask] * (ell + wo)
     if np.any(zero_mask):
         H[zero_mask] = 1.0
-    Z = integrate_bed(M, r_grid, np.maximum(H, 0.05))
+    if np.min(finite(H, "forward depth")) <= 0:
+        raise RejectedFit("non-wet forward profile")
+    Z = integrate_bed(M, r_grid, H)
     return H, Z
 
 
@@ -1057,9 +1074,8 @@ def run_backward_discovery(net):
     detailed = {}
 
     for sig in noise_levels:
-        nn_p_errs, nn_H_errs, nn_Z_errs, nn_times = [], [], [], []
-        lnn_p_errs, lnn_H_errs, lnn_Z_errs, lnn_times = [], [], [], []
-        cheb_p_errs, cheb_H_errs, cheb_Z_errs, cheb_times = [], [], [], []
+        scores = {method: [] for method in ('nn_raw', 'lie_lnn', 'lie_cheb')}
+        diagnostics = []
         seeds = [seeds_all[0]] if sig == 0.0 else seeds_all
 
         for seed in seeds:
@@ -1071,89 +1087,81 @@ def run_backward_discovery(net):
                 scale_H = tr['H_rms']
                 scale_Z = max(tr['Z_rms'], 0.25)
 
-                t0 = time.perf_counter()
-                H_nn, Z_nn, dH_nn, dZ_nn = _fit_smooth_nn(r_obs, H_obs, Z_obs, seed=seed + tr['index'])
-                H_nn_safe = np.maximum(H_nn, 0.10)
-
-                def res_nn_raw(nu):
-                    m_v, k_v, d_v = nu
-                    gs_v = gamma_star(m_v, k_v, 0.0)
-                    M_v = Anchor(m_v, k_v, gs_v - d_v, 0.0)
-                    Dc_v, N_v, PZ_v = M_v.DN(r_obs, H_nn_safe)
-                    r1 = (Dc_v * dH_nn - N_v) / (H_nn_safe * scale_H)
-                    r2 = (dZ_nn - PZ_v) / scale_Z
-                    return np.concatenate([r1, r2])
-
-                sol_nn = least_squares(res_nn_raw, nu_center, bounds=(lb, ub), max_nfev=40)
-                t_nn = time.perf_counter() - t0
-                nu_nn = sol_nn.x
-                nn_p_errs.append(float(np.linalg.norm((nu_nn - nu_true) / nu_span) / np.sqrt(3.0)))
-                nn_H_errs.append(float(np.max(np.abs(H_nn - tr['H_true']))))
-                nn_Z_errs.append(float(np.max(np.abs(Z_nn - tr['Z_true']))))
-                nn_times.append(t_nn)
-
-                t0 = time.perf_counter()
-
-                def res_lie_lnn(nu):
-                    Hp, Zp = _lnn_forward_HZ(net, r_obs, nu[0], nu[1], nu[2])
-                    return np.concatenate([(Hp - H_obs) / scale_H, (Zp - Z_obs) / scale_Z])
-
-                sol_lnn = least_squares(
-                    res_lie_lnn, nu_center, bounds=(lb, ub), max_nfev=40, diff_step=1e-4
-                )
-                t_lnn = time.perf_counter() - t0
-                nu_lnn = sol_lnn.x
-                H_lnn_rec, Z_lnn_rec = _lnn_forward_HZ(net, r_obs, nu_lnn[0], nu_lnn[1], nu_lnn[2])
-                lnn_p_errs.append(float(np.linalg.norm((nu_lnn - nu_true) / nu_span) / np.sqrt(3.0)))
-                lnn_H_errs.append(float(np.max(np.abs(H_lnn_rec - tr['H_true']))))
-                lnn_Z_errs.append(float(np.max(np.abs(Z_lnn_rec - tr['Z_true']))))
-                lnn_times.append(t_lnn)
-
-                t0 = time.perf_counter()
-
-                def res_lie_cheb(nu):
+                def attempt(method, solve, extra_time=0.0):
+                    audit = FitAudit(method)
+                    before = time.perf_counter()
+                    failure = None
                     try:
-                        Hp, Zp = _cheb_forward_HZ(r_obs, nu[0], nu[1], nu[2], n_in=12, n_out=20)
-                        if not (np.all(np.isfinite(Hp)) and np.all(np.isfinite(Zp))):
-                            return np.full(2 * len(r_obs), 1e3)
-                        return np.concatenate([(Hp - H_obs) / scale_H, (Zp - Z_obs) / scale_Z])
-                    except Exception:
-                        return np.full(2 * len(r_obs), 1e3)
+                        fit, H, Z = solve(audit)
+                        cost = time.perf_counter() - before + extra_time
+                        errors = [
+                            np.linalg.norm((fit.x - nu_true) / nu_span) / np.sqrt(3.0),
+                            np.max(np.abs(H - tr['H_true'])),
+                            np.max(np.abs(Z - tr['Z_true'])),
+                            cost * 1e3,
+                        ]
+                        scores[method].append(finite(errors, method))
+                        return fit.x, cost
+                    except NUMERIC_ERRORS as exc:
+                        failure = exc
+                        return None, 0.0
+                    finally:
+                        if failure is not None or audit.rejected_trials:
+                            diagnostics.append(
+                                {'seed': seed, 'sample': tr['index'], **audit.record(failure)}
+                            )
 
-                sol_cheb = least_squares(
-                    res_lie_cheb,
-                    nu_lnn,
-                    bounds=(lb, ub),
-                    max_nfev=10,
-                    ftol=1e-8,
-                    xtol=1e-8,
-                    diff_step=1e-4,
-                )
-                t_cheb = (time.perf_counter() - t0) + t_lnn
-                nu_cheb = sol_cheb.x
-                H_cheb_rec, Z_cheb_rec = _cheb_forward_HZ(
-                    r_obs, nu_cheb[0], nu_cheb[1], nu_cheb[2], n_in=16, n_out=28
-                )
-                cheb_p_errs.append(float(np.linalg.norm((nu_cheb - nu_true) / nu_span) / np.sqrt(3.0)))
-                cheb_H_errs.append(float(np.max(np.abs(H_cheb_rec - tr['H_true']))))
-                cheb_Z_errs.append(float(np.max(np.abs(Z_cheb_rec - tr['Z_true']))))
-                cheb_times.append(t_cheb)
+                def raw_fit(audit):
+                    H, Z, dH, dZ = _fit_smooth_nn(r_obs, H_obs, Z_obs, seed=seed + tr['index'])
+                    if np.min(finite(H, 'smoothed depth')) <= 0:
+                        raise RejectedFit('non-wet smoothed profile')
+
+                    def residual(nu):
+                        m, k, d = nu
+                        model = Anchor(m, k, gamma_star(m, k, 0.0) - d, 0.0)
+                        D, N, PZ = model.DN(r_obs, H)
+                        return np.concatenate([(D * dH - N) / (H * scale_H), (dZ - PZ) / scale_Z])
+
+                    return audit.solve(residual, nu_center, (lb, ub), max_nfev=40), H, Z
+
+                def fit_profiles(audit, initial, predict, budget):
+                    if initial is None:
+                        raise RejectedFit('no accepted LNN warm start')
+
+                    def residual(nu):
+                        H, Z = predict(nu)
+                        return np.concatenate([(H - H_obs) / scale_H, (Z - Z_obs) / scale_Z])
+
+                    return audit.solve(residual, initial, (lb, ub), max_nfev=budget, diff_step=1e-4)
+
+                def lnn_fit(audit):
+                    def predict(nu):
+                        return _lnn_forward_HZ(net, r_obs, *nu)
+
+                    fit = fit_profiles(audit, nu_center, predict, 40)
+                    return fit, *predict(fit.x)
+
+                def cheb_fit(audit):
+                    def predict(nu):
+                        return _cheb_forward_HZ(r_obs, *nu, n_in=12, n_out=20)
+
+                    fit = fit_profiles(audit, nu_lnn, predict, 10)
+                    return fit, *_cheb_forward_HZ(r_obs, *fit.x, n_in=16, n_out=28)
+
+                attempt('nn_raw', raw_fit)
+                nu_lnn, lnn_time = attempt('lie_lnn', lnn_fit)
+                attempt('lie_cheb', cheb_fit, extra_time=lnn_time)
 
         rec = {
             'noise_pct': 100.0 * sig,
-            'nn_raw_med_param_err': float(np.median(nn_p_errs)),
-            'nn_raw_med_H_err': float(np.median(nn_H_errs)),
-            'nn_raw_med_Z_err': float(np.median(nn_Z_errs)),
-            'nn_raw_mean_ms': float(1e3 * np.mean(nn_times)),
-            'lie_lnn_med_param_err': float(np.median(lnn_p_errs)),
-            'lie_lnn_med_H_err': float(np.median(lnn_H_errs)),
-            'lie_lnn_med_Z_err': float(np.median(lnn_Z_errs)),
-            'lie_lnn_mean_ms': float(1e3 * np.mean(lnn_times)),
-            'lie_cheb_med_param_err': float(np.median(cheb_p_errs)),
-            'lie_cheb_med_H_err': float(np.median(cheb_H_errs)),
-            'lie_cheb_med_Z_err': float(np.median(cheb_Z_errs)),
-            'lie_cheb_mean_ms': float(1e3 * np.mean(cheb_times)),
+            'attempted_per_method': len(truth) * len(seeds),
+            'accepted': {name: len(rows) for name, rows in scores.items()},
+            'diagnostics': diagnostics,
         }
+        for method, rows in scores.items():
+            for j, key in enumerate(('med_param_err', 'med_H_err', 'med_Z_err', 'mean_ms')):
+                aggregate = np.mean if j == 3 else np.median
+                rec[f'{method}_{key}'] = float(aggregate(np.asarray(rows)[:, j])) if rows else None
         detailed[f'{100.0 * sig:.1f}pct'] = rec
         summary_rows.append(
             (
@@ -1169,11 +1177,7 @@ def run_backward_discovery(net):
                 rec['lie_cheb_med_H_err'],
             )
         )
-        print(
-            f"[Noise {rec['noise_pct']:4.1f}%] param_err: NN-Raw={rec['nn_raw_med_param_err']:.3e} "
-            f"| Lie-LNN={rec['lie_lnn_med_param_err']:.3e} | Lie-Cheb={rec['lie_cheb_med_param_err']:.3e} "
-            f"|| bed_Z_err: NN={rec['nn_raw_med_Z_err']:.3e} | LNN={rec['lie_lnn_med_Z_err']:.3e} | Cheb={rec['lie_cheb_med_Z_err']:.3e}"
-        )
+        print(f"[Noise {rec['noise_pct']:4.1f}%] accepted {rec['accepted']}")
 
     write_dat(
         os.path.join(OUT_FIGS, 'ch4_discovery_noise.dat'),
@@ -1217,7 +1221,7 @@ def run_equivariance_analysis(net):
         sol0 = solve_ivp(
             cubic_ode, (x0, x1), y0, method='RK45', t_eval=x_eval, rtol=tol, atol=tol * 1e-2
         )
-        Y0_traj = sol0.y
+        Y0_traj = check_ivp(sol0, "RK45 reference", samples=len(x_eval)).y
         errs_tol = []
         times_tol = []
         for eps in eps_grid:
@@ -1228,6 +1232,7 @@ def run_equivariance_analysis(net):
             sol_t = solve_ivp(
                 cubic_ode, (s * x0, s * x1), y0_t, method='RK45', t_eval=x_t, rtol=tol, atol=tol * 1e-2
             )
+            check_ivp(sol_t, "transformed RK45", samples=len(x_t))
             times_tol.append(time.perf_counter() - t_s)
             Y_transformed = np.vstack([s * Y0_traj[0], (s**2) * Y0_traj[1], (s**2) * Y0_traj[2]])
             rel_err = float(np.linalg.norm(sol_t.y - Y_transformed) / np.linalg.norm(sol_t.y))
@@ -1458,6 +1463,7 @@ def main(argv=None):
     )
     parser.add_argument(
         '--output-root',
+        default=DEFAULT_OUTPUT,
         help='Use a separate directory for planar_ml, data_discovery and figures. '
         'Run forward first when using a new directory.',
     )

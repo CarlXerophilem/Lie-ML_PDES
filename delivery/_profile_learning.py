@@ -24,6 +24,8 @@ from scipy.linalg import lstsq
 from scipy.optimize import least_squares
 import sympy as sp
 
+from lie_reduce.validation import NUMERIC_ERRORS, check_fit, finite
+
 
 @dataclass(frozen=True)
 class Settings:
@@ -153,48 +155,9 @@ def _ast_taylor_series(rhs_expr, z_sym, jet_syms, p_sym, degree, p_val, z0_val, 
     return coeffs[: degree + 1]
 
 
-def _compile_reference_solver(
-    rhs_expr, z_sym, jet_syms, p_sym, profile_fn, ode_expr, left_val, allow_dsolve=True
-):
-    """Build post-fit validation reference from sp.dsolve when linear, else DOP853."""
+def _compile_reference_solver(rhs_expr, z_sym, jet_syms, p_sym, left_val):
+    """Use the compiled differential operator for independent post-fit integration."""
     order = len(jet_syms)
-    ic_syms = sp.symbols(f'_ic0:{order}', real=True)
-    # Attempt exact closed-form dsolve only on linear ODEs (avoids SymPy nonlinear dsolve hangs)
-    if allow_dsolve:
-        try:
-            diffeq = ode_expr
-            ics = {
-                (
-                    sp.diff(profile_fn, z_sym, k).subs(z_sym, sp.Rational(str(left_val)))
-                    if k
-                    else profile_fn.subs(z_sym, sp.Rational(str(left_val)))
-                ): ic_syms[k]
-                for k in range(order)
-            }
-            sol = sp.dsolve(diffeq, profile_fn, ics=ics)
-            if isinstance(sol, sp.Equality) and not sol.rhs.has(sp.Integral, sp.Derivative, sp.RootSum):
-                sol_expr = sol.rhs
-                jet_exprs = [sp.diff(sol_expr, z_sym, k) for k in range(4)]
-                args = (z_sym, *((p_sym,) if p_sym is not None else ()), *ic_syms)
-                fns = [sp.lambdify(args, je, 'numpy') for je in jet_exprs]
-
-                def _closed_ref(z_arr, p_val, trace_vals):
-                    z_np = np.asarray(z_arr, dtype=float)
-                    call_args = (
-                        z_np,
-                        *((float(p_val),) if p_sym is not None else ()),
-                        *[float(v) for v in trace_vals],
-                    )
-                    return tuple(
-                        np.broadcast_to(np.asarray(fn(*call_args), dtype=float), z_np.shape).copy()
-                        for fn in fns
-                    )
-
-                return _closed_ref, 'symbolic_dsolve_ast'
-        except Exception:
-            pass
-
-    # Fallback: high-order DOP853 numerical integration of the compiled normal-form AST
     args_rhs = (z_sym, *jet_syms, *((p_sym,) if p_sym is not None else ()))
     rhs_fn = sp.lambdify(args_rhs, rhs_expr, 'numpy')
     higher_exprs = []
@@ -211,7 +174,11 @@ def _compile_reference_solver(
 
     def _ivp_ref(z_arr, p_val, trace_vals):
         z_np = np.asarray(z_arr, dtype=float)
-        z_flat = np.ravel(z_np)
+        z_flat, order_map = np.unique(
+            finite(z_np.ravel(), "reference coordinates"), return_inverse=True
+        )
+        if z_flat.size == 0 or z_flat[0] < left_val:
+            raise ValueError("reference grid must be nonempty and start on the integration chart")
         z_end = float(max(np.max(z_flat), left_val + 1e-9))
 
         def _vec_rhs(t_s, y_s):
@@ -219,23 +186,27 @@ def _compile_reference_solver(
             top = float(rhs_fn(t_s, *y_s, *extra))
             return [*y_s[1:], top]
 
-        ivp = solve_ivp(
-            _vec_rhs,
-            (float(left_val), z_end),
-            [float(v) for v in trace_vals],
-            method='DOP853',
-            t_eval=z_flat,
-            rtol=3e-14,
-            atol=1e-14,
-        )
+        try:
+            ivp = solve_ivp(
+                _vec_rhs,
+                (float(left_val), z_end),
+                [float(v) for v in trace_vals],
+                method='DOP853',
+                t_eval=z_flat,
+                rtol=3e-14,
+                atol=1e-14,
+            )
+        except NUMERIC_ERRORS as exc:
+            raise ArithmeticError(f"reference DOP853 failed ({type(exc).__name__}): {exc}") from exc
+        finite(ivp.y, "reference DOP853")
         if not ivp.success:
             raise ArithmeticError(f'reference DOP853 integration failed: {ivp.message}')
-        jets_out = [ivp.y[k].reshape(z_np.shape) for k in range(min(order, 4))]
+        jets_out = [ivp.y[k][order_map].reshape(z_np.shape) for k in range(min(order, 4))]
         extra_p = (float(p_val),) if p_sym is not None else ()
         state_cols = [ivp.y[k] for k in range(order)]
         for idx_h in range(4 - len(jets_out)):
             vals_h = np.asarray(higher_fns[idx_h](z_flat, *state_cols, *extra_p), dtype=float)
-            jets_out.append(np.broadcast_to(vals_h, z_flat.shape).reshape(z_np.shape).copy())
+            jets_out.append(np.broadcast_to(vals_h, z_flat.shape)[order_map].reshape(z_np.shape).copy())
         return tuple(jets_out[:4])
 
     return _ivp_ref, 'compiled_dop853_ast'
@@ -401,16 +372,8 @@ class Case:
         )
 
         # Automatic validation reference solver (post-fit only)
-        ode_for_dsolve = ode_clean
         ref_solver, ref_mode = _compile_reference_solver(
-            rhs_normal,
-            z_sym,
-            J_syms[:order],
-            parameter_symbol,
-            profile_fn,
-            ode_for_dsolve,
-            left,
-            allow_dsolve=is_lin,
+            rhs_normal, z_sym, J_syms[:order], parameter_symbol, left
         )
         exact_fn = lambda z_v, p_v: ref_solver(z_v, p_v, trace_fn(p_v))
 
@@ -595,13 +558,15 @@ def fit_liquid(case, settings):
         residual, initial, max_nfev=settings.max_nfev, gtol=1e-10, ftol=1e-10, xtol=1e-10
     )
 
+    check_fit(fit, residual)
+
     def predict(z_eval, p_eval):
         return liquid_model(case, np.asarray(z_eval), p_eval, fit.x, w)
 
     return predict, {
         'nfev': fit.nfev,
         'parameters': len(initial),
-        'status': 'budget_exhausted' if fit.status == 0 else 'optimizer_terminated',
+        'status': 'optimizer_terminated',
         'interpretation': 'fixed-budget approximation; no convergence claim',
         'optimizer_status': fit.status,
         'sample_train_rms': float(np.sqrt(np.mean(fit.fun**2))),
@@ -639,7 +604,7 @@ def chebyshev_profile(case, p, settings):
         sol_c = least_squares(
             _nonlin_colloc, np.zeros(n + 1), gtol=1e-13, ftol=1e-13, xtol=1e-13, max_nfev=400
         )
-        coeff = sol_c.x
+        coeff = check_fit(sol_c, _nonlin_colloc).x
 
     poly = Chebyshev(coeff, domain=[0, 1])
 
@@ -673,13 +638,17 @@ def taylor_profile(case, p, settings):
 
 def compare(case, settings=Settings()):
     start = perf_counter()
-    liquid, fit = fit_liquid(case, settings)
+    try:
+        liquid, fit = fit_liquid(case, settings)
+    except NUMERIC_ERRORS as exc:
+        liquid = None
+        fit = {"status": "rejected", "stage": "liquid", "reason": f"{type(exc).__name__}: {exc}"}
     fit['elapsed_seconds'] = perf_counter() - start
     lo, hi = case.trace_interval
     points = settings.test_coordinates
     z = case.left + (np.arange(points) + 0.5) / points
     traces = lo + (hi - lo) * (np.arange(4) + 0.5) / 4
-    methods = ('LNN-PINN', 'Chebyshev', 'Taylor')
+    methods = (('LNN-PINN',) if liquid is not None else ()) + ('Chebyshev', 'Taylor')
     logs = {k: {'errors': [], 'residuals': [], 'seconds': 0.0, 'trace_error': 0.0} for k in methods}
     for p in traces:
         reference = case.fields(z, case.exact(z, p))

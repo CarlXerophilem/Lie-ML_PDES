@@ -10,6 +10,8 @@ import numpy as np
 from numpy.polynomial import chebyshev as C
 from scipy.optimize import least_squares
 
+from lie_reduce.validation import check_fit, finite
+
 
 def basis(s, smax, N):
     x = 2.0 * np.asarray(s, dtype=float) / smax - 1.0
@@ -42,7 +44,7 @@ def collocate(model, ell, side, smax, N, max_nfev=400):
         dw_ds = (T @ c) + s * (dT @ c)
         with np.errstate(all='ignore'):
             r = s * dw_ds - model.frak_undivided(side * s, w, ell)
-        return np.where(np.isfinite(r), r, 1e6)
+        return finite(r, "collocation")
 
     t0 = time.perf_counter()
     sol = least_squares(
@@ -55,6 +57,7 @@ def collocate(model, ell, side, smax, N, max_nfev=400):
         max_nfev=max_nfev * N,
     )
     secs = time.perf_counter() - t0
+    check_fit(sol, resid, tolerance=1e-8)
     max_res = float(np.max(np.abs(sol.fun)))
     return {
         'coeffs': sol.x,
@@ -62,6 +65,6 @@ def collocate(model, ell, side, smax, N, max_nfev=400):
         'domain': float(smax),
         'nfev': int(sol.nfev),
         'seconds': float(secs),
-        'success': bool(sol.success and max_res < 1e-8),
+        'success': True,
         'max_collocation_residual': max_res,
     }

@@ -137,7 +137,6 @@ def _run_ml_handoff(spec: PDESpec, reduction):
 
     ode_expr = reduction.reduced_equations[0]
     f_target = reduction.target_profile or reduction.graph.profiles[0]
-    z_sym = reduction.graph.z
     orders = [d.derivative_count for d in ode_expr.atoms(sp.Derivative) if d.expr == f_target]
     order = int(max(orders, default=0))
     if order < 1 or order > 3:
@@ -180,9 +179,10 @@ def _run_ml_handoff(spec: PDESpec, reduction):
     )
     record = compare(ml_case, settings)
     return {
-        'status': 'completed',
+        'status': 'partial' if record['fit']['status'] == 'rejected' else 'completed',
         'handoff_mode': record['handoff_mode'],
         'numeric_parameter_slice': {str(k): str(v) for k, v in param_vals.items()},
+        'fit': record['fit'],
         'selection': record['selection'],
         'metrics': record['metrics'],
     }

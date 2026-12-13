@@ -9,6 +9,8 @@ symbolic reduction ``discover_planar_e2()`` without manual formula transcription
 from functools import lru_cache
 import numpy as np
 from scipy.integrate import solve_ivp
+
+from lie_reduce.validation import check_ivp
 import sympy as sp
 
 
@@ -442,6 +444,7 @@ def reference(
         dense_output=dense_output,
         events=[sonic_event, dry_event],
     )
+    check_ivp(sol, "annular DOP853", allow_event=True)
     reason = (
         'boundary_reached'
         if sol.status == 0
@@ -465,6 +468,8 @@ def reference(
 def reference_w(ref: dict, s) -> np.ndarray:
     """Evaluate reference w(s) on [0, extent]: Taylor germ for s <= s0, dense DOP853 above s0."""
     s_a = np.asarray(s, dtype=float)
+    if not np.isfinite(s_a).all() or np.any(s_a < 0) or np.any(s_a > ref['extent'] + 1e-13):
+        raise ValueError(f"outside reference coverage ({ref['reason']})")
     s_clip = np.clip(s_a, ref['s0'], ref['extent'])
     dense = ref['sol'].sol(s_clip)[0]
     return np.where(s_a <= ref['s0'], taylor_eval(ref['taylor'], ref['side'] * s_a), dense)

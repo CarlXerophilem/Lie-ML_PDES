@@ -5,12 +5,10 @@ test (Johannot et al., 2026, doi:10.57745/QM4ZOO).
 Does NOT modify delivery/planar/ solvers or retrain neural surrogates.
 """
 
-import hashlib
 import json
 import math
 import os
 import sys
-import urllib.request
 import numpy as np
 from scipy.integrate import cumulative_trapezoid, solve_ivp
 
@@ -18,19 +16,15 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 if HERE not in sys.path:
     sys.path.insert(0, HERE)
 
-from planar import bench as B
+from future_work.flume import load_runs
+from lie_reduce.validation import check_ivp
 from planar.classical import collocate, eval_cheb_side
 from planar.model import reference, reference_w, taylor, taylor_eval
 
-DATA_DIR = os.path.join(HERE, 'data', 'qm4zoo')
-OUT_REAL = os.path.join(HERE, 'logs', 'real_flume')
-OUT_PLANAR = os.path.join(HERE, 'logs', 'planar_ml')
-OUT_FIGS = os.path.join(HERE, '..', 'draft', 'figures', 'planar')
-
-QM4ZOO_FILES = {
-    'Metadata_Msout_TransportedGSD.txt': 724104,
-    'Metadata_LSPIV.txt': 724105,
-}
+OUTPUT = os.path.join(HERE, '..', 'build', 'hardening')
+OUT_REAL = os.path.join(OUTPUT, 'real_flume')
+OUT_PLANAR = os.path.join(OUTPUT, 'planar_ml')
+OUT_FIGS = os.path.join(OUTPUT, 'figures')
 
 
 def sci_tex(x, digits=2):
@@ -47,87 +41,22 @@ def sci_tex(x, digits=2):
     return f'{mant:.{digits}f}\\times 10^{{{exp}}}'
 
 
-def sha256_file(path):
-    h = hashlib.sha256()
-    with open(path, 'rb') as fh:
-        for chunk in iter(lambda: fh.read(65536), b''):
-            h.update(chunk)
-    return h.hexdigest()
-
-
-def ensure_qm4zoo():
-    os.makedirs(DATA_DIR, exist_ok=True)
-    hashes = {}
-    for fname, fid in QM4ZOO_FILES.items():
-        fpath = os.path.join(DATA_DIR, fname)
-        if not os.path.exists(fpath):
-            url = f'https://entrepot.recherche.data.gouv.fr/api/access/datafile/{fid}'
-            req = urllib.request.Request(url, headers={'User-Agent': 'Mozilla/5.0'})
-            with urllib.request.urlopen(req, timeout=20) as resp:
-                data = resp.read()
-            with open(fpath, 'wb') as fh:
-                fh.write(data)
-        hashes[fname] = sha256_file(fpath)
-    return hashes
-
-
 def run_real_flume_test():
-    os.makedirs(OUT_REAL, exist_ok=True)
-    os.makedirs(OUT_FIGS, exist_ok=True)
-    hashes = ensure_qm4zoo()
-
-    ms_path = os.path.join(DATA_DIR, 'Metadata_Msout_TransportedGSD.txt')
-    lspiv_path = os.path.join(DATA_DIR, 'Metadata_LSPIV.txt')
-    ms_txt = open(ms_path, encoding='utf-8', errors='replace').read()
-    lspiv_txt = open(lspiv_path, encoding='utf-8', errors='replace').read()
-
-    ms_by_run, uc_by_run, ft_by_run = {}, {}, {}
-    cur_uc = cur_ft = cur_run = None
-    for line in ms_txt.splitlines()[2:]:
-        cols = line.split('\t')
-        if len(cols) < 6:
-            continue
-        if cols[0].strip():
-            cur_uc = cols[0].strip()
-        if cols[2].strip():
-            cur_ft = cols[2].strip()
-        if cols[3].strip():
-            cur_run = cols[3].strip()
-        if cur_run and cols[5].strip():
-            try:
-                val = float(cols[5].strip())
-                ms_by_run.setdefault(cur_run, []).append(val)
-                uc_by_run[cur_run] = cur_uc
-                ft_by_run[cur_run] = cur_ft
-            except ValueError:
-                pass
-
-    q_by_run = {}
-    cur_run = None
-    for line in lspiv_txt.splitlines()[1:]:
-        cols = line.split('\t')
-        if len(cols) < 7:
-            continue
-        if cols[3].strip():
-            cur_run = cols[3].strip()
-        if cur_run and cols[6].strip():
-            try:
-                q_by_run.setdefault(cur_run, []).append(float(cols[6].strip()))
-            except ValueError:
-                pass
-
-    runs = []
-    for rid in sorted(set(ms_by_run) & set(q_by_run)):
-        runs.append(
-            {
-                'run_id': rid,
-                'uc': f'UC{uc_by_run[rid]}',
-                'flood_type': ft_by_run[rid],
-                'Q_L_s': float(np.mean(q_by_run[rid])),
-                'Ms_out_kg': float(np.sum(ms_by_run[rid])),
-                'n_segments': len(ms_by_run[rid]),
-            }
-        )
+    """Use the verified clip keys. The original merged-cell parser is pinned at 7e45348."""
+    strict, _, provenance = load_runs()
+    runs = [
+        {
+            'key': r.key,
+            'run_id': r.key.rsplit('_', 1)[-1],
+            'uc': r.uc,
+            'flood_type': r.flood,
+            'Q_L_s': r.q_l_s,
+            'Ms_out_kg': r.report_mass_kg,
+            'n_segments': r.mass_rows,
+            'missing': len(r.missing_mass_row_names),
+        }
+        for r in strict
+    ]
 
     def fit_group(sub):
         Q = np.array([r['Q_L_s'] for r in sub])
@@ -145,8 +74,6 @@ def run_real_flume_test():
             'Q_max_L_s': float(Q.max()),
             'Ms_min_kg': float(M.min()),
             'Ms_max_kg': float(M.max()),
-            'a': a,
-            'beta': float(beta),
             'R2_log': float(r2_log),
             'med_rel_err': float(np.median(rel_err)),
             'max_rel_err': float(np.max(rel_err)),
@@ -159,24 +86,16 @@ def run_real_flume_test():
         'UC3': fit_group([r for r in runs if r['uc'] == 'UC3']),
     }
 
-    dat_path = os.path.join(OUT_FIGS, 'real_flume_qm4zoo.dat')
-    with open(dat_path, 'w') as fh:
-        fh.write('run_id uc Q_Ls Ms_out_kg fit_all_kg\n')
-        for r in runs:
-            fit_all = groups['ALL']['a'] * (r['Q_L_s'] ** groups['ALL']['beta'])
-            fh.write(
-                f"{int(r['run_id'])} {r['uc'][-1]} {r['Q_L_s']:.4f} {r['Ms_out_kg']:.4f} {fit_all:.4f}\n"
-            )
-
+    os.makedirs(OUT_REAL, exist_ok=True)
     payload = {
         'dataset_doi': '10.57745/QM4ZOO',
-        'citation': 'Johannot et al. (2026), alpine gravel-bed flume dataset',
-        'grain_classes_mm': ['<0.355', '0.355', '0.71', '1', '1.4', '2', '2.8', '5.6'],
-        'files_sha256': hashes,
+        'keys': 'clip filenames checked against the availability table',
+        'scope': 'descriptive log-log errors on reported mass totals only',
+        'provenance': provenance,
         'groups': groups,
         'runs': runs,
     }
-    with open(os.path.join(OUT_REAL, 'qm4zoo_audit.json'), 'w') as fh:
+    with open(os.path.join(OUT_REAL, 'strict_qm4zoo_audit.json'), 'w') as fh:
         json.dump(payload, fh, indent=2)
     return payload
 
@@ -327,6 +246,8 @@ def eval_laurent_aposteriori():
 
 
 def run_hardening_audit():
+    from planar import bench as B
+
     os.makedirs(OUT_PLANAR, exist_ok=True)
     os.makedirs(OUT_FIGS, exist_ok=True)
 
@@ -362,7 +283,7 @@ def run_hardening_audit():
         def radau_side(side, smax):
             s0 = 1e-3
             w0 = float(taylor_eval(w_c, side * s0))
-            return solve_ivp(
+            result = solve_ivp(
                 lambda s, y: [M.frak_undivided(side * s, y[0], ell) / s],
                 (s0, smax),
                 [w0],
@@ -371,6 +292,8 @@ def run_hardening_audit():
                 atol=1e-13,
                 dense_output=True,
             )
+
+            return check_ivp(result, "hardening Radau")
 
         rad_in, rad_out = radau_side(-1, 0.15), radau_side(+1, 1.00)
         H_rad = np.concatenate(
@@ -549,10 +472,6 @@ def run_hardening_audit():
     t0_s = showcase['tuple_0']
     t1_s = showcase['tuple_1']
     g_all = real_audit['groups']['ALL']
-    g_uc1 = real_audit['groups']['UC1']
-    g_uc2 = real_audit['groups']['UC2']
-    g_uc3 = real_audit['groups']['UC3']
-
     macros = [
         '% Auto-generated by delivery/verify_hardening_and_realdata.py; do not hand-edit.',
         f"\\providecommand{{\\NumDopTightMed}}{{{sci_tex(audit['reference_consistency']['dop_vs_tight_med'])}}}",
@@ -576,20 +495,6 @@ def run_hardening_audit():
         f"\\providecommand{{\\NumLaurAct}}{{{sci_tex(laurent_check['actual_err_sup_v2'])}}}",
         f"\\providecommand{{\\NumLaurLow}}{{{sci_tex(laurent_check['banach_lower_eq46'])}}}",
         f"\\providecommand{{\\NumLaurUp}}{{{sci_tex(laurent_check['banach_upper_eq46'])}}}",
-        f"\\providecommand{{\\NumQMAllN}}{{{g_all['n_runs']}}}",
-        f"\\providecommand{{\\NumQMAllBeta}}{{{g_all['beta']:.2f}}}",
-        f"\\providecommand{{\\NumQMAllRsq}}{{{g_all['R2_log']:.2f}}}",
-        f"\\providecommand{{\\NumQMAllMRE}}{{{g_all['med_rel_err']*100:.0f}\\%}}",
-        f"\\providecommand{{\\NumQMAllMaxRE}}{{{g_all['max_rel_err']*100:.0f}\\%}}",
-        f"\\providecommand{{\\NumQMUCOneBeta}}{{{g_uc1['beta']:.2f}}}",
-        f"\\providecommand{{\\NumQMUCOneRsq}}{{{g_uc1['R2_log']:.2f}}}",
-        f"\\providecommand{{\\NumQMUCOneMRE}}{{{g_uc1['med_rel_err']*100:.0f}\\%}}",
-        f"\\providecommand{{\\NumQMUCTwoBeta}}{{{g_uc2['beta']:.2f}}}",
-        f"\\providecommand{{\\NumQMUCTwoRsq}}{{{g_uc2['R2_log']:.2f}}}",
-        f"\\providecommand{{\\NumQMUCTwoMRE}}{{{g_uc2['med_rel_err']*100:.0f}\\%}}",
-        f"\\providecommand{{\\NumQMUCThreeBeta}}{{{g_uc3['beta']:.2f}}}",
-        f"\\providecommand{{\\NumQMUCThreeRsq}}{{{g_uc3['R2_log']:.2f}}}",
-        f"\\providecommand{{\\NumQMUCThreeMRE}}{{{g_uc3['med_rel_err']*100:.0f}\\%}}",
     ]
     with open(os.path.join(OUT_FIGS, 'numbers_hardening.tex'), 'w') as fh:
         fh.write('\n'.join(macros) + '\n')
