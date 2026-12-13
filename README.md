@@ -19,6 +19,15 @@ This dissertation studies Saint–Venant–Exner systems through exact symmetry 
 | [References](ref/README.md) | Inventory of cited literature, publisher links and the literature audit. |
 | [Research path](delivery/research_path.md) | Commit chronology, past experiments, negative results and archive map. |
 
+## Run the interactive comparison
+
+~~~sh
+python -m pip install -r delivery/requirements-live.txt
+python delivery/reproduce.py demo
+~~~
+
+Python computes both time evolutions locally. The HTML5 viewer compares the two-dimensional balances with a Lie reduction, shows the separate radial calculation and tests three measured datasets. Close the page to discard the fields. See [the experiment guide](delivery/evolution/README.md) for offline use, data provenance, reproducible diagnostics and the distinction between symmetry and identifiability.
+
 ## Dissertation at a glance
 
 **Goal.** Identify when a parameter-dependent symmetry can generate physically admissible reference solutions for water over a mobile bed.

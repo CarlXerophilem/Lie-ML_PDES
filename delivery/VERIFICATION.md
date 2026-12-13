@@ -2,6 +2,21 @@
 
 # Verification and reproducibility
 
+## Time evolution, observation checks and failure handling
+
+See the [Section 4.4 protocol](evolution/README.md) and [diagnostic records](logs/evolution/). Run `python delivery/reproduce.py coverage` for the symbolic search and `python delivery/reproduce.py tests` for offline regression checks. The new experiment uses local Cauchy problems. The original bounded-domain prototype remains a separate historical control.
+
+| Claim | Check | Limit |
+|---|---|---|
+| Point action and reduction | [Registered equations and arbitrary fluxes](evolution/scope.py), [implicit charts](evolution/quotient.py) | The common affine kernel is conditional on the flux class. The algorithms reject differential generators and sections. |
+| Noncritical local dynamics | [Transformed blocks](evolution/regularity.py), [independent finite volumes](evolution/balance.py), [off-grid residuals](evolution/cartesian.py) | The local energy argument in Appendix A.4 requires positive wetness and diffusivity. Numerical screens apply at evaluations only. |
+| Identifiability | [Transverse flux control](evolution/transverse.py), [held-out times](evolution/known.py), [grouped observations](evolution/observations.py) | Agreement on the orbit alone cannot distinguish the two parent fluxes. Real-data scores apply to measured channels. |
+| Publication numbers | [Receipt checker](check_evolution_report.py) | Validates the published protocol and plot labels. No field trajectories or fitted weights enter the new receipts. |
+
+The [acceptance rules](lie_reduce/validation.py) require successful termination, finite diagnostics, admissible coefficients and a fresh residual evaluation without penalties. Failed candidates cannot supply warm starts or enter reported medians. The [regression suite](future_work/test_acceptance.py) exercises budget exhaustion, invalid trials, failed integration and the corrected run keys. The original [merged-cell parser at 7e45348](https://github.com/CarlXerophilem/Lie-ML_PDES/blob/7e4534846182574edd3524cba98d59b92a08ce28/delivery/verify_hardening_and_realdata.py#L84-L119) is archived. Active code calls [load_runs](future_work/flume.py) and assigns the three conflicting clips to `UC3_C7_LF_33`. The published historical negative control remains unchanged.
+
+## Earlier verification records
+
 The [mathematical repair note](mathematics_quality_repairs.md) gives the
 revised proof boundaries and links the new observation-only inverse replay.
 The earlier inverse receipt remains a historical, clean-reference-normalized

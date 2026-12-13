@@ -26,3 +26,7 @@ def plot_data(name, draft=DRAFT):
     if "{" + relative + "}" in source.read_text(encoding="utf-8"):
         return draft / relative
     return draft / "figures/planar" / name
+
+
+if __name__ == "__main__":
+    print(compact_source().stem)

@@ -6,6 +6,12 @@
 
 当前归档已压缩为 [CoT.json](../.old/CoT.json)，原文件在清理前的固定提交中保留。
 
+## 本次续研
+
+[论文第 4.4 节的复现实验](evolution/README.md)把时间演化、半径延拓和观测反演分开。先从点对称核求出横截面，再用二维有限体积法和约化 ODE 独立推进。局部适定性证明限于光滑、湿润、扩散不退化的三次输运情形。横向通量对照说明，即使完整观测旋转不变的轨道，也可能区分不了不同母方程。
+
+[三组实测检验](evolution/observations.py)只比较各仪器能够观测的量。QM4ZOO 按文件键修正三处片段归属，Kinect 按几何类型留出，鱼道数据按空间分区留出。[历史解析代码](https://github.com/CarlXerophilem/Lie-ML_PDES/blob/7e4534846182574edd3524cba98d59b92a08ce28/delivery/verify_hardening_and_realdata.py)和原负对照保留在固定版本中。
+
 ## 从问题到论文
 
 | 阶段 | 研究问题与方法 | 形成的证据与边界 |

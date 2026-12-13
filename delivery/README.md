@@ -18,6 +18,15 @@ The first replay should print `basis=4` and `verified=1`. Open
 The tests run offline. For symbolic work alone, `python -m pip install -e .`
 installs the reducer and SymPy without the numerical stack.
 
+## Local HTML5 experiment
+
+~~~sh
+python -m pip install -r delivery/requirements-live.txt
+python delivery/reproduce.py demo
+~~~
+
+The [experiment guide](evolution/README.md) covers the time and radial coordinates, three measured sources and reproducibility commands. No trained model is needed. Only the data tabs fetch public observations. Pass `--offline` to disable downloads.
+
 ## Choose one experiment
 
 Run `python delivery/reproduce.py NAME` in either shell. Use `--help` to list
@@ -26,6 +35,10 @@ the path to the script. Keep Python assertions enabled.
 
 | NAME | What to expect | Where to read the code |
 |---|---|---|
+| `demo` | Open the local viewer. Add `--no-browser` or `--port 0` as needed | [Server](evolution/server.py) and [HTML](evolution/web/index.html) |
+| `coverage` | Check all registered point models, arbitrary flux classes and exclusion of differential generators | [Scope](evolution/scope.py) |
+| `evolution` | Compare two time evolutions and test the radial chart. Use `--samples 512` for the paper | [Forward tests](evolution/experiments.py) |
+| `inverse` | Three real datasets and a controlled inverse test. Use `--samples 64` for the paper | [Observation operators](evolution/observations.py) and [controlled inverse](evolution/known.py) |
 | `smoke` | One Eulerian quotient, the default | [CLI](lie_reduce/cli.py) and [equations](lie_reduce/models.py) |
 | `symbolic` | Five dissertation reports, including 9 sections and 23 Taylor jets | [Source replay](reproduce_sve2026.py) and [verification guide](VERIFICATION.md) |
 | `points` | Smooth point checks without assuming polynomial coefficients | [Calculations](future_work/point_audit.py) and [proof scope](future_work/point_audit.md) |
@@ -37,7 +50,7 @@ the path to the script. Keep Python assertions enabled.
 | `maps` | 12 bed predictions and 11 paired surface comparisons. Requires the cache below | [Map analysis](future_work/dambreak.py) |
 | `ml` | CPU training, figure tables and synthetic inverse benchmarks. Uses a separate environment | [Benchmark stages](planar_ode_experiments.py) |
 
-Results go to `build/reproduction/NAME/`. The file `NAME-run.json` records
+Except for the memory-only viewer, results go to `build/reproduction/NAME/`. The file `NAME-run.json` records
 the interpreter, package versions and output names. Use `--output-dir PATH`
 to keep a second run. A failed computation leaves the previous reports in
 place. Compare mathematical checks, split membership and errors within

@@ -53,9 +53,11 @@ This directory indexes sources cited in the [compact manuscript](../draft/disser
 | `goeury2025` | [Bayesian Inference of Numerical Modeling-Based Morphodynamics: Application to a Dam-Break over a Mobile Bed Experiment](https://arxiv.org/abs/2503.21789), *Comput. Geosci.* 30:2 (2026; online 2025) | Linked · `doi:10.1007/s10596-025-10400-7` · Lab mobile-bed experiment & NN-emulator inverse inference |
 | `cao2026` | [An Adaptive-Horizon Graph Neural Operator for Coupled Surrogate Morphodynamic Modelling](https://arxiv.org/abs/2610.22432), 2026 | Linked · Bump, Yen bend, & Waiho River morphodynamic GNO surrogate |
 | `otto2025` | [A Unified Framework to Enforce, Discover, and Promote Symmetry in Machine Learning](https://jmlr.org/papers/v26/24-1315.html), *J. Mach. Learn. Res.* 26(248), 1–83 (2025) | [PDF](A%20Unified%20Framework%20to%20Enforce%2C%20Discover%2C%20and%20Promote%20Symmetry%20in%20Machine%20Learning.pdf) · Lie-derivative operator duality & nuclear-norm symmetry promotion |
-
 | `johannot2026` | [Flume experimental data for the study of morphological response of alpine gravel-bed rivers to flow and sediment forcing](https://doi.org/10.57745/QM4ZOO), Recherche Data Gouv, v1.1 (2026) | Measured flume outlet tables and field-admission audit |
 | `segovia2025data` | [Experimental characterization of bed evolution and water surface elevation by consecutive dambreaks using Kinect device](https://doi.org/10.5281/zenodo.17777387), Zenodo, version 2 (2025) | Conditional next-event bed-map holdouts |
+| `ifrim2020` | [Local well-posedness for quasilinear problems, a primer](https://arxiv.org/abs/2008.05684), Ifrim and Tataru (2020, revised 2022) | Energy estimates and continuous dependence |
+| `adogbo2024` | [Local well-posedness in the critical regularity setting for hyperbolic systems with partial diffusion](https://arxiv.org/abs/2409.04791v3), Adogbo and Danchin (2024) | Background on partial diffusion. Appendix A.4 treats the SVE chart directly. |
+| `soage2025` | [Experimental velocity and depth data for validation of turbulent shallow water flow models](https://zenodo.org/records/16787119), Soage Quintáns, A Coruña, version 1 (2025) | Fishway depth and velocity surveys, [archive reader](../delivery/evolution/measurements.py) |
 
 ## DOI and lawful PDF acquisition
 

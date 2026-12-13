@@ -1,0 +1,24 @@
+\begin{tikzpicture}[font=\small,x=1cm,y=.74cm]
+\node[anchor=west,font=\sffamily\bfseries\small,text=ink] at (0,6.05) {Observable};
+\node[anchor=east,font=\sffamily\bfseries\small,text=ink] at (5.33,6.05) {Control};
+\node[anchor=east,font=\sffamily\bfseries\small,text=ink] at (7.00,6.05) {Test};
+\node[anchor=west,font=\sffamily\bfseries\small,text=ink] at (7.55,6.05) {Test error / control error};
+\draw[ink!40] (0,5.55)--(13.28,5.55);
+\foreach \x/\s in {7.75/0.5,9.95/1.0,12.15/1.5}{
+  \draw[ink!16] (\x,5.5)--(\x,.55);
+  \node[font=\small,text=ink!80!black] at (\x,.18){\s};}
+\draw[ink!65,densely dashed] (9.95,5.52)--(9.95,.55);
+\foreach \y/\name/\ctrl/\test/\ratio in {
+  5/{Run mass (log)}/\LiveOutletBase/\LiveOutletTest/\LiveOutletRatio,
+  4/{Hour mass (kg)}/\LiveBinsBase/\LiveBinsTest/\LiveBinsRatio,
+  3/{Bed change (mm)}/\LiveKinectBase/\LiveKinectTest/\LiveKinectRatio,
+  2/{Fishway depth}/\LiveDepthBase/\LiveDepthTest/\LiveDepthRatio,
+  1/{Fishway velocity}/\LiveSpeedBase/\LiveSpeedTest/\LiveSpeedRatio}{
+ \node[anchor=west] at (0,\y) {\name};
+ \node[anchor=east] at (5.33,\y) {$\ctrl$};
+ \node[anchor=east] at (7.00,\y) {$\test$};
+ \pgfmathsetmacro{\pointX}{9.95+4.4*(\ratio-1)}
+ \ifdim\pointX pt<9.95pt\def\sidecolor{teal}\else\def\sidecolor{warm}\fi
+ \draw[\sidecolor,line width=2.5pt] (9.95,\y)--(\pointX,\y);
+ \fill[\sidecolor] (\pointX,\y) circle (2.6pt);}
+\end{tikzpicture}

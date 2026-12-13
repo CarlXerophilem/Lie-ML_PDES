@@ -1,0 +1,31 @@
+% Read across each row, then down each column. Only methods and tests appear here.
+\begin{tikzpicture}[font=\small,
+ box/.style={rounded corners=2.5pt,inner sep=6pt,minimum height=2.44cm,
+             text width=5.94cm,align=left,execute at begin node={\hyphenpenalty=10000\relax}},
+ given/.style={box,draw=teal!62,fill=teal!4},
+ observed/.style={box,draw=warm!63,fill=warm!4},
+ down/.style={-{Latex[length=2mm]},line width=.8pt}]
+\node[box,anchor=north west,fill=teal,text=white,minimum height=.68cm] at (0,0)
+  {\sffamily\bfseries A\quad A specified equation};
+\node[box,anchor=north west,fill=warm,text=white,minimum height=.68cm] at (6.99,0)
+  {\sffamily\bfseries B\quad Measured channels};
+\node[given,anchor=north west] (a) at (0,-1.14)
+  {\textbf{Find the common symmetries}\\Fix a parameter range. Test point fields on the regular PDE chart.};
+\node[observed,anchor=north west] (b) at (6.99,-1.14)
+  {\textbf{Map the measurements}\\Match run keys, times and sites. Keep only measured quantities.};
+\node[given,anchor=north west] (c) at (0,-4.19)
+  {\textbf{Check the orbit}\\Verify rank and transversality. Check the pullback on a regular chart.};
+\node[observed,anchor=north west] (d) at (6.99,-4.19)
+  {\textbf{Check each candidate}\\Check what the sensors cannot see. Require tangency to the balances.};
+\node[given,anchor=north west] (e) at (0,-7.24)
+  {\textbf{Advance and reconstruct}\\Evolve both descriptions in time or follow a radial branch in $r$.};
+\node[observed,anchor=north west] (f) at (6.99,-7.24)
+  {\textbf{Test the prediction}\\Hold out entire groups. Compare errors with simple controls.};
+\foreach \p/\q/\c in {a/c/teal,c/e/teal,b/d/warm,d/f/warm}
+  \draw[down,\c] (\p.south)--(\q.north);
+\node[inner sep=7pt,rounded corners=2.5pt,text width=12.88cm,align=center,fill=ink,text=white,
+      anchor=north west] (out) at (0,-10.29)
+  {\textbf{What does the evidence support?}\quad State the domain of each theorem, the error of each numerical test and any remaining ambiguity in the inverse problem.};
+\draw[down,teal] (e.south)--(e.south|-out.north);
+\draw[down,warm] (f.south)--(f.south|-out.north);
+\end{tikzpicture}

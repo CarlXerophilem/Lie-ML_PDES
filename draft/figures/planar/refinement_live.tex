@@ -1,0 +1,22 @@
+\begin{tikzpicture}
+\begin{semilogyaxis}[
+ width=13.40cm,height=6.55cm,
+ xmin=.84,xmax=3.16,ymin=1e-8,ymax=1e-2,
+ axis x line*=bottom,axis y line*=left,axis line style={ink!45},
+ tick style={draw=none},ticklabel style={font=\small,text=ink},
+ xtick={1,2,3},xticklabels={Coarse,Middle,Fine},
+ ytick={1e-8,1e-7,1e-6,1e-5,1e-4,1e-3,1e-2},
+ ymajorgrids,grid style={draw=ink!12},
+ ylabel={Median discrepancy},ylabel style={font=\small,text=ink},
+ legend style={at={(.5,1.03)},anchor=south,legend columns=3,draw=none,
+   font=\small,column sep=9pt,fill=none},legend cell align=left,
+ every axis plot/.append style={line width=1.15pt,mark size=2.7pt}]
+\addplot[teal,mark=*,mark options={solid}] coordinates {\LiveMeshPoints};
+\addlegendentry{PDE vs.\ lift}
+\addplot[ink,mark=square*,dashed,mark options={solid}] coordinates {\LiveStencilPoints};
+\addlegendentry{Cartesian residual}
+\addplot[warm,mark=triangle*,dotted,mark options={solid,mark size=3.4pt}]
+ coordinates {\LiveStepsPoints};
+\addlegendentry{Time integration}
+\end{semilogyaxis}
+\end{tikzpicture}

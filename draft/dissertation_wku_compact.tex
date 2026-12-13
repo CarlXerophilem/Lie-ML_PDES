@@ -86,6 +86,7 @@
 \input{figures/planar/numbers_discovery.tex}
 \input{figures/planar/numbers_hardening.tex}
 \input{figures/planar/numbers_audit.tex}
+\input{figures/planar/numbers_live.tex}
 \newcommand{\doi}[1]{\href{https://doi.org/#1}{doi: #1}}
 \pagestyle{fancy}\fancyhf{}
 \renewcommand{\headrulewidth}{0pt}
@@ -163,7 +164,7 @@ I, the undersigned, hereby declare that this submission is entirely my own work,
 
 \medskip\noindent\textbf{Two spatial dimensions.} For an annulus with open boundaries, rotation and bed drift reduce the planar system $\mathcal E_2$ to $\Delta_c H'=N$. At the frozen-bed unit-Froude level $\Delta_c=gH-V^2=0$, a compatible saddle ($N=0$, $\det\mathbf J_*<0$) admits exactly two local real-analytic crossing profiles. We prove convergence using a Briot--Bouquet equation and construct a separate convergent Laurent branch for a cubic flux.
 
-\medskip\noindent\textbf{Numerical and experimental evidence.} On $\NumTestTuples$ held-out parameter tuples over $0.85\le r\le2$, Chebyshev collocation gave median sampled discrepancies of $\NumChebDiffMed$ in depth and $\NumChebZMed$ in bed elevation against the numerical ODE reference. The corresponding neural surrogate discrepancies were $\NumLNNHMed$ and $\NumLNNZMed$. For synthetic inverse estimation we distinguish fitted-gauge scores from tests at withheld midpoints. In separate flume experiments, the tested nonlinear predictors did not consistently improve on classical models for outlet mass or bed elevation. These measurements leave the local transport law undetermined.
+\medskip\noindent\textbf{Numerical and experimental evidence.} On $\NumTestTuples$ held-out parameter tuples over $0.85\le r\le2$, Chebyshev collocation gave median sampled discrepancies of $\NumChebDiffMed$ in depth and $\NumChebZMed$ in bed elevation against the numerical ODE reference. The corresponding neural surrogate discrepancies were $\NumLNNHMed$ and $\NumLNNZMed$. For synthetic inverse estimation we distinguish fitted-gauge scores from tests at withheld midpoints. In separate flume experiments, the tested nonlinear predictors did not consistently improve on classical models for outlet mass or bed elevation. An independent time-domain test compares finite volumes with a numerical Lie quotient on a wet, subcritical chart. We establish local well-posedness there for regular, scale-periodic data. Across three experimental sources, the measured channels leave the local transport law undetermined.
 
 \medskip
 \noindent\textbf{Keywords:} Parameter-dependent Lie symmetries, rank--nullity stratification, Saint--Venant--Exner equations, Lagrangian bed reconstruction, unit-Froude crossing, Briot--Bouquet equations, Chebyshev collocation, physics-informed neural networks, inverse discovery, symmetry equivariance.
@@ -212,30 +213,32 @@ Our physical setting is morphodynamic sediment transport governed by the Saint--
 
 Motivated by laboratory and field morphodynamic studies---Lee mining-pit diffusion~\cite{maldonado2018}, EPFL curved bends~\cite{zeng2008}, Bayesian mobile-bed dam-break inference~\cite{goeury2025}, \texttt{HEC-RAS} 2D~\cite[Sec.~2.9]{hecras2019}, sloping-bed SVE theory~\cite{fernandez2017,burger2025}, entropy-stable DG schemes~\cite{ersing2026}, and graph neural surrogates~\cite{cao2026}---Chapter~\ref{ch:continuation} lifts $(1+1)$D SVE by one spatial dimension to an idealized $(2+1)$D sloping-bed model $\mathcal E_2$ with $\mathbf Q=|\mathbf w|^{m-1}(K\mathbf w-G\nabla B)$ ($m\in[1.5,3.5]$, $k=K/G\in[2,10]$).
 
-\paragraph{Contribution and semi-analytical workflow.}
-Figure~\ref{fig:workflow} summarizes our workflow: validate a compatible PDE chart, compute $\mathfrak g_\mu=\ker\mathscr D_\mu$ via rank--nullity stratification, construct regular invariant reductions without requiring full optimal-system catalogues, extract symbolic first integrals, apply Briot--Bouquet and Laurent solvability theorems, and approximate full-annulus profiles via Chebyshev collocation. Analytic bounds are local; global comparisons are sampled. Appendix~\ref{app:ml} compares a symmetry- and Taylor-constrained neural surrogate~\cite{arora2023,nagesh2025,tao2026} with Chebyshev collocation~\cite{trefethen} and evaluates synthetic noisy inverse estimation~\cite{hashimoto2018,hashimoto2026} and Lie equivariance~\cite{brandstetter2022mp,brandstetter2022lpsda,otto2025}. Section~\ref{sec:future-work} treats a separate wet-wall prototype and a local jump; general IBVPs and suspended load remain open.
+\paragraph{Two entry points.}
+A specified equation and a set of observations pose different questions
+(Figure~\ref{fig:workflow}). Given the balances, we compute the determining
+kernel $\mathfrak g_\mu=\ker\mathscr D_\mu$, check the orbit chart and
+reconstruct fields from a verified reduction. At a singular point we first
+test compatibility and convergence. With measurements alone we ask which
+changes of state the instruments can distinguish. A symmetry of a sensor
+must still pass the determining equations of any proposed model.
 
+\paragraph{What makes the comparison informative?}
+A reduced profile can solve its own equations and still miss a term in
+the original balances. We therefore check the reconstructed fields in
+Cartesian coordinates and advance a separate two-dimensional discretization
+from the same initial data. In the inverse direction we withhold entire
+runs, experiments or spatial strips. A small prediction error can coexist
+with a poorly determined transport law.
+
+\clearpage
 \begin{figure}[!ht]\centering
-\begin{tikzpicture}[font=\small,
- stage/.style={draw=ink!55,fill=ink!3,rounded corners=2pt,text width=12.5cm,align=left,inner sep=6pt},
- route/.style={stage,text width=5.68cm,align=center,minimum height=1.65cm},
- link/.style={-{Latex[length=2mm]},ink,thick}]
-\node[stage] (sym) {\textbf{\color{ink}1 \quad Specify the model and its domain}\\Fix the closure, parameters and data. Compute $\mathfrak g_\mu=\ker\mathscr D_\mu$.};
-\node[stage,below=5mm of sym] (red) {\textbf{\color{ink}2 \quad Reduce on a regular orbit}\\Check rank and transversality. Substitute the invariant graph into the PDE and integrate any verified first integrals.};
-\node[route,draw=teal,fill=teal!5,below=7mm of red.south west,anchor=north west] (a) {\textbf{\color{teal}Exact profile}\\Give the domain of the explicit solution or quadrature.};
-\node[route,draw=warm,fill=warm!5,below=7mm of red.south east,anchor=north east] (b) {\textbf{\color{warm}Local series}\\Prove convergence, then continue on the admissible branch.};
-\node[stage,below=7mm of a.south west,anchor=north west] (ver) {\textbf{\color{ink}3 \quad Reconstruct and test the fields}\\Check positivity, denominators and critical compatibility. Evaluate the original balances and distinguish bounds from sampled residuals.};
-\draw[link] (sym)--(red);
-\foreach \n in {a,b}{
- \draw[link] (red.south -| \n)--(\n.north);
- \draw[link] (\n.south)--(ver.north -| \n);}
-\end{tikzpicture}
-\caption[From Lie reduction to reconstructed flow]{Two routes from a regular reduction to water and bed profiles. If neither route establishes a solution, the case remains open. Appendix~\ref{app:ml} compares approximations on the verified annular branch.}
+\input{figures/planar/workflow_live.tex}
+\caption[From a model or measurements to a testable claim]{Two ways to enter the investigation. The left route tests a reconstruction against its parent balances. The right route can stop at a predictive relation among observables. Section~\ref{sec:live} joins the routes in a controlled inverse experiment.}
 \label{fig:workflow}
 \end{figure}
 
 \paragraph{Organization.}
-Chapter~\ref{ch:models} introduces Lie point symmetries, proves $(1+1)$D Eulerian--Lagrangian bed reconstruction, classifies parameter entry positions, and derives the real $m\ge1$ rank--nullity theorem and general-flux drift waves. Chapter~\ref{ch:continuation} formulates the idealized $(2+1)$D annular SVE model with explicit physical configuration, integral sediment balance, scale diagnostics, radial invariants, unit-Froude hydraulics, and real-analytic saddle crossings. Chapter~\ref{ch:computation} organizes the solvability tests used here, documents the reproducible Chebyshev/continuation algorithm with three-layer data separation and full Cartesian PDE checks, and summarizes supplementary neural-surrogate comparisons. Chapter~\ref{ch:conclusion} separates proved benchmark results from limitations and future work. Appendices~\ref{app:proofs}--\ref{app:ml} collect prolongation and real-algebra contraction proofs, a structured catalog of all constructed Eulerian/Lagrangian/planar solution families, reproducibility receipts and the 56-tuple dataset manifest, AI assistance disclosure, and supplementary ML and real-flume~\cite{johannot2026} benchmarks.
+Chapter~\ref{ch:models} introduces Lie point symmetries, proves $(1+1)$D Eulerian--Lagrangian bed reconstruction, classifies parameter entry positions, and derives the real $m\ge1$ rank--nullity theorem and general-flux drift waves. Chapter~\ref{ch:continuation} formulates the idealized $(2+1)$D annular SVE model with explicit physical configuration, integral sediment balance, scale diagnostics, radial invariants, unit-Froude hydraulics, and real-analytic saddle crossings. Chapter~\ref{ch:computation} organizes the solvability tests used here, documents the reproducible Chebyshev/continuation algorithm with three-layer data separation and full Cartesian PDE checks, and tests independent time evolution, inverse sensitivity and measured observables. Chapter~\ref{ch:conclusion} separates proved benchmark results from limitations and future work. Appendices~\ref{app:proofs}--\ref{app:ml} collect prolongation and real-algebra contraction proofs, a structured catalog of all constructed Eulerian/Lagrangian/planar solution families, reproducibility receipts and the 56-tuple dataset manifest, AI assistance disclosure, and supplementary ML and real-flume~\cite{johannot2026} benchmarks.
 \FloatBarrier
 
 \chapter{Lie Symmetry Foundations and \texorpdfstring{$(1+1)$D}{(1+1)D} SVE Models}\label{ch:models}
@@ -513,7 +516,7 @@ Why do some physical parameters alter the admitted Lie algebra while others leav
 
 \begin{table}[!ht]\centering\footnotesize
 \renewcommand{\arraystretch}{1.20}
-\begin{tabularx}{\linewidth}{@{}p{.23\linewidth}p{.39\linewidth}X@{}}
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{.23\linewidth}>{\raggedright\arraybackslash}p{.39\linewidth}X@{}}
 \toprule
 Parameter class & SVE examples \& entry position in $\mathscr D_\mu$ & Effect on $\rank\mathscr D_\mu$ and solvability\\\midrule
 \textbf{1. Positive multipliers} & \textbf{$g,\kappa>0$ (1D); $g,K,G>0$ (2D):} enter as positive multipliers on jet blocks & A known nonvanishing factor cannot make a pivot vanish on the positive chart; other factors must be tested.\\
@@ -856,7 +859,7 @@ In practical engineering codes such as USACE \texttt{HEC-RAS} 2D~\cite{hecras201
 
 \begin{table}[!ht]\centering\footnotesize
 \renewcommand{\arraystretch}{1.16}
-\begin{tabularx}{\linewidth}{@{}p{.22\linewidth}p{.36\linewidth}X@{}}
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{.22\linewidth}>{\raggedright\arraybackslash}p{.36\linewidth}X@{}}
 \toprule
 Modeling aspect & Idealized planar $\mathcal E_2$~\eqref{eq:planar} & Realistic engineering SVE (\texttt{HEC-RAS} 2D~\cite{hecras2019}, EPFL flume~\cite{zeng2008})\\\midrule
 Bedload transport law & Power-law Grass closure $K|\mathbf w|^{m-1}\mathbf w$, zero erosion threshold ($|\mathbf w|>0$) & Threshold bedload laws (Meyer-Peter--M\"uller, Wu with critical Shields stress $\tau_c$) or total-load power laws (Engelund--Hansen without an explicit critical threshold)\\
@@ -1540,11 +1543,11 @@ For $\delta\le0$, the saddle condition fails and Theorem~\ref{thm:critical} no l
 
 \section{Conditions for analytical solvability}\label{sec:solver-criteria}
 
-Recall from Figure~\ref{fig:workflow} that verified symbolic first integrals reduce differential order, but establishing closed-form expressions or convergent local series still requires explicit regular or regular-singular solvability criteria. Table~\ref{tab:solution-conditions} lists the tests used for our $(1+1)$D and $(2+1)$D reduced SVE equations. These cases are not an exhaustive classification.
+Verified symbolic first integrals reduce differential order, but establishing closed-form expressions or convergent local series still requires explicit regular or regular-singular solvability criteria. Table~\ref{tab:solution-conditions} lists the tests used for our $(1+1)$D and $(2+1)$D reduced SVE equations. These cases are not an exhaustive classification.
 
 \begin{table}[!ht]\centering\small
 \renewcommand{\arraystretch}{1.14}
-\begin{tabularx}{\linewidth}{@{}p{.49\linewidth}X@{}}
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{.49\linewidth}X@{}}
 \toprule
 Mathematical condition on reduced ODE & Resulting solution regime\\\midrule
 First integral with $Q'(U_0)\ne0$ & Local $C^2$ inverse for $Q\in C^2$; explicit if the inverse is known (e.g. power-law drift~\eqref{eq:global-drift})\\
@@ -1779,7 +1782,7 @@ Table~\ref{tab:three-layers} separates physical flume measurements, cross-checke
 
 \begin{table}[!ht]\centering\footnotesize
 \renewcommand{\arraystretch}{1.14}
-\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{.26\linewidth}p{.29\linewidth}X@{}}
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{.26\linewidth}>{\raggedright\arraybackslash}p{.29\linewidth}X@{}}
 \toprule
 Data layer & Source in this thesis & Scope of justified conclusion\\\midrule
 1. Real flume/field datasets & Literature closures and measured flume tests (Sec.~\ref{sec:future-work}) & Physical motivation and held-out tests of outlet-mass and bed-map prediction; not a $(2+1)$D PDE calibration.\\
@@ -1829,6 +1832,302 @@ Appendix~\ref{app:ml} documents two reproducible CPU studies comparing the cross
 \end{enumerate}
 \FloatBarrier
 
+
+\clearpage
+\section{Independent evolution and inverse tests}\label{sec:live}
+
+The annular calculation above leaves radius as its independent variable.
+To test a reconstruction in \emph{physical time}, we need a different
+subgroup. We first determine which transformations survive a change of
+sediment law. This prevents a symmetry of the cubic example from becoming
+an assumption about every experiment.
+
+\subsection{Which transformations are shared?}
+
+Keep the water balances in~\eqref{eq:planar}. Let the sediment flux be any
+autonomous $C^2$ vector function of depth, horizontal velocity and bed gradient
+on a wet, moving chart. Require covariance under a common rotation of the
+vector arguments and the output. There is no dependence on the absolute bed
+datum. Consider affine point fields in Cartesian coordinates, with coefficients
+independent of the chosen law and of the physical parameters.
+
+\begin{proposition}[Shared interior action]\label{prop:shared-live}
+This class has a five-dimensional common affine kernel, generated by
+translations in $t,x,y,B$ and simultaneous rotation of position and velocity.
+On restricting to fluxes of weight three under the dilation
+\[
+ D=x\partial_x+y\partial_y+2h\partial_h+
+ u\partial_u+v\partial_v+2B\partial_B ,
+\]
+the common affine kernel gains exactly $D$. Here the weights of $h$,
+$\mathbf w$ and $\nabla B$ are two, one and one, respectively.
+\end{proposition}
+\begin{proof}
+Translations follow from autonomy and datum independence. Rotation commutes
+with divergence when the flux transforms as a vector. Under $D$, time has
+weight zero and spatial differentiation lowers weight by one, so both terms
+in the bed balance have weight two. Both water balances also transform
+homogeneously. For necessity, the unrestricted flux family contains the
+$m=1$ and $m=3$ instances of~\eqref{eq:planar}. Stacking their exact
+on-shell constraints has rank $51$ in $56$ affine coefficients
+(Appendix~\ref{app:followup-proof}). The restricted family contains the
+cubic instance, whose constraints alone have rank $50$. The exhibited
+independent generators attain both upper bounds.
+\end{proof}
+
+\paragraph{A symbolic test of the search class.}
+The software rejects jets and unevaluated derivatives in point fields before
+constructing an orbit. Prolongation introduces the derivatives needed to test
+tangency. For the one-dimensional bed equation, splitting the freely variable
+first and second partials of a $C^2$ flux gives shared affine dimensions
+$4,4,3$ for $Q(u),Q(h,u),Q(h,u,B)$, respectively. Dependence on the bed
+datum removes its translation. These computations supplement the smooth
+point arguments for the individual models. They do not classify arbitrary
+differential or nonlocal symmetries.
+
+\clearpage
+\subsection{Two regular initial-value problems}\label{sec:regular-live}
+
+\paragraph{Retaining time.}
+In the cubic member of~\eqref{eq:planar}, rotation and $D$ commute.
+Their base action has rank two at $r>0$ and is transverse to
+$r=1,\theta=0$. On the polar chart, the degree-one determining matrix
+has rank $52$ in $56$ coefficients. The calculation selects the two fields
+by their base actions and zero shift of the bed datum.
+It checks on-shell tangency and the invariant-surface equations, constructs
+the orbit by exponentiating the fields and verifies an invertible factor
+between the pulled-back PDE and the section equations. The section retains
+four first-order equations in $t$. A numerical linear solve at each stage
+evaluates their principal system. The same dilation fails the full bed
+balance at $m=1$ and $m=5$.
+
+\paragraph{Retaining radius.}
+Rotation and $T_c$ instead give the transverse section $t=\theta=0$.
+We keep all four balances before the first integrals in~\eqref{eq:radial-integrals}
+are used. The bed slope is a fifth state because the bed equation is
+second order. With $r,h,G,|\mathbf w|>0$, the principal matrix is invertible
+when $V\ne0$ and $gh-V^2\ne0$. The two water rows in depth and radial
+velocity supply the hydraulic factor, the angular row supplies $V$ and
+the bed row supplies the nonzero diffusion factor. Both numerical vector
+fields are smooth on their regular charts. Local existence, uniqueness
+and continuous dependence follow by the usual ODE theorem~\cite{teschl2012}.
+
+\begin{theorem}[Local Cauchy problem on a scale-periodic chart]\label{thm:wet-live}
+Let $m=3$, $g,K,G>0$ and $f\ge0$ be fixed. Use the dilation to identify
+adjacent strips in $\log r$ and the usual $2\pi$ angular periodicity.
+Suppose the normalized data are in $H^k$ on this two-dimensional torus,
+$k\ge4$ an integer, with normalized depth and speed bounded below by positive
+constants. Then on some common short time interval the normalized fields
+exist uniquely in $C_tH^k$ and depend continuously on the data there.
+The bed also belongs to $L^2_tH^{k+1}$. A strict initial subcritical
+margin persists on a possibly shorter interval.
+\end{theorem}
+
+Appendix~\ref{app:wet-live} gives the energy argument, including the two
+water matrices and the diffusion term checked by symbolic differentiation.
+Scale periodicity allows variation in both spatial coordinates. Continuous
+rotation and dilation invariance impose the stronger restriction used for
+the time quotient. The theorem supplies no uniform duration for the
+experiments below and no boundary prescription at a wall, inlet or outlet.
+
+\paragraph{Noncritical screen.}
+We require $h>10^{-7}$, $|\mathbf w|^2>10^{-10}$ and
+$1-|\mathbf w|^2/(gh)>0.04$. This speed test also keeps $gh-V^2$ positive.
+The radial solver checks $|V|>10^{-6}$. A principal condition number above
+$10^9$ stops either integration. These are pointwise numerical safeguards,
+not interval enclosures between evaluations.
+
+
+\clearpage
+\subsection{Testing the two time evolutions}\label{sec:live-refinement}
+
+A Latin hypercube with seed $\LiveSeed$ supplies $\LiveCount$ initial-value problems.
+All quantities are dimensionless. We draw $g,K,G,f$ in
+$[0.8,1.2]$, $[0.32,0.78]$, $[0.08,0.16]$, $[0,0.45]$, respectively.
+At the section, depth, radial velocity, angular velocity and bed elevation lie in
+$[0.58,1]$, $[0.12,0.26]$, $[0.14,0.29]$, $[-0.15,0.13]$.
+The radial test adds $m\in[1.5,3.5]$, $|c|\le0.06$ and initial bed slope
+of magnitude at most $0.2$. It advances from $r=1$ to $1.04$.
+
+The time comparison uses $m=3$ throughout. The group action supplies the
+same initial data to both paths. One integrates the quotient with DOP853
+and lifts its state. The other advances water mass, both momentum components
+and bed elevation on a two-dimensional polar grid. We use limited linear
+reconstruction, local Lax--Friedrichs dissipation, centered bed gradients
+and a three-stage strong-stability-preserving Runge--Kutta step.
+A tile of width $0.9$ in $\log r$ exchanges fluxes with its scaled neighbours.
+It never reads a later quotient state. The largest one-step water or bed
+budget discrepancy, including net radial influx, was $\LiveBudget$.
+
+\begin{figure}[!ht]\centering
+\input{figures/planar/refinement_live.tex}
+\caption[Independent refinement checks]{Three diagnostics on separate scales.
+The first compares the four primitive fields at $t=0.32$ using an area-weighted
+RMS on $8^2,16^2,32^2$ cells. The second takes the largest Cartesian balance
+defect at eight off-grid points per draw with centered space and time increments
+$0.01,0.005,0.0025$. The third compares the final quotient state from $4,8,16$
+classical RK4 steps with DOP853 in Euclidean norm. Each line connects medians.}
+\label{fig:live-refine}
+\end{figure}
+
+All $\LiveCount$ field discrepancies decreased at both refinements, from a
+median $\LiveCoarse$ to $\LiveFine$. The median last-pair order was
+$\LiveFineOrder$. The minimum monitored finite-volume margin was
+$\LiveMinGap$. These are sampled results on short, smooth trajectories.
+The comparison gives no accuracy guarantee near a hydraulic crossing.
+
+\clearpage
+\subsection{Stability checks and the inverse experiment}\label{sec:live-inverse}
+
+\paragraph{What changes when the data change?}
+DOP853 and Radau were run independently on both quotients. Over $17$
+output locations per draw their largest absolute differences were
+$\LiveTimeDiscrepancy$ in time and $\LiveRadialDiscrepancy$ in radius.
+The radial principal matrix had a sampled minimum singular value of approximately
+$\LiveRadialSingular$. Radial water flux varied by at most $\LiveRadialDrift$.
+A random initial perturbation of norm $10^{-6}$ gave maximum sampled
+amplifications $\LiveTimeGain$ and $\LiveRadiusGain$, respectively.
+
+As a negative control we perturbed only the finite-volume data, removing
+the angular mean of each noise field. On the first eight draws, halving
+the perturbation from RMS $10^{-5}$ gave median response ratio
+$\LivePerturbRatio$. Angular variation persisted outside the invariant
+class. On this fixed $20\times32$ grid, successive halvings of the Courant
+factor from $0.34$ gave median ratio $\LiveStepRatio$ between successive
+time-step differences. Neither solver agreement nor a perturbation ratio
+proves uniqueness. Theorem~\ref{thm:wet-live} addresses that question locally.
+
+\paragraph{Can a small forecast error identify the law?}
+For $\LiveInverseCount$ new draws with the same design bounds we use a
+$33\times12$ finite-volume grid to generate a gauge at $r=1$. Its full
+initial state and $g$ are known. We estimate $(K,G,f)$ with the time
+quotient alone, using six observations spaced by $0.04$ up to $t=0.24$.
+The two later times are withheld. Each instrument is tested without noise
+and with independent Gaussian errors of standard deviation $0.001$ in its
+observed components. We start at the box centre, require successful solver
+termination and replay the unpenalized residual before scoring a fit.
+
+\begin{table}[!ht]\centering\small
+\caption[Parameter and prediction errors on withheld times]{Median parameter
+RMS after scaling by box widths, future four-field RMS, and smallest
+singular value of the width-scaled residual Jacobian. The last column counts
+fits on a parameter bound among $\LiveInverseCount$ accepted fits per row.}
+\label{tab:live-inverse}
+\renewcommand{\arraystretch}{1.2}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrr@{}}
+\toprule
+Instrument & Noise & Parameter & Future & Sensitivity & At bound\\
+\midrule
+\LiveInverseRows
+\bottomrule
+\end{tabular*}
+\end{table}
+
+The Jacobian had numerical rank three in every fit, yet the weakest
+direction was much less visible through radial flux. Noise often pushed
+an estimate to the edge of the box while the state forecast remained
+accurate. The rank check is local to this gauge protocol and known family.
+It cannot determine the form of an unknown constitutive law.
+
+\clearpage
+\subsection{A transport law invisible on the orbit}\label{sec:transverse-live}
+
+Even complete measurements of all four fields on the two invariant
+families leave a constitutive ambiguity. It comes from the geometry of
+the orbit and persists at zero measurement error.
+
+\begin{proposition}[Indistinguishable radial balances]\label{prop:invisible-live}
+In the homogeneous class of Proposition~\ref{prop:shared-live}, let $J$ be
+a positive quarter-turn and let $p$ denote the bed-gradient argument of
+the flux. Adding $\chi hJp$ with constant $\chi$ preserves the common
+point actions. In particular, it leaves the cubic time system and the
+annular radial reduction unchanged.
+For two different coefficients the parent bed balances differ on an
+open set of jets.
+\end{proposition}
+\begin{proof}
+The added flux has weight three and commutes with proper rotations.
+The mixed derivatives of $B$ cancel in its divergence. The coefficient
+of $\chi$ that remains is $h_yB_x-h_xB_y$. This determinant is nonzero
+when the two gradients are independent. On a rotation-invariant graph
+away from the origin both gradients are radial. Hence the entire term
+drops out of the balances before either ODE is solved.
+\end{proof}
+
+\paragraph{An independent test away from the orbit.}
+For the first $\LiveContrastPairs$ draws we advance two finite-volume models
+with $\chi=0$ and $\chi=\LiveContrastStrength$ at common time steps. On each
+face we multiply the mean depth by a signed bed increment along the face.
+The endpoints use the four adjacent cells. We compare identical initial
+data within each pair, first with rotation symmetry and then after adding
+random angular modes $1$--$3$ to the bed with RMS $\LiveContrastWave$ times
+local depth. The phases are shared across grid levels.
+
+\begin{figure}[!ht]\centering
+\input{figures/planar/contrast_live.tex}
+\caption[Separating transport laws by perturbing the bed]{The area-weighted
+bed difference at $t=\LiveContrastTime$ is zero for symmetric data.
+At left, arrows represent depth (teal) and bed (ochre) gradients.
+At right, open circles give the symmetric control. Bars span the sample
+after perturbation and filled dots give medians.}
+\label{fig:live-contrast}
+\end{figure}
+
+On the finest grid the perturbed differences range from
+$\LiveContrastMin$ to $\LiveContrastMax$. A useful observation design
+therefore samples sites with nonparallel depth and bed gradients.
+This condition exposes the additional term. It gives no guarantee that
+other unknown terms can be separated.
+
+\clearpage
+\subsection{What can the instruments resolve?}\label{sec:observed-live}
+
+We first test which point directions the sensors miss. On measured
+channels we fit ridge regression with up to $64$ Gaussian features
+centred on training examples. Hourly mass instead uses nonnegative
+least squares on integrated features. All scaling and fitting are
+repeated inside each training fold.
+
+\paragraph{Gravel-bed flume.}
+The corrected QM4ZOO join~\cite{johannot2026} pairs $24$ runs with
+$\LiveMeterSamples$ active inlet readings. Only $\LiveDistinct$ distinct
+clip-mean discharges occur. Grouping identical values gives a lower bound
+$\LiveFloor$ on in-sample log-RMSE for \emph{any} single-valued map of that
+mean alone. Even a local water-flux vector would miss the point direction
+$h\partial_h-u\partial_u-v\partial_v$. Its prolongation leaves the flux
+unchanged but varies the storage term in continuity, which need not vanish
+on shell. Thus the observation kernel supplies no new PDE generator.
+
+\begin{figure}[!ht]\centering
+\input{figures/planar/observations_live.tex}
+\caption[Held-out errors for three experimental sources]{Each row compares
+like observations. A mark to the left of one means lower error than the
+control. From top to bottom the controls are linear log-discharge regression,
+the training mean for each nominal hour, bed persistence and nearest-neighbour
+prediction for both fishway channels. The last two rows use native file units.
+Control and test columns give RMSE. The bed row averages per-map RMSE.}
+\label{fig:live-measures}
+\end{figure}
+
+Holding out each upstream configuration, we predict log mass from metered
+flow and feed activity. For the $\LiveBinRuns$ screened runs with complete
+hour labels we also estimate a nonnegative outlet rate by matching integrals
+over four equal fractions of active readings. Shifting the three internal
+cuts by $\pm2\%$ of active duration raised the worst bin error to
+$\LiveShiftError$ kg. These nominal hours do not establish clock alignment.
+
+\paragraph{Spatial observations.}
+For Kinect~\cite{segovia2025data}, we held out each geometry family across
+six cases. We used prior bed increments, cumulative change, event number and
+centred offset and water levels. The $11$ usable maps contain $\LiveSites$
+site records. The missing prior water frame excludes the last O4 transition.
+The A~Coru\~na fishway~\cite{soage2025} has $\LiveDepthSites$ depth and
+$\LiveVelocitySites$ velocity sites with no match within $10^{-6}$ horizontal
+coordinate units. We held out five contiguous strips per channel. An
+additional rotation--dilation restriction gave velocity component RMSE
+$\LiveOrbitError$. Point velocities cannot be presumed depth averages.
+None of these tests identifies a unique spatial transport PDE.
+
 \chapter{Conclusion, Limitations, and Future Work}\label{ch:conclusion}
 
 The transport exponent changes the symmetry algebra at isolated values. The orbit rank then determines how many independent variables remain after reduction. At a hydraulic control, the reduced equation alone does not select a unique crossing. The saddle analysis gives two analytic branches, so the choice of data matters even for a smooth local solution.
@@ -1848,7 +2147,8 @@ The transport exponent changes the symmetry algebra at isolated values. The orbi
  \item \emph{Numerical continuation and reference consistency:} All $\NumTotalTuples$ sampled anchored $\ell_+$ continuations reached $r=0.85$ and $r=2.0$ without a reported event on those windows. Inward probes recorded $\NumAuditSonicMonitorCount$ near-sonic thresholds. Table~\ref{tab:ref-consistency} reports sampled reference consistency and refinement, and Figure~\ref{fig:recon-conservation} reports a showcase Cartesian residual audit. None is a continuous error or existence enclosure.
  \item \emph{Forward Chebyshev vs.\ \texttt{LNN-PINN}:} Chebyshev has smaller median sampled discrepancies to DOP853 on the held-out grids ($\NumChebDiffMed$ vs.\ $\NumLNNHMed$ in depth); no exact-profile accuracy ratio is inferred.
  \item \emph{Synthetic inverse estimation and equivariance:} Appendix~\ref{sec:backward-exp} distinguishes historical fitted-gauge scores from observation-only fits scored at withheld midpoints; neither identifies a PDE outside the prescribed model. Radial coordinates preserve $SO(2)$ invariance to $\NumEqQuotMax$ vs.\ $\NumEqCartMax$ in the sampled comparison.
- \item \emph{Benchmark status vs.\ real flumes:} This dissertation delivers \emph{physically specified, conditionally proved, computationally checkable benchmark families} (Appendix~\ref{app:catalog}). The measured-data follow-up tests conditional outlet and bed-map prediction, not a $(2+1)$D PDE calibration (Section~\ref{sec:future-work}).
+ \item \emph{Independent time evolution.} On the wet cubic chart the two solvers agree more closely at each mesh refinement in all $\LiveCount$ sampled trials. The local result in Theorem~\ref{thm:wet-live} applies to regular scale-periodic data. The samples give no uniform lower bound on the existence time.
+ \item \emph{What the measurements support.} Run-level outlet totals, successive bed maps and spatial surveys allow different tests (Section~\ref{sec:live}). The grouped comparisons favour different estimators by channel. None supplies enough local information to select a unique sediment law.
 \end{itemize}
 
 \section{Limitations}\label{sec:limitations}
@@ -1856,7 +2156,7 @@ The transport exponent changes the symmetry algebra at isolated values. The orbi
 \begin{enumerate}
  \item \emph{Physical idealizations:} $\mathcal E_1$ and $\mathcal E_2$ pair frictionless hydrostatic flow with empirical bedload closures as a one-way structural idealization without Manning/Ch\'ezy drag, critical Shields thresholds, suspended load, or shocks (Table~\ref{tab:realistic-comparison}); validity requires small aspect ratios ($\varepsilon_{\rm sh},s_{\rm bed}\ll1$, Section~\ref{sec:phys-config}), finite sediment thickness, and open annular throughflow rather than impermeable riverbanks.
  \item \emph{Chart and parameter scope:} Classifications hold on smooth positive charts ($h,u,\phi_t,\phi_s,|\mathbf w|>0$) and rational-affine powers; piecewise threshold closures ($(u^2-u_c^2)_+^{3/2}$) fall outside polynomial $m$-stratification. Unrestricted smooth point-symmetry classification holds for all three $(1+1)$D systems $\mathcal E_1,\mathcal E_L,\mathcal E_P$ (Appendix~\ref{app:classproof}); we do not claim it for $(2+1)$D $\mathcal E_2$. The follow-up resolves parts of the local $\delta\le0$ analysis, but general continuation and full IBVPs remain open, as does $\mathcal E_P$--$\mathcal E_L$ continuation.
- \item \emph{Synthetic data and ML role:} Appendix~\ref{sec:backward-exp} shows that profile and parameter errors need not respond alike to synthetic noise. The benchmark does not identify a ridge or test structural identifiability. The measured-data follow-up in Section~\ref{sec:future-work} does not establish a systematic nonlinear gain or a spatially resolved PDE calibration.
+ \item \emph{Identifiability.} The historical noisy fits in Appendix~\ref{sec:backward-exp} separate profile and parameter error. Even with known gravity and initial data, full local sensitivity rank in Section~\ref{sec:live-inverse} permits large parameter errors. Proposition~\ref{prop:invisible-live} exhibits two distinct parent laws with identical rotation quotients.
 \end{enumerate}
 
 \section{Follow-up results and remaining tests}\label{sec:future-work}
@@ -1884,7 +2184,7 @@ traces are not sonic. An exact trace pair continued on each side gives a local
 water-entropy-admissible jump, without selecting the jump radius from boundary
 data or proving a vanishing-viscosity limit (\code{critical.py}).
 
-\paragraph{A separate wet bounded model.}
+\paragraph{Earlier bounded-domain experiment.}
 A single-grain Shields-type threshold, quadratic drag, and impermeable water
 and sediment walls were tested in a rectangular finite-volume prototype.
 Hydrostatic reconstruction preserves a stepped-bed lake at rest to roundoff.
@@ -1895,7 +2195,7 @@ and drying. A matched external finite-volume/DG comparison still requires
 common closure, geometry, data, and observables; the published one-dimensional
 configurations in~\cite{burger2025,ersing2026} were not replayed here.
 
-\paragraph{Prediction from measured data.}
+\paragraph{Earlier prediction tests.}
 The corrected $\NumAuditFlumeRuns$-run QM4ZOO join gives held-out upstream-configuration
 log-RMSE $\NumAuditFlumePowerLogRMSE$ for a power law and $\NumAuditFlumeHybridLogRMSE$ for a discharge-threshold hybrid.
 On $\NumAuditFlumeSieveRuns$ runs with sieve data the discharge-dependent composition learner does
@@ -1914,7 +2214,7 @@ a validated surface-to-depth velocity observation operator, and matched
 boundary forcing in held-out discharges.
 
 \paragraph{Shared symmetries and linear stability.}
-The two templates share an exact five-dimensional \emph{interior} affine
+The power-law and Shields templates share a five-dimensional \emph{interior} affine
 kernel: translations in $t,x,y,B$, and planar rotation. This is the class of
 parameter-independent affine generators shared across the exponent family,
 not a fixed-tuple or unrestricted Lie classification. The cubic dilation
@@ -1930,6 +2230,7 @@ the critical annular profiles or the active Shields closure. Appendix~\ref{app:f
 I thank my supervisor, Dr.\ Puneet Rana, for his guidance and critical review, and the College of Science, Mathematics and Technology at Wenzhou-Kean University for supporting the Mathematical Sciences program. I also acknowledge the AI tools used in this work, as described in Appendix~\ref{app:ai}.
 
 \begin{thebibliography}{99}
+\raggedright
 \addcontentsline{toc}{chapter}{References}
 
 \bibitem[Paliathanasis(2022)]{sve2022}
@@ -2042,6 +2343,15 @@ Segovia-Burillo, Mart\'inez-Aranda, Morales-Hern\'andez, Fern\'andez-Pato, and
 Garc\'ia-Navarro. Experimental characterization of bed evolution and water
 surface elevation by consecutive dambreaks using Kinect device [dataset].
 Zenodo, version 2, 2025. \doi{10.5281/zenodo.17777387}.
+
+\bibitem[Ifrim and Tataru(2020)]{ifrim2020}
+Mihaela Ifrim and Daniel Tataru. Local well-posedness for quasilinear problems: a primer. \href{https://arxiv.org/abs/2008.05684}{arXiv:2008.05684}, 2020.
+
+\bibitem[Adogbo and Danchin(2024)]{adogbo2024}
+Jean-Paul Adogbo and Rapha\"el Danchin. Local well-posedness in the critical regularity setting for hyperbolic systems with partial diffusion. \href{https://arxiv.org/abs/2409.04791v3}{arXiv:2409.04791v3}, 2024.
+
+\bibitem[Soage Quint\'ans(2025)]{soage2025}
+Manuel Andr\'es Soage Quint\'ans. Experimental velocity and depth data for validation of turbulent shallow water flow models. Universidade da Coru\~na, Zenodo, version 1, 2025. \doi{10.5281/zenodo.16787119}. Fishway measurements supplied with the validation study of Fe, Soage, Fern\'andez-Fidalgo and Cueto-Felgueroso.
 
 \end{thebibliography}
 
@@ -2206,13 +2516,119 @@ In the transversely advected frame the transverse amplitude $v_\perp$ is constan
 \]
 Since $PA=A^\top P$ and $PE=EP$, the homogeneous evolution is contractive in $\|\cdot\|_P$ for $t\ge0$. A constant particular solution is $(-q,0,q)v_\perp$ with $q=\chi/(a+i\kappa_{\rm F}D)$; use $q=0$ if $a=0$. Indeed $L(-q,0,q)^\top=i\kappa_{\rm F}\chi e_3$. The bound $|q|\le K(m-1)s_0^{m-2}$ follows by cancelling $|a|$ when nonzero. Subtract this solution and apply the homogeneous estimate. Since $b$ has positive, direction-uniform lower and upper bounds, the resulting amplitude bound is uniform in wave number, direction and forward time. The zero mode is constant. Plancherel gives the claimed linear $L^2$ bound, not decay of the transverse mode or boundary or nonlinear stability.
 
+
+\clearpage
+\section{Local well-posedness on the dilation chart}\label{app:wet-live}
+
+We prove Theorem~\ref{thm:wet-live}. For background on energy estimates,
+regularization and partial diffusion see~\cite{ifrim2020,adogbo2024}.
+The calculation below treats the periodic chart directly. In particular,
+a linear estimate about a flat bed would not suffice here.
+
+\paragraph{A change of coordinates for arbitrary fields.}
+Write $\xi=\log r$ and put $z=(\xi,\theta)$. Identify $\xi$ modulo the
+strip width after transporting the state by $D$. The normalized variables
+\[
+ \sigma=2\sqrt{gh}/r,\qquad a=(V,W)/r,\qquad b=B/r^2,\qquad
+ U=(\sigma,a),\qquad Y=(U,b)
+\]
+are periodic in $z$. They retain both spatial arguments. All spatial
+derivatives in this proof refer to $z$.
+For $m=3$, substituting the coordinate change into~\eqref{eq:planar}
+gives a water block with principal matrices
+\[
+ A_j(U)=a_j I_3+\frac{\sigma}{2}
+ \begin{pmatrix}0&e_j^{\mathsf T}\\e_j&0_{2\times2}\end{pmatrix},
+ \qquad j=1,2 ,
+\]
+where $e_j$ is the $j$th coordinate vector in the plane. The remaining
+first-order term on the left is $(0,g\nabla b)$ and all other water terms
+are smooth functions of $Y$. The matrices are symmetric. Write $d=G|a|^2$
+and $F=|a|^2(Ka-2Gb e_1)$. In the bed equation the divergence on the
+right acts on $d\nabla b-F$, with additional term
+$4(d\,\partial_\xi b-F_1)$. The factor four comes from differentiating
+the weighted radial flux, including the polar area factor.
+The script \code{evolution/regularity.py} verifies the principal blocks
+and this entire bed identity from the polar equations.
+
+\paragraph{A priori control.}
+Work up to the first exit from a fixed open neighbourhood of the initial
+data with $\|Y\|_{H^k}<R$, $\sigma>c_0>0$ and $d>\nu>0$.
+For a multi-index $\alpha$ of order at most $k$, pair the differentiated
+water equations with $\partial^\alpha U$. Symmetry and integration by
+parts leave only differentiated coefficients, commutators and sources.
+The top bed derivative in the water equation costs at most
+$\varepsilon\|\nabla b\|_{H^k}^2+C_{\varepsilon,R}\|U\|_{H^k}^2$.
+For the bed equation integrate the divergence by parts once. Its leading
+term controls $\nu\|\nabla b\|_{H^k}^2$. The commutator satisfies
+\[
+ \|[\partial^\alpha,d]\nabla b\|_2
+ \le C_k\bigl(\|\nabla d\|_\infty\|b\|_{H^k}
+            +\|d\|_{H^k}\|\nabla b\|_\infty\bigr).
+\]
+The corresponding first-order commutator has the same estimate with $A_j$
+and $U$ in place of $d$ and $b$. These follow by the product rule and
+Sobolev interpolation. In two dimensions $H^{k-1}$ controls first
+derivatives in $L^\infty$. The divergence term involving $F$ needs only
+$\|F\|_{H^k}$. Young's inequality absorbs the remaining top derivatives.
+
+\clearpage
+\paragraph{Construction and time of existence.}
+With constants depending on the neighbourhood and fixed coefficients,
+the estimates give
+\begin{equation}\label{eq:live-energy}
+ \frac{\dd}{\dd t}\|Y\|_{H^k}^2+\nu\|\nabla b\|_{H^k}^2
+ \le C_R(1+\|Y\|_{H^k}^2).
+\end{equation}
+Fourier projections on the torus commute with the differentiations and
+drop out of the inner products against projected fields. Hence their
+finite-dimensional Cauchy problems satisfy~\eqref{eq:live-energy} uniformly.
+The equations also bound $\partial_tY$ in $L^2_tH^{k-1}$.
+Time increments in $H^{k-1}$ are therefore bounded by $C_R|t-s|^{1/2}$.
+By the strict initial margins, Sobolev embedding and~\eqref{eq:live-energy},
+all sufficiently fine projections stay in the neighbourhood for a common
+positive time $T$. The same argument preserves any strict subcritical
+inequality after reducing $T$. Compact embedding gives a subsequence
+converging in $C([0,T],H^{k-1})$. Strong convergence of the coefficients
+and weak convergence of the bed gradients suffice in the divergence
+formulation. The limit satisfies the equations and the same bounds.
+For smooth data the differentiated estimates at higher orders are linear
+in the higher energy with constants controlled by the $H^k$ bound, so
+smooth approximants exist on this same interval.
+
+\paragraph{Uniqueness and dependence.}
+Write $E_j=\|Y_1-Y_2\|_{H^j}$ for two such solutions.
+The difference estimate one order lower gives
+$\sup_{[0,T]} E_{k-1}\le C_R E_{k-1}(0)$, hence uniqueness.
+Indeed the extra products involve a coefficient difference times
+$\nabla U_2$ or $\nabla b_2$, bounded at this order by $C_R E_{k-1}$.
+The latter product is paired with a bed gradient and absorbed as before.
+At order $k$, placing the highest derivative on the second solution
+instead costs $C_R E_{k-1}\|Y_2\|_{H^{k+1}}$ in the product estimate.
+For smooth solutions integration and Gronwall's inequality then give
+\[
+ \sup_{[0,T]} E_k\le C_R\left[
+ E_k(0)+E_{k-1}(0)\bigl(1+\|Y_2\|_{L^2_tH^{k+1}}\bigr)\right].
+\]
+Apply this inequality to solutions from initial Fourier cutoffs $M>N$,
+using the coarser solution second. Its higher norm is at most $C_R(1+N)$
+by the higher energy estimate. Meanwhile $N E_{k-1}(0)$ is controlled by
+the $H^k$ tail above $N$. Thus the smoothed solutions are Cauchy in
+$C_tH^k$ and have the unique limit constructed above. For a convergent
+sequence of initial data the tails are uniformly small. At fixed cutoff
+the same difference estimate yields continuity. Taking the cutoff to
+infinity proves continuous dependence at order $k$.
+This establishes the theorem on the stated chart. It does not extend
+through degeneracy of the diffusion coefficient or formation of a shock.
+\hfill$\square$
+
 \chapter{Constructed Solution Families and Reconstruction}\label{app:catalog}
 
 Table~\ref{tab:catalog} indexes all six reconstructible solution families constructed across Chapters~\ref{ch:models}--\ref{ch:computation}. Because nonlinear PDEs admit broader initial--boundary regimes beyond invariant manifolds, this catalog documents the \emph{constructed benchmark families} rather than claiming a complete solution set of the full SVE system. Each entry follows the same six-part template: parameters, primitive PDE formula, valid domain, induced boundary/initial trace, verification method, and remaining limits. Note that the audited source scalar model $\mathcal E_P$~\cite{sve2026} is segregated below so its advected-bed expressions never mix with compatible Eulerian SVE solutions.
 
 \begin{table}[!ht]\centering\footnotesize
 \renewcommand{\arraystretch}{1.15}
-\begin{tabularx}{\linewidth}{@{}p{.22\linewidth}p{.10\linewidth}p{.32\linewidth}X@{}}
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{.22\linewidth}>{\raggedright\arraybackslash}p{.10\linewidth}>{\raggedright\arraybackslash}p{.32\linewidth}X@{}}
 \toprule
 Constructed family & Model & Primitive reconstruction & Defining conditions \& domain\\\midrule
 1. General-flux bed drift & $\mathcal E_1$ & $Q(U)=Q(U_0)-\alpha(x{-}x_0)$, $H=C/U$, $Z=E-H-U^2/(2g)$, $B=Z(x)+\alpha t$ & $U_0\in I$, $H_0>0$, $Q'(U_0)\neq0$; open $x$-interval keeping $Q(U_0)-\alpha(x{-}x_0)\in Q(I_0)$\\
@@ -2428,29 +2844,38 @@ Split & Idx & $m$ & $k$ & $\delta$ & $r_{\rm stop}$ & Split & Idx & $m$ & $k$ & 
 \label{tab:sonic-stops}
 \end{table}
 
-The publication build checks the frozen receipt bindings without retraining.
+Use Python 3.12 from the repository root. The publication build checks
+the frozen diagnostics without retraining. The inverse run
+fetches missing public observations. The local viewer recomputes the
+fields in memory.
+{\small
 \begin{verbatim}
-python3 delivery/check_thesis_math_audit.py
-python3 delivery/check_thesis_scalar_resonances.py --repo-m5
-bash delivery/reproduce_all.sh
+python -m pip install -r delivery/requirements-live.txt
+python delivery/reproduce.py audit
+python delivery/reproduce.py coverage
+python delivery/reproduce.py evolution --samples 512
+python delivery/reproduce.py inverse --samples 64
 bash delivery/build_pdfs.sh --compact-only
+python delivery/reproduce.py demo --offline
 \end{verbatim}
+}
 See \code{delivery/VERIFICATION.md} for optional numerical replays; different hosts need not reproduce timings or byte-identical numerical receipts. The supplementary \code{delivery/formal/CompactArithmetic.lean} checks selected rational bounds and the Eulerian row counterexample, not the analytic theorems or global continuations.
 
 \chapter{AI Assistance Disclosure}\label{app:ai}
 
-Table~\ref{tab:ai-disclosure} identifies the steps assisted by generative AI and the corresponding checks. Proofs and exact symbolic replays are distinguished from numerical and empirical observations. Tables based on frozen JSON receipts can be checked with \code{delivery/emit_compact_receipt_macros.py}; hardware timings are not deterministic scientific quantities.
+Table~\ref{tab:ai-disclosure} identifies the steps assisted by generative AI and the corresponding checks. Proofs and exact symbolic replays are distinguished from numerical and empirical observations. The \code{audit} command checks the numerical labels against the archived diagnostics. Wall-clock timings depend on the host.
 
 \begin{table}[!ht]\centering\footnotesize
 \renewcommand{\arraystretch}{1.18}
-\begin{tabularx}{\linewidth}{@{}p{.22\linewidth}p{.17\linewidth}p{.31\linewidth}X@{}}
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{.22\linewidth}>{\raggedright\arraybackslash}p{.17\linewidth}>{\raggedright\arraybackslash}p{.31\linewidth}X@{}}
 \toprule
 Dissertation step & AI tool(s) used & Specific AI contribution & Author verification \& control\\\midrule
 $(1+1)$D Lagrangian compatibility ($\mathcal E_P$ vs.\ $\mathcal E_L$) & ChatGPT; Claude & Organized the cross-differentiation check revealing the omitted advection term $-D_s((\phi_t/\phi_s)\mathcal A)$ & Verified by hand via~\eqref{eq:chain}, Counterexample~\ref{ex:p-neq-m}, and exact \texttt{SymPy} assertions in \code{symbolic_sve2026.py}\\
 $(2+1)$D model declaration, potential lift, $\det\mathbf J_*$ & ChatGPT & Assisted in formulating $\mathcal E_2$, checking potential equivalence~\eqref{eq:potential-pde}, and deriving $\det\mathbf J_*$~\eqref{eq:bend-det} & Re-derived by hand; all $42$ symbolic identities independently verified in \code{verify_planar.py}\\
 Cubic Laurent tail bound~\eqref{eq:laurent-bound} & Claude Opus~5.5 & Suggested a contraction and tail estimate; the archived suggestion used a sup-norm ball & The analytic proof uses the weighted coefficient norm $\|v\|_{1/4}\le1/4$; rational bounds checked separately\\
 \texttt{SymPy} Lie reducer, numerical \& ML scripts & Claude Opus~5.5; Gemini; Grok & Implemented \code{delivery/lie_reduce/} and \code{planar_ode_experiments.py} (consolidating figure macro export and backward discovery); Grok independently audited Python code & Author specified scope, verified all symbolic assertions, inspected fair baseline scaling, and re-ran deterministic CPU receipts\\
-Prose and vector figures & Gemini, Claude, OpenAI Codex & Edited exposition and revised TikZ diagrams and the flume comparison & Numerical labels and plotted values checked against archived results. Final editorial review remains with the author.\\ \bottomrule
+Time evolution and data validation & OpenAI Codex & Implemented both numerical paths and holdouts. Drafted the energy estimate and the transverse flux test. & Symbolic block checks and repeatable tests accompany the argument. The proof requires author review.\\
+Prose and vector figures & Gemini, Claude, OpenAI Codex & Edited the exposition, TikZ diagrams and comparisons of measured data. & Numerical labels and plotted values checked against archived results. Final editorial review remains with the author.\\ \bottomrule
 \end{tabularx}
 \caption[Step-by-step AI assistance disclosure]{Exact attribution of AI assistance across mathematical derivations, software implementation, auditing, and manuscript preparation.}
 \label{tab:ai-disclosure}

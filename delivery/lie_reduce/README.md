@@ -6,6 +6,12 @@
 
 ---
 
+## Search scope for the live calculation
+
+Run `python delivery/reproduce.py coverage` from the repository root. [The coverage check](../evolution/scope.py) reports the affine point class of all six registered systems and the shared actions for arbitrary autonomous $Q(u)$, $Q(h,u)$ and $Q(h,u,B)$. Independent constitutive jets are split **after** prolongation. The point fields and supplied graph sections exclude jet coordinates and unevaluated derivatives. The code rejects nonprojectable or unsupported orbit charts without claiming nonexistence.
+
+The [time and radial calculations](../evolution/quotient.py) call `reduce_nd(..., eliminate=False)` to keep the full implicit system. They verify tangency, orbit rank, chart Jacobian and reconstruction weight before numerical integration. [See the experiment guide](../evolution/README.md).
+
 ## 1. How It Works
 
 1. **Jet-space representation (`jets.py`, `spec.py`)**: Builds $J^k(\mathbb{R}^d, \mathbb{R}^m)$, total derivatives $D_i$, prolonged generator action $\mathrm{pr}^{(k)}X(\Delta)$, and verified principal-derivative shells (`PDESpec.shell_certificate()`).

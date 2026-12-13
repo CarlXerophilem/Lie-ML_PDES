@@ -24,6 +24,13 @@ if ! "$PY" -c 'import sys; assert sys.version_info >= (3, 10)' >/dev/null 2>&1; 
     PY=python
 fi
 "$PY" "$root/delivery/emit_compact_receipt_macros.py" --check
+"$PY" "$root/delivery/check_evolution_report.py"
+
+manuscript="$("$PY" "$root/delivery/manuscript.py")"
+if [[ ! -d "$root/draft/figures/final-delivery" && "$manuscript" != dissertation_wku_compact ]]; then
+    printf 'Submission layout detected. Building the dissertation only.\n'
+    compact_only=true
+fi
 
 if [[ "$compact_only" == false ]]; then
     cd "$root/draft/figures/final-delivery"
@@ -35,13 +42,13 @@ fi
 
 cd "$root/draft"
 for pass in 1 2 3 4; do
-    pdflatex -halt-on-error -interaction=nonstopmode -output-directory="$build/draft" "dissertation_wku_compact.tex" > "$build/draft/dissertation_wku_compact-$pass.txt"
+    pdflatex -halt-on-error -interaction=nonstopmode -output-directory="$build/draft" -jobname=dissertation_wku_compact "$manuscript.tex" > "$build/draft/dissertation_wku_compact-$pass.txt"
 done
-cp "$build/draft/dissertation_wku_compact.pdf" "dissertation_wku_compact.pdf"
+cp "$build/draft/dissertation_wku_compact.pdf" "$manuscript.pdf"
 
 if [[ "$compact_only" == true ]]; then
     cd "$root"
-    sha256sum draft/dissertation_wku_compact.pdf
+    sha256sum "draft/$manuscript.pdf"
     exit 0
 fi
 
@@ -55,4 +62,4 @@ else
 fi
 
 cd "$root"
-sha256sum draft/dissertation_wku_compact.pdf draft/defense_wku_madrid.pdf draft/figures/final-delivery/*.pdf
+sha256sum "draft/$manuscript.pdf" draft/defense_wku_madrid.pdf draft/figures/final-delivery/*.pdf
