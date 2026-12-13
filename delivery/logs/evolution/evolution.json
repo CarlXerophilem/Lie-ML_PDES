@@ -1,0 +1,289 @@
+{
+  "seed": 1308225,
+  "draws": 512,
+  "horizon": 0.32,
+  "rings": [
+    8,
+    16,
+    32
+  ],
+  "rejected": [],
+  "linear_constant_state": {
+    "scope": "linearized E2, f=0, constant h>0 and nonzero velocity on a flat bed, R2 or periodic",
+    "finite_wavenumber_samples": 180,
+    "seed": 7361,
+    "max_nonnegative_real_part": 0.0,
+    "max_observed_norm_over_proved_bound": 0.9936706251409636,
+    "backward_diffusion_control_growth": 36271.89331702068
+  },
+  "time": {
+    "certificate": {
+      "base_orbit_rank": 2,
+      "subalgebra": true,
+      "on_shell": true,
+      "invariant_surface": true,
+      "transverse": true,
+      "invertible_weight": true,
+      "full_pullback": true,
+      "affine_dimension": 4,
+      "determining_rank": 52
+    },
+    "orders": [
+      1,
+      1,
+      1,
+      1
+    ],
+    "accepted": 512,
+    "diagnostics": {
+      "solver_difference": {
+        "min": 7.781220112690335e-12,
+        "median": 5.0965343056930124e-11,
+        "max": 2.483353522819698e-10
+      },
+      "initial_gain": {
+        "min": 0.9999999999504405,
+        "median": 1.337407052109016,
+        "max": 3.197952205721566
+      },
+      "min_gap": {
+        "min": 0.644957391004855,
+        "median": 0.8321432232404776,
+        "max": 0.9297179560937107
+      },
+      "min_principal_singular_value": {
+        "min": 1.0,
+        "median": 1.0,
+        "max": 1.0
+      },
+      "max_principal_condition": {
+        "min": 1.0,
+        "median": 1.0,
+        "max": 1.0
+      },
+      "cartesian_level_1": {
+        "min": 4.911889295489136e-05,
+        "median": 0.00028175604498831275,
+        "max": 0.004081633313246513
+      },
+      "cartesian_level_2": {
+        "min": 1.2278915406227497e-05,
+        "median": 7.042283274028005e-05,
+        "max": 0.0010198727752541714
+      },
+      "cartesian_level_3": {
+        "min": 3.069681939082969e-06,
+        "median": 1.7604702329254707e-05,
+        "max": 0.0002549347351221698
+      },
+      "rk4_4": {
+        "min": 1.9271160187600385e-06,
+        "median": 1.1979361380837942e-05,
+        "max": 0.0001340722264285377
+      },
+      "rk4_8": {
+        "min": 1.1660902996957701e-07,
+        "median": 7.479457158440669e-07,
+        "max": 9.301885445496344e-06
+      },
+      "rk4_16": {
+        "min": 7.152444404465102e-09,
+        "median": 4.635186901410974e-08,
+        "max": 6.081246748593295e-07
+      }
+    }
+  },
+  "radius": {
+    "certificate": {
+      "base_orbit_rank": 2,
+      "subalgebra": true,
+      "on_shell": true,
+      "invariant_surface": true,
+      "transverse": true,
+      "invertible_weight": true,
+      "full_pullback": true
+    },
+    "orders": [
+      1,
+      1,
+      1,
+      2
+    ],
+    "accepted": 512,
+    "diagnostics": {
+      "solver_difference": {
+        "min": 3.128469705515613e-12,
+        "median": 2.6931436247767948e-11,
+        "max": 3.3966829349196814e-10
+      },
+      "initial_gain": {
+        "min": 0.9999999999478931,
+        "median": 1.0184239086150308,
+        "max": 4.6480824999726
+      },
+      "min_gap": {
+        "min": 0.7452756752751541,
+        "median": 0.8920635761775062,
+        "max": 0.9585064719224189
+      },
+      "min_principal_singular_value": {
+        "min": 0.0016098709441567166,
+        "median": 0.014791038483340598,
+        "max": 0.06565761119142181
+      },
+      "max_principal_condition": {
+        "min": 16.830463040697374,
+        "median": 74.93664988878044,
+        "max": 675.1747272961559
+      },
+      "water_flux_drift": {
+        "min": 0.0,
+        "median": 2.498001805406602e-16,
+        "max": 2.133376808544085e-12
+      }
+    }
+  },
+  "volume": {
+    "accepted": 512,
+    "rms": [
+      {
+        "min": 0.0007197891212117172,
+        "median": 0.0019552097072423023,
+        "max": 0.004795867004148173
+      },
+      {
+        "min": 8.136033911744866e-05,
+        "median": 0.00030832003038471574,
+        "max": 0.0007646651408448752
+      },
+      {
+        "min": 8.594965316063227e-06,
+        "median": 5.6041072171021466e-05,
+        "max": 0.00014192883750338857
+      }
+    ],
+    "observed_order": [
+      {
+        "min": 2.429390511799182,
+        "median": 2.6810712192564257,
+        "max": 3.1637656907177845
+      },
+      {
+        "min": 2.210216471375565,
+        "median": 2.4492153320362657,
+        "max": 3.255387137193629
+      }
+    ],
+    "strictly_decreasing": 512,
+    "worst_per_component": [
+      0.0003846460524137285,
+      0.00020291608940115058,
+      2.7145619964141776e-05,
+      3.395557541135963e-05
+    ],
+    "budget_max_abs": 6.938893903907228e-16,
+    "min_gap": 0.6449563470925753
+  },
+  "broken_orbit": {
+    "pde_gain": {
+      "min": 0.5915453484115246,
+      "median": 0.6944069255642773,
+      "max": 0.7852430738861086
+    },
+    "perturbation_ratio": {
+      "min": 1.999997817156099,
+      "median": 2.0000011939491467,
+      "max": 2.0004216619481228
+    },
+    "symmetry_break": {
+      "min": 5.91545348344825e-06,
+      "median": 6.9440692547169674e-06,
+      "max": 7.852430737875212e-06
+    },
+    "timestep_ratio": {
+      "min": 7.839768562005441,
+      "median": 8.15091521761268,
+      "max": 8.489166459321085
+    }
+  },
+  "transverse": {
+    "pairs": 8,
+    "horizon": 0.08,
+    "relative_bed_rms": 0.005,
+    "strength": 0.125,
+    "levels": [
+      {
+        "rings": 12,
+        "sectors": 24,
+        "invariant": {
+          "min": 0.0,
+          "median": 0.0,
+          "max": 0.0
+        },
+        "min_gap": {
+          "min": 0.8527851863146352,
+          "median": 0.8886142235825932,
+          "max": 0.926528857671609
+        },
+        "budget": {
+          "min": 1.457167719820518e-16,
+          "median": 2.1510571102112408e-16,
+          "max": 3.469446951953614e-16
+        },
+        "perturbed": {
+          "min": 6.8946512735596e-05,
+          "median": 0.0001610211284288069,
+          "max": 0.0002889400650345221
+        }
+      },
+      {
+        "rings": 24,
+        "sectors": 48,
+        "invariant": {
+          "min": 0.0,
+          "median": 0.0,
+          "max": 0.0
+        },
+        "min_gap": {
+          "min": 0.8527851863146352,
+          "median": 0.8886142235825932,
+          "max": 0.926528857671609
+        },
+        "budget": {
+          "min": 1.249000902703301e-16,
+          "median": 1.8214596497756474e-16,
+          "max": 2.463307335887066e-16
+        },
+        "perturbed": {
+          "min": 7.200071853309704e-05,
+          "median": 0.00017399812992147844,
+          "max": 0.00031404553657680235
+        }
+      },
+      {
+        "rings": 48,
+        "sectors": 96,
+        "invariant": {
+          "min": 0.0,
+          "median": 0.0,
+          "max": 0.0
+        },
+        "min_gap": {
+          "min": 0.8527851863146352,
+          "median": 0.8886142235825932,
+          "max": 0.926528857671609
+        },
+        "budget": {
+          "min": 1.0842021724855044e-16,
+          "median": 1.5569143196891844e-16,
+          "max": 2.3592239273284576e-16
+        },
+        "perturbed": {
+          "min": 7.278462837702969e-05,
+          "median": 0.00017707131444621657,
+          "max": 0.00031985023950979497
+        }
+      }
+    ]
+  }
+}

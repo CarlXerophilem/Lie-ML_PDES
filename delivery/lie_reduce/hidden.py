@@ -75,7 +75,29 @@ def normalize_powers(expr, parameter=None, store=None, roots=None, seen=None):
     return numerator, store, roots, seen
 
 
-def determining(spec, parameters=(), degree=1, exponent=None):
+def _split_constitutive_jets(tangent, dependent):
+    """Split arbitrary C2 functions on distinct state arguments, after prolongation.
+
+    Values and the symmetric first and second partials at one state can be varied
+    independently. A function evaluated at different or composite argument lists
+    requires a separate chain rule, so this operation declines those cases.
+    """
+    from sympy.core.function import AppliedUndef
+
+    functions = tangent.atoms(AppliedUndef)
+    if len({f.func for f in functions}) != len(functions) or any(
+        not set(f.args) <= set(dependent) or len(set(f.args)) != len(f.args) for f in functions
+    ):
+        raise ValueError("constitutive splitting requires distinct state arguments")
+    partials = tangent.atoms(sp.Derivative)
+    if any(d.expr not in functions or d.derivative_count > 2 for d in partials):
+        raise ValueError("constitutive splitting requires derivatives of order at most two")
+    atoms = sorted(functions | partials, key=sp.default_sort_key)
+    jets = tuple(sp.Dummy() for _ in atoms)
+    return tangent.xreplace(dict(zip(atoms, jets))), jets
+
+
+def determining(spec, parameters=(), degree=1, exponent=None, *, uniform_flux=False):
     j = spec.jets
     base = j.independent + j.dependent
     monomials = sorted(sp.itermonomials(base, degree), key=sp.default_sort_key)
@@ -89,8 +111,11 @@ def determining(spec, parameters=(), degree=1, exponent=None):
     store, roots, seen, rows, resonant = {}, {}, {}, [], set()
     for action in j.act_on_system(spec.equations, field):
         tangent = sp.expand(action.subs(shell, simultaneous=True))
+        constitutive = ()
+        if uniform_flux:
+            tangent, constitutive = _split_constitutive_jets(tangent, j.dependent)
         numerator, _, _, _ = normalize_powers(tangent, exponent, store, roots, seen)
-        gens = free + base + tuple(store.values()) + tuple(roots.values())
+        gens = free + base + tuple(store.values()) + tuple(roots.values()) + constitutive
         poly = sp.Poly(sp.expand(numerator), *gens)
         rows.extend(poly.coeffs())
         if exponent is not None:

@@ -1,6 +1,7 @@
 """Replay QM4ZOO outlet prediction with measured inlet forcing (DOI 10.57745/QM4ZOO)."""
 
 from concurrent.futures import ThreadPoolExecutor
+from functools import partial
 from hashlib import sha256
 import io
 import json
@@ -28,11 +29,13 @@ def summarize(data):
     )
 
 
-def read(line):
+def read(line, *, offline=False):
     key, uid, digest = line.split()
     path = CACHE / (key + ".txt")
     if path.exists():
         data = path.read_bytes()
+    elif offline:
+        raise FileNotFoundError(f"missing QM4ZOO meter file for {key} in offline mode")
     else:
         with urlopen(API + uid, timeout=60) as response:
             data = response.read(2_000_000)
@@ -74,12 +77,12 @@ def evaluate(runs, measurements, schedule):
     return result
 
 
-def load_measurements(runs):
+def load_measurements(runs, *, offline=False):
     """Match the pinned hydrographs to the corrected 24-run table."""
     CACHE.mkdir(parents=True, exist_ok=True)
     lines = Path(__file__).with_suffix(".sha256").read_text().splitlines()
     with ThreadPoolExecutor(4) as pool:
-        obs = dict(pool.map(read, lines))
+        obs = dict(pool.map(partial(read, offline=offline), lines))
     if len(lines) != len(obs) or set(obs) != {r.key for r in runs}:
         raise ValueError("Expected exactly the corrected flume join")
     return obs

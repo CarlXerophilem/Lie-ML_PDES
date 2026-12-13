@@ -15,9 +15,11 @@ from .identities import require_zero
 from .strata import rank_locus
 
 
-def symmetries(spec, degree=1, exponent=None):
+def symmetries(spec, degree=1, exponent=None, *, uniform_flux=False):
     """Exact polynomial-class point symmetries on the complete JetSpace, preserving all parameters."""
-    matrix, field, constants, _ = _poly_determining(spec, spec.parameters, degree, exponent=exponent)
+    matrix, field, constants, _ = _poly_determining(
+        spec, spec.parameters, degree, exponent=exponent, uniform_flux=uniform_flux
+    )
     dM = DomainMatrix.from_Matrix(matrix)
     dM = dM.convert_to(dM.domain.get_field())
     rank = len(dM.rref()[1])
@@ -35,7 +37,8 @@ def symmetries(spec, degree=1, exponent=None):
     return {
         'full_prolongation_verified': True,
         'symmetry_type': 'point',
-        'scope': f'polynomial point coefficients of degree <= {degree} on principal chart',
+        'scope': f'polynomial point coefficients of degree <= {degree} on principal chart'
+        + (' shared by arbitrary C2 state fluxes' if uniform_flux else ''),
         'degree': degree,
         'preserved_parameters': [str(p) for p in spec.parameters],
         'basis': basis,

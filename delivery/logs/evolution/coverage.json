@@ -1,0 +1,103 @@
+{
+  "search": "total degree at most one in the model's point coordinates, generic parameter stratum",
+  "models": {
+    "E1": {
+      "rank": 26,
+      "dimension": 4,
+      "sufficient": true,
+      "rejected_derivatives": 8
+    },
+    "P": {
+      "rank": 8,
+      "dimension": 4,
+      "sufficient": true,
+      "rejected_derivatives": 11
+    },
+    "M": {
+      "rank": 8,
+      "dimension": 4,
+      "sufficient": true,
+      "rejected_derivatives": 11
+    },
+    "E2_planar": {
+      "rank": 51,
+      "dimension": 5,
+      "sufficient": true,
+      "rejected_derivatives": 38
+    },
+    "E2_polar": {
+      "rank": 53,
+      "dimension": 3,
+      "sufficient": true,
+      "rejected_derivatives": 38
+    },
+    "E_exch": {
+      "rank": 70,
+      "dimension": 2,
+      "sufficient": true,
+      "rejected_derivatives": 47
+    }
+  },
+  "arbitrary_bed": {
+    "Q(u)": {
+      "dimension": 4,
+      "rejected_derivatives": 17
+    },
+    "Q(h,u)": {
+      "dimension": 4,
+      "rejected_derivatives": 17
+    },
+    "Q(h,u,B)": {
+      "dimension": 3,
+      "rejected_derivatives": 17
+    }
+  },
+  "planar_flux": {
+    "shared_dimension": 5,
+    "uniform_upper_rank": 51,
+    "homogeneous_dimension": 6,
+    "condition": "autonomous, bed-datum independent, rotation-covariant planar vector flux",
+    "extra_condition": "dilation requires the indicated weight-three flux action for this lift"
+  },
+  "wet_blocks": {
+    "symmetric_water_matrices": 2,
+    "periodic_coefficients": true,
+    "bed_divergence_identity": true,
+    "diffusion_positive_on_moving_chart": true
+  },
+  "transverse_flux": {
+    "distinct_balances": true,
+    "same_rotation_quotient": true,
+    "rotation_covariant": true,
+    "weight": 3,
+    "zero_quadratic_form": true
+  },
+  "dilation": {
+    "1": "rejected",
+    "3": "verified",
+    "5": "rejected"
+  },
+  "shared_smooth_rows": {
+    "E2_planar": {
+      "rows": 222,
+      "first_jet_slots": 56,
+      "consequences": 29
+    },
+    "E_exch": {
+      "rows": 487,
+      "first_jet_slots": 72,
+      "consequences": 37
+    },
+    "Shields": {
+      "rows": 222,
+      "first_jet_slots": 56,
+      "consequences": 29
+    }
+  },
+  "uniform_scalar_checks": [
+    "E1",
+    "M",
+    "P"
+  ],
+  "limitation": "The polar and Cartesian affine classes differ. No exhaustive classification of closures."
+}

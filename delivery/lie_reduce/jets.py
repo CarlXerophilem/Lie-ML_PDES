@@ -1,4 +1,5 @@
 from itertools import product
+import re
 import sympy as sp
 
 
@@ -19,6 +20,12 @@ class JetSpace:
             for j in self.indices
         }
 
+        # Reserve jet notation even beyond the prolonged order and for symbols
+        # with different assumptions. This includes the h_x aliases in bed.py.
+        names = '|'.join(map(re.escape, map(str, self.dependent)))
+        axes = '|'.join(map(re.escape, map(str, self.independent)))
+        self.jet_name = re.compile(rf'(?:{names})_(?:\d+(?:_\d+)*|(?:{axes})+)')
+
     def jet(self, a, *j):
         return self.jets[a, tuple(j)]
 
@@ -36,15 +43,20 @@ class JetSpace:
             result += derivative * self.jets[a, nxt]
         return sp.expand(result)
 
-    def prolong(self, field):
-        """Prolong one point field once for all equations in a system."""
-        # This recurrence is for point fields. Only the prolongation itself
-        # may introduce derivatives of the dependent variables.
-        jet_vars = set(self.jets.values()).difference(self.dependent)
+    def contains_derivatives(self, field):
+        """Reject dependence on any registered jet, including symbols with altered assumptions."""
         for value in field:
             expr = sp.sympify(value)
-            if expr.free_symbols & jet_vars or expr.has(sp.Derivative):
-                raise ValueError('point generators cannot contain jets or unevaluated derivatives')
+            if expr.has(sp.Derivative) or any(
+                self.jet_name.fullmatch(v.name) for v in expr.atoms(sp.Symbol)
+            ):
+                return True
+        return False
+
+    def prolong(self, field):
+        """Prolong one point field once for all equations in a system."""
+        if self.contains_derivatives(field):
+            raise ValueError('point generators cannot contain jets or unevaluated derivatives')
         n = len(self.independent)
         xi, eta = tuple(field[:n]), tuple(field[n:])
         if len(eta) != len(self.dependent):

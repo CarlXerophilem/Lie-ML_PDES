@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<link rel="icon" href="/logo.svg" type="image/svg+xml">
+<title>Lie 约化与浅水演化 · Yihong Xiao</title>
+<link rel="stylesheet" href="/style.css">
+<script src="/plots.js" defer></script>
+<script src="/main.js" defer></script>
+</head>
+<body>
+<header>
+<div class="mast">
+  <div class="brand"><svg width="38" height="38" viewBox="0 0 40 40" aria-hidden="true">
+  <g stroke="currentColor" stroke-width="2.4" fill="none" transform="rotate(-30 20 20)">
+  <ellipse cx="20" cy="14" rx="17" ry="9"/><path d="M3 19a17 9 0 0 0 34 0M3 24a17 9 0 0 0 34 0"/></g>
+  <circle cx="20" cy="14" r="3.5" fill="#e37b37"/></svg>
+  <div>浅水动力学<span>YIHONG XIAO · LIE SYMMETRIES</span></div></div>
+  <nav aria-label="实验视图">
+    <button data-tab="dual" aria-pressed="true">时间演化</button>
+    <button data-tab="radial" aria-pressed="false">径向延拓</button>
+    <button data-tab="measured" aria-pressed="false">实测检验</button>
+  </nav>
+  <div id="status" role="status"><i></i><span>连接 Python</span></div>
+</div>
+</header>
+<main>
+<div id="error" role="alert" hidden><span></span><button id="retry">重试</button></div>
+<section id="simulation">
+  <div class="intro">
+    <div><p class="overline" id="model">01 / PLANAR SV–EXNER · m = 3</p>
+      <h1 id="title">同一初值，两条演化路径</h1>
+      <p id="subtitle">二维守恒律与 Lie 约化系统独立推进。颜色与高度使用相同标尺，箭头表示水平流向。</p></div>
+    <div class="sampling"><label for="seed">随机种子</label>
+      <input id="seed" type="number" step="1" min="0" max="4294967295" value="1308225">
+      <button id="sample" class="outline"><span aria-hidden="true">⤨</span> 重新采样</button>
+    </div>
+  </div>
+  <article id="dual" class="sheet">
+    <div class="tools">
+      <div class="seg" id="layers" role="group" aria-label="显示变量">
+        <button data-field="0" aria-pressed="true">水深 h</button><button data-field="1">径向速度 V</button>
+        <button data-field="2">切向速度 W</button><button data-field="3">床面 B</button>
+      </div>
+      <div class="choices"><label><input type="checkbox" id="disturb"> 床面扰动</label>
+        <label><input type="checkbox" id="transverse"> 横向通量</label>
+        <select id="projection" aria-label="投影"><option value="iso">立体视图</option><option value="top">俯视图</option></select>
+        <select id="rings" aria-label="径向和角向网格"><option value="12">12 × 24</option><option value="24" selected>24 × 48</option>
+        <option value="36">36 × 72</option><option value="48">48 × 96</option></select>
+      </div>
+    </div>
+    <div class="duo">
+      <figure><figcaption><b>A</b><strong id="parentModel">核方程</strong><span>二维有限体积 · SSPRK3</span></figcaption>
+        <canvas id="balance" aria-label="二维守恒律演化，拖动旋转"></canvas></figure>
+      <figure><figcaption><b>B</b><strong>Lie 约化重建</strong><span>四维时间 ODE · DOP853</span></figcaption>
+        <canvas id="quotient" aria-label="约化解重建，拖动旋转"></canvas></figure>
+    </div>
+    <div class="legend"><span id="low">—</span><div class="scale"></div><span id="high">—</span><small>无量纲 · 拖动旋转视角</small></div>
+  </article>
+  <article id="radial" class="sheet" hidden>
+    <div class="tools"><strong>旋转与时间平移的轨道截面</strong>
+    <span class="inline-key"><i class="dot"></i>DOP853 <i class="dot alt"></i>Radau</span></div>
+    <div id="curves"></div>
+  </article>
+  <div class="player sheet">
+    <button id="play" class="primary">运行</button><button id="reset" title="回到起点" aria-label="回到起点">↺</button>
+    <output id="clock">t = 0.0000</output><input id="position" type="range" min="0" max="120" value="0" aria-label="演化进度">
+    <span id="end">0.32</span>
+    <select id="speed" aria-label="播放速度"><option value=".5">0.5×</option><option value="1" selected>1×</option><option value="2">2×</option></select>
+  </div>
+  <div id="metrics" class="metrics"></div>
+  <section class="details">
+    <div><h2 id="checkTitle">同一半径上的角向均值</h2>
+      <div class="inline-key" id="checkKey"><i class="dot"></i>核方程 <i class="dot alt"></i>约化重建</div>
+      <div id="changeKey" class="inline-key" hidden></div>
+      <canvas id="line" aria-label="径向对比曲线"></canvas>
+    </div>
+    <div><h2>如何读图</h2><p id="contrast" hidden></p><p id="scope"></p><p id="coefficients"></p></div>
+  </section>
+</section>
+<section id="measured" hidden>
+  <div class="intro">
+    <div><p class="overline">03 / OBSERVATIONS · HOLDOUT</p>
+    <h1>实测数据能识别什么</h1><p>按上游配置、几何类型或连续空间区域留出。每一组只评估实际观测到的量。</p></div>
+    <a id="doi" target="_blank" rel="noopener">数据来源 ↗</a>
+  </div>
+  <article class="sheet">
+    <div class="tools">
+      <div class="seg" id="sources" role="group" aria-label="实测来源">
+        <button data-source="outlet" aria-pressed="true">QM4ZOO</button>
+        <button data-source="bed">Kinect 溃坝</button><button data-source="fish">A Coruña 鱼道</button>
+      </div>
+      <select id="sampleIndex" aria-label="实测样本"></select>
+    </div>
+    <div id="observedPlot">
+      <figure id="outletChart"><figcaption>逐时累计出口质量 <span>kg</span></figcaption><canvas id="cumulative" aria-label="逐时实测与预测质量"></canvas></figure>
+      <div id="mapPair" class="duo" hidden>
+        <figure><figcaption><b>A</b><strong>实测</strong><span id="measurement"></span></figcaption><canvas id="observed" aria-label="测点原始观测"></canvas></figure>
+        <figure><figcaption><b>B</b><strong>留出预测</strong><span id="prediction"></span></figcaption><canvas id="forecast" aria-label="留出预测"></canvas></figure>
+      </div>
+      <div class="legend" id="measuredLegend"></div>
+    </div>
+  </article>
+  <div class="metrics" id="scores"></div>
+  <article id="interpretation"><h2>识别边界</h2><p id="limits"></p><p id="dataNote"></p></article>
+</section>
+<footer><span>Saint-Venant–Exner &nbsp; / &nbsp; 局部非临界检验</span><span>本机实时计算 · 解场仅驻留内存 · 关闭页面即释放</span></footer>
+</main>
+</body>
+</html>

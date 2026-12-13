@@ -1,0 +1,288 @@
+{
+  "qm4zoo": {
+    "doi": "10.57745/QM4ZOO",
+    "conflicts": 3,
+    "meter_samples": 335306,
+    "clips": 45,
+    "matched_mass_rows": 95,
+    "distinct_clip_means": 9,
+    "clip_only_log_rmse_floor": 0.4065715835461096,
+    "reported": {
+      "runs": 24,
+      "log_rmse": {
+        "constant": 0.7027058018822825,
+        "meter_linear": 0.5126001915982988,
+        "kernel": 0.5475014820209991
+      },
+      "held_out": {
+        "UC1": {
+          "constant": 0.6619711438100607,
+          "meter_linear": 0.5190976215229646,
+          "kernel": 0.5981096162806725
+        },
+        "UC2": {
+          "constant": 0.7181487429403528,
+          "meter_linear": 0.5588534290708286,
+          "kernel": 0.6650198461099891
+        },
+        "UC3": {
+          "constant": 0.7246391234371813,
+          "meter_linear": 0.4771386902952821,
+          "kernel": 0.4097315790300209
+        }
+      }
+    },
+    "screened": {
+      "runs": 21,
+      "log_rmse": {
+        "constant": 0.6998331861495006,
+        "meter_linear": 0.5354974876274281,
+        "kernel": 0.6125652320458495
+      },
+      "held_out": {
+        "UC1": {
+          "constant": 0.6907860061937586,
+          "meter_linear": 0.6074497105521531,
+          "kernel": 0.724631830533147
+        },
+        "UC2": {
+          "constant": 0.7269848678928054,
+          "meter_linear": 0.5614022339700664,
+          "kernel": 0.6480642839763809
+        },
+        "UC3": {
+          "constant": 0.6876138259606955,
+          "meter_linear": 0.478110675500148,
+          "kernel": 0.5229320307301016
+        }
+      }
+    },
+    "weak_bins": [
+      {
+        "runs": 13,
+        "bins": 52,
+        "offset": 0.0,
+        "kg_bin_rmse": 8.009830726781738,
+        "kg_bin_control": 9.798850884715048,
+        "kg_total_rmse": 28.167575416848333
+      },
+      {
+        "runs": 13,
+        "bins": 52,
+        "offset": -0.02,
+        "kg_bin_rmse": 8.26494537405682,
+        "kg_bin_control": 9.798850884715048,
+        "kg_total_rmse": 28.88421088581309
+      },
+      {
+        "runs": 13,
+        "bins": 52,
+        "offset": 0.02,
+        "kg_bin_rmse": 8.285903494021108,
+        "kg_bin_control": 9.798850884715048,
+        "kg_total_rmse": 29.363196597775577
+      }
+    ],
+    "flux_kernel": {
+      "E1": {
+        "unseen_direction": true,
+        "continuity_rejected": true
+      },
+      "E2_planar": {
+        "unseen_direction": true,
+        "continuity_rejected": true
+      }
+    },
+    "identified_pde": null,
+    "identified_generators": null,
+    "limitation": "No synchronized local depth, depth-averaged vector and bed evolution."
+  },
+  "kinect": {
+    "doi": "10.5281/zenodo.17777387",
+    "manifest_sha256": "0b377ca851ee482af5abc9e46c0e2c18c324436f4e2e643e76fbb26ef53163a7",
+    "maps": 11,
+    "cases": 6,
+    "sites": 26295,
+    "omitted": "O4 event 2 to 3 lacks the prior water frame",
+    "map_mean_rmse_mm": {
+      "persistence": 4.336662593045284,
+      "bed": 4.384904781883356,
+      "prior_surface": 4.174247225194493
+    },
+    "held_out": {
+      "central_pier": {
+        "persistence": 4.90259951544183,
+        "bed": 4.762914163594943,
+        "prior_surface": 4.320465981221121
+      },
+      "rectangular_lateral": {
+        "persistence": 3.7357739658716946,
+        "bed": 3.986950991180639,
+        "prior_surface": 3.953240335491337
+      },
+      "rounded_lateral": {
+        "persistence": 4.383264866081339,
+        "bed": 4.411497327204859,
+        "prior_surface": 4.273964736763197
+      }
+    },
+    "identified_pde": null,
+    "limitation": "No matched velocity. The forecasts advance one event."
+  },
+  "fishway": {
+    "doi": "10.5281/zenodo.16787119",
+    "sha256": "91af48b42b88f440d1d8b361169281c03ca80dc69b515fdc8c1d349f4879cc74",
+    "distance_tolerance": 1e-06,
+    "coincident": 0,
+    "median_separation": 0.05000999900019992,
+    "depth": {
+      "sites": 89,
+      "slabs": 5,
+      "frame_defect": 2.6645352591003757e-15,
+      "component_rmse": {
+        "mean": 0.02412597396931694,
+        "nearest": 0.020308288637038832,
+        "kernel": 0.01785913347919271
+      }
+    },
+    "velocity": {
+      "sites": 101,
+      "slabs": 5,
+      "frame_defect": 4.524158825347513e-14,
+      "component_rmse": {
+        "mean": 0.259705657289689,
+        "nearest": 0.15219287453022234,
+        "kernel": 0.2511746973106684,
+        "orbit_restriction": 0.266496957713467
+      }
+    },
+    "identified_pde": null,
+    "limitation": "Unpaired spatial channels. No depth-average or time record assumed."
+  },
+  "known_family": {
+    "draws": 64,
+    "seed": 1308225,
+    "fit_times": 6,
+    "held_out_times": 2,
+    "known": "initial full gauge and gravity",
+    "summaries": {
+      "full_0": {
+        "accepted": 64,
+        "boundary_fits": 0,
+        "parameter_rms": {
+          "min": 0.0004639378846040026,
+          "median": 0.0018249556575071252,
+          "max": 0.16146507273399321
+        },
+        "future_state_rms": {
+          "min": 3.824974964524852e-06,
+          "median": 1.2887105391860075e-05,
+          "max": 4.925600932659456e-05
+        },
+        "training_rms": {
+          "min": 1.4214590293883885e-06,
+          "median": 4.75296396224091e-06,
+          "max": 1.3460335927633637e-05
+        },
+        "min_scaled_sensitivity": {
+          "min": 8.002934733449997e-06,
+          "median": 0.00032345058492659054,
+          "max": 0.0016944756488983695
+        },
+        "numerical_rank": {
+          "min": 3.0,
+          "median": 3.0,
+          "max": 3.0
+        }
+      },
+      "full_0.001": {
+        "accepted": 64,
+        "boundary_fits": 46,
+        "parameter_rms": {
+          "min": 0.05460372284134073,
+          "median": 0.2828230926530469,
+          "max": 0.6274550297821013
+        },
+        "future_state_rms": {
+          "min": 7.362203094184684e-05,
+          "median": 0.0005431238568940748,
+          "max": 0.003241947536520533
+        },
+        "training_rms": {
+          "min": 0.0006328499488216524,
+          "median": 0.0009180355816710308,
+          "max": 0.0012119838041862927
+        },
+        "min_scaled_sensitivity": {
+          "min": 6.771082034792993e-06,
+          "median": 0.0003235156084931282,
+          "max": 0.0016995735166285017
+        },
+        "numerical_rank": {
+          "min": 3.0,
+          "median": 3.0,
+          "max": 3.0
+        }
+      },
+      "radial_flux_0": {
+        "accepted": 64,
+        "boundary_fits": 0,
+        "parameter_rms": {
+          "min": 0.009215369370407093,
+          "median": 0.04603704738730202,
+          "max": 0.42172553675645824
+        },
+        "future_state_rms": {
+          "min": 1.0290957434062663e-05,
+          "median": 3.341230007110328e-05,
+          "max": 0.00012861048133125722
+        },
+        "training_rms": {
+          "min": 1.3797585889363656e-09,
+          "median": 2.392669377258767e-08,
+          "max": 1.0655261476685962e-06
+        },
+        "min_scaled_sensitivity": {
+          "min": 3.992832925128991e-07,
+          "median": 9.591019872030945e-06,
+          "max": 5.057200870094884e-05
+        },
+        "numerical_rank": {
+          "min": 3.0,
+          "median": 3.0,
+          "max": 3.0
+        }
+      },
+      "radial_flux_0.001": {
+        "accepted": 64,
+        "boundary_fits": 56,
+        "parameter_rms": {
+          "min": 0.12320975847731835,
+          "median": 0.47754222496561205,
+          "max": 0.7471072019015559
+        },
+        "future_state_rms": {
+          "min": 0.0002391351812983046,
+          "median": 0.0009506360105309483,
+          "max": 0.00440634510824366
+        },
+        "training_rms": {
+          "min": 0.00024162425205978585,
+          "median": 0.0007924022606035114,
+          "max": 0.0018480189776683737
+        },
+        "min_scaled_sensitivity": {
+          "min": 6.702905625381455e-07,
+          "median": 9.724337942802455e-06,
+          "max": 5.077125960593082e-05
+        },
+        "numerical_rank": {
+          "min": 3.0,
+          "median": 3.0,
+          "max": 3.0
+        }
+      }
+    },
+    "diagnostics": []
+  }
+}

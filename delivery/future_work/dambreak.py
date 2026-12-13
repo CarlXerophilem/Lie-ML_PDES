@@ -93,6 +93,10 @@ def load(cache, surface=False):
                     continue
                 candidate &= np.isfinite(surface_maps[j])
             keep = candidate & np.isfinite(target)
+            # Reference levels for translation-invariant features use only prior measurements.
+            prior_levels = [float(np.median(base[candidate]))]
+            if surface:
+                prior_levels.append(float(np.median(surface_maps[j][candidate])))
             # The target contributes only a scoring-validity mask, not a feature.
             x = np.column_stack(
                 [
@@ -107,6 +111,7 @@ def load(cache, surface=False):
                     "case": case,
                     "event_from": j,
                     "group": GEOMETRIES[case[0]],
+                    "prior_levels": prior_levels,
                     "x": x,
                     "y": target[keep],
                     "omitted_after_observation": int(candidate.sum() - keep.sum()),

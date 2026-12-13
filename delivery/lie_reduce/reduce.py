@@ -493,16 +493,37 @@ def reduce(spec, X, section=None):
     """Deterministic reduction of a PDE system by a 1D generator or rank-(d-1) subalgebra."""
     j = spec.jets
     n = len(j.independent)
+    if section is not None:
+        components = (
+            section.z,
+            section.invariant,
+            *section.profiles,
+            *section.lifts,
+            *section.section,
+            *section.section.values(),
+            *section.orbit_coordinates,
+            *section.orbit_coordinates.values(),
+        )
+        if j.contains_derivatives(components):
+            return ReducedODE(spec.name, 'rejected', reason='differential sections are excluded')
+        if n != 2:
+            return ReducedODE(
+                spec.name, 'unsupported', reason='custom sections require two base coordinates'
+            )
     # Allow passing a subalgebra list/tuple of generators directly
     if isinstance(X, (list, tuple)) and X and isinstance(X[0], (list, tuple)):
-        if len(X) == 1 and n == 2 and section is None:
+        if len(X) == 1 and n == 2:
             X = X[0]
+        elif section is not None:
+            return ReducedODE(spec.name, 'rejected', reason='a section requires one generator')
         else:
             from .multid import reduce_nd
 
             return reduce_nd(spec, X)
 
     X = tuple(map(sp.sympify, X))
+    if j.contains_derivatives(X):
+        return ReducedODE(spec.name, 'rejected', reason='differential generators are excluded')
     if len(X) != n + len(j.dependent):
         return ReducedODE(spec.name, 'rejected', reason='generator dimension mismatch')
     if all(v == 0 for v in X):
@@ -554,8 +575,8 @@ def reduce(spec, X, section=None):
 
     shell, _ = spec.shell()
     if any(
-        zero_record(j.act(eq, X).subs(shell, simultaneous=True))['status'] != 'proved_zero'
-        for eq in spec.equations
+        zero_record(action.subs(shell, simultaneous=True))['status'] != 'proved_zero'
+        for action in j.act_on_system(spec.equations, X)
     ):
         return ReducedODE(
             spec.name, 'rejected', reason='generator fails full on-shell symmetry identity'

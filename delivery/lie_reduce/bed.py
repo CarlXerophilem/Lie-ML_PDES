@@ -75,9 +75,12 @@ def _admitted(spec, field):
 def discover(spec):
     coords = spec.jets.independent + spec.jets.dependent
     try:
-        found = symmetries(spec, 1)
+        from sympy.core.function import AppliedUndef
+
+        uniform = any(eq.has(AppliedUndef) for eq in spec.equations)
+        found = symmetries(spec, 1, uniform_flux=uniform)
         basis = canonical_basis_dict(found['basis'], coords, prefix='G')
-        return basis, 'degree-1 polynomial determining kernel on complete JetSpace'
+        return basis, found['scope']
     except (ValueError, sp.PolynomialError) as exc:
         n = len(coords)
         unit = lambda i: tuple(sp.S.One if k == i else sp.S.Zero for k in range(n))
