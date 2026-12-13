@@ -1,0 +1,14 @@
+% The symbols denote operations on arbitrary input clouds, not sample fields.
+\begin{tikzpicture}[font=\small,text=ink,
+  box/.style={draw=#1!62,fill=#1!4,line width=.65pt,rounded corners=3pt,
+              minimum height=1.37cm,text width=3.90cm,align=center,inner sep=4pt},
+  motion/.style={-{Latex[length=2.1mm]},line width=.84pt}]
+\node[box=teal] (a) at (2.23,3.02) {$X,\ U$\\[-.3mm]{\footnotesize Random cloud and data}};
+\node[box=teal] (b) at (10.95,3.02) {$X,\ S_X U$\\[-.3mm]{\footnotesize Evolved cloud}};
+\node[box=ink] (c) at (2.23,0) {$gX,\ gU$\\[-.3mm]{\footnotesize Transformed data}};
+\node[box=warm] (d) at (10.95,0) {$S_{gX}(gU)\ \stackrel{?}{=}\ g(S_X U)$\\[-.3mm]{\footnotesize Compare on $gX$}};
+\draw[motion,teal] (a)--node[above,font=\footnotesize]{Advance on $X$} (b);
+\draw[motion,ink] (a)--node[right,font=\footnotesize]{Apply $g$} (c);
+\draw[motion,teal] (b)--node[right,font=\footnotesize]{Apply $g$} (d);
+\draw[motion,ink] (c)--node[above,align=center,font=\footnotesize]{Rebuild stencils\\and advance on $gX$} (d);
+\end{tikzpicture}

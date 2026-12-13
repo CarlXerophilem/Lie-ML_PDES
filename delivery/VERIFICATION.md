@@ -9,7 +9,9 @@ See the [Section 4.4 protocol](evolution/README.md) and [diagnostic records](log
 | Claim | Check | Limit |
 |---|---|---|
 | Point action and reduction | [Registered equations and arbitrary fluxes](evolution/scope.py), [implicit charts](evolution/quotient.py) | The common affine kernel is conditional on the flux class. The algorithms reject differential generators and sections. |
-| Noncritical local dynamics | [Transformed blocks](evolution/regularity.py), [independent finite volumes](evolution/balance.py), [off-grid residuals](evolution/cartesian.py) | The local energy argument in Appendix A.4 requires positive wetness and diffusivity. Numerical screens apply at evaluations only. |
+| Noncritical local dynamics | [Transformed blocks](evolution/regularity.py), [unstructured PDE solver](evolution/cloud.py), [Cartesian residuals](evolution/cartesian.py) | The local energy argument in Appendix A.4 requires positive wetness and diffusivity. Numerical screens apply at evaluations only. |
+| Mesh-free evolution | [Independent draws and rotation, scaling and permutation checks](evolution/experiments.py), [regression tests](future_work/test_evolution.py) | Equivariance moves the sites and data together on the regular cubic chart. The old [finite volumes](evolution/balance.py) provide a separate numerical control on nonsymmetric inputs. |
+| Comparable readouts | [Five instrument types](evolution/instruments.py) | The ideal cloud and ODE share quadrature. A unit circle does not model a particular laboratory setup. |
 | Identifiability | [Transverse flux control](evolution/transverse.py), [held-out times](evolution/known.py), [grouped observations](evolution/observations.py) | Agreement on the orbit alone cannot distinguish the two parent fluxes. Real-data scores apply to measured channels. |
 | Publication numbers | [Receipt checker](check_evolution_report.py) | Validates the published protocol and plot labels. No field trajectories or fitted weights enter the new receipts. |
 

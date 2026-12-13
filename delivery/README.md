@@ -37,8 +37,8 @@ the path to the script. Keep Python assertions enabled.
 |---|---|---|
 | `demo` | Open the local viewer. Add `--no-browser` or `--port 0` as needed | [Server](evolution/server.py) and [HTML](evolution/web/index.html) |
 | `coverage` | Check all registered point models, arbitrary flux classes and exclusion of differential generators | [Scope](evolution/scope.py) |
-| `evolution` | Compare two time evolutions and test the radial chart. Use `--samples 512` for the paper | [Forward tests](evolution/experiments.py) |
-| `inverse` | Three real datasets and a controlled inverse test. Use `--samples 64` for the paper | [Observation operators](evolution/observations.py) and [controlled inverse](evolution/known.py) |
+| `evolution` | Compare a random cloud with a time quotient, then check the radial chart. Use `--samples 512 --workers 4` for the paper | [Mesh-free solver](evolution/cloud.py) and [forward tests](evolution/experiments.py) |
+| `inverse` | Three real datasets and a controlled inverse test. Use `--samples 64 --workers 2` for the paper | [Observation operators](evolution/observations.py) and [controlled inverse](evolution/known.py) |
 | `smoke` | One Eulerian quotient, the default | [CLI](lie_reduce/cli.py) and [equations](lie_reduce/models.py) |
 | `symbolic` | Five dissertation reports, including 9 sections and 23 Taylor jets | [Source replay](reproduce_sve2026.py) and [verification guide](VERIFICATION.md) |
 | `points` | Smooth point checks without assuming polynomial coefficients | [Calculations](future_work/point_audit.py) and [proof scope](future_work/point_audit.md) |

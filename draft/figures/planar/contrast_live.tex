@@ -1,6 +1,6 @@
 \begin{tikzpicture}[x=1cm,y=.77cm,font=\small,text=ink]
 \node[anchor=west,font=\sffamily\bfseries\small] at (0,4.25) {Gradient directions};
-\node[anchor=west,font=\sffamily\bfseries\small] at (4.47,4.25) {Bed RMS difference $\times\,10^{4}$};
+\node[anchor=west,font=\sffamily\bfseries\small] at (4.47,4.25) {Points\hspace{7mm} Bed RMS difference};
 \draw[ink!35] (0,3.91)--(13.32,3.91);
 \draw[ink!18] (4.23,.08)--(4.23,3.88);
 \foreach \y/\a/\txt in {3/15/Parallel,1/58/Independent}{
@@ -9,14 +9,18 @@
   \draw[warm,line width=1.15pt,-{Latex[length=2.2mm]}] (0,-.08)--++(\a:.93);
   \node[anchor=west] at (1.50,0) {\txt};
   \end{scope}}
-\foreach \val in {0,1,2,3}{
-  \draw[ink!15] ({6.68+1.94*\val},.54)--++(0,3.16);
-  \node at ({6.68+1.94*\val},.15) {$\val$};}
-\foreach \yy/\rr/\aa/\lo/\mid/\hi in \LiveContrastRows {
-  \node[anchor=east] at (6.34,\yy) {$\rr\times\aa$};
-  \draw[teal,line width=1.4pt] (6.68,\yy) circle (2.4pt);
-  \draw[warm!75,line width=1.3pt] ({6.68+1.94*\lo},\yy)--({6.68+1.94*\hi},\yy);
-  \foreach \t in {\lo,\hi}
-    \draw[warm,line width=1.1pt] ({6.68+1.94*\t},\yy-.125)--++(0,.25);
-  \fill[warm] ({6.68+1.94*\mid},\yy) circle (3.2pt);}
+\foreach \val in {0,1,...,5}{
+  \pgfmathtruncatemacro{\power}{\val-8}
+  \draw[ink!15] ({6.38+1.28*\val},.54)--++(0,3.16);
+  \node[font=\footnotesize] at ({6.38+1.28*\val},.15) {$10^{\power}$};}
+% Coordinates in the receipt are 8 + log10(RMS).
+\foreach \yy/\nn/\a/\b/\c/\lo/\mid/\hi in \LiveContrastRows {
+  \node[anchor=east] at (5.86,\yy) {$\nn$};
+  \draw[ink!9] (6.38,\yy)--(12.78,\yy);
+  \foreach \start/\stop/\colour in {\a/\c/teal,\lo/\hi/warm}{
+    \draw[\colour!85,line width=1.35pt] ({6.38+1.28*\start},\yy)--({6.38+1.28*\stop},\yy);
+    \foreach \t in {\start,\stop}
+      \draw[\colour,line width=1.1pt] ({6.38+1.28*\t},\yy-.118)--++(0,.236);}
+  \filldraw[fill=white,draw=teal,line width=1.06pt] ({6.38+1.28*\b},\yy) circle (2.55pt);
+  \fill[warm] ({6.38+1.28*\mid},\yy) circle (3pt);}
 \end{tikzpicture}

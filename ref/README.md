@@ -22,6 +22,7 @@ This directory indexes sources cited in the [compact manuscript](../draft/disser
 | `druzhkov2024` | [Invariant Reduction for Partial Differential Equations. I: Conservation Laws and Systems with Two Independent Variables](https://arxiv.org/abs/2412.02965v1) | Linked |
 | `chesnokov` | [Symmetries and Exact Solutions of the Rotating Shallow Water Equations](https://arxiv.org/abs/0808.1490v1) | Linked |
 | `berthon2012` | [An Analytical Solution of the Shallow Water System Coupled to the Exner Equation](https://www.numdam.org/item/10.1016/j.crma.2012.01.007.pdf) | Linked |
+| `mirzaei2012` | [On generalized moving least squares and diffuse derivatives](https://doi.org/10.1093/imanum/drr030), Mirzaei, Schaback and Dehghan (2012) | Local polynomial differentiation on scattered points |
 | `teschl2012` | [Ordinary Differential Equations and Dynamical Systems](https://www.mat.univie.ac.at/~gerald/ftp/book-ode/) | Linked · Author preliminary version |
 | `mishra2023` | [Estimates on the Generalization Error of Physics-Informed Neural Networks for Approximating PDEs](https://doi.org/10.1093/imanum/drab093) | Linked |
 | `trefethen` | [Spectral Methods in MATLAB](https://doi.org/10.1137/1.9780898719598) | Linked |

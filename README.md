@@ -26,7 +26,7 @@ python -m pip install -r delivery/requirements-live.txt
 python delivery/reproduce.py demo
 ~~~
 
-Python computes both time evolutions locally. The HTML5 viewer compares the two-dimensional balances with a Lie reduction, shows the separate radial calculation and tests three measured datasets. Close the page to discard the fields. See [the experiment guide](delivery/evolution/README.md) for offline use, data provenance, reproducible diagnostics and the distinction between symmetry and identifiability.
+Python computes both time evolutions locally. The HTML5 viewer advances the two-dimensional balances on random points and independently integrates the Lie quotient. It compares the two paths at withheld sites, shows the separate radial calculation and tests three measured datasets. Close the page to discard the fields. See [the experiment guide](delivery/evolution/README.md) for offline use, data provenance, reproducible diagnostics and the distinction between symmetry and identifiability.
 
 ## Dissertation at a glance
 

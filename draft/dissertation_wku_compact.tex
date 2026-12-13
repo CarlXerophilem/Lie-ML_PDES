@@ -164,7 +164,7 @@ I, the undersigned, hereby declare that this submission is entirely my own work,
 
 \medskip\noindent\textbf{Two spatial dimensions.} For an annulus with open boundaries, rotation and bed drift reduce the planar system $\mathcal E_2$ to $\Delta_c H'=N$. At the frozen-bed unit-Froude level $\Delta_c=gH-V^2=0$, a compatible saddle ($N=0$, $\det\mathbf J_*<0$) admits exactly two local real-analytic crossing profiles. We prove convergence using a Briot--Bouquet equation and construct a separate convergent Laurent branch for a cubic flux.
 
-\medskip\noindent\textbf{Numerical and experimental evidence.} On $\NumTestTuples$ held-out parameter tuples over $0.85\le r\le2$, Chebyshev collocation gave median sampled discrepancies of $\NumChebDiffMed$ in depth and $\NumChebZMed$ in bed elevation against the numerical ODE reference. The corresponding neural surrogate discrepancies were $\NumLNNHMed$ and $\NumLNNZMed$. For synthetic inverse estimation we distinguish fitted-gauge scores from tests at withheld midpoints. In separate flume experiments, the tested nonlinear predictors did not consistently improve on classical models for outlet mass or bed elevation. An independent time-domain test compares finite volumes with a numerical Lie quotient on a wet, subcritical chart. We establish local well-posedness there for regular, scale-periodic data. Across three experimental sources, the measured channels leave the local transport law undetermined.
+\medskip\noindent\textbf{Numerical and experimental evidence.} On $\NumTestTuples$ held-out parameter tuples over $0.85\le r\le2$, Chebyshev collocation gave median sampled discrepancies of $\NumChebDiffMed$ in depth and $\NumChebZMed$ in bed elevation against the numerical ODE reference. The corresponding neural surrogate discrepancies were $\NumLNNHMed$ and $\NumLNNZMed$. For synthetic inverse estimation we distinguish fitted-gauge scores from tests at withheld midpoints. In separate flume experiments, the tested nonlinear predictors did not consistently improve on classical models for outlet mass or bed elevation. A mesh-free solver and a numerical Lie quotient evolve independently on a wet, subcritical chart. We establish local well-posedness there for regular, scale-periodic data. Across three experimental sources, the measured channels leave the local transport law undetermined.
 
 \medskip
 \noindent\textbf{Keywords:} Parameter-dependent Lie symmetries, rank--nullity stratification, Saint--Venant--Exner equations, Lagrangian bed reconstruction, unit-Froude crossing, Briot--Bouquet equations, Chebyshev collocation, physics-informed neural networks, inverse discovery, symmetry equivariance.
@@ -225,7 +225,7 @@ must still pass the determining equations of any proposed model.
 \paragraph{What makes the comparison informative?}
 A reduced profile can solve its own equations and still miss a term in
 the original balances. We therefore check the reconstructed fields in
-Cartesian coordinates and advance a separate two-dimensional discretization
+Cartesian coordinates and evolve the full PDE on a random point cloud
 from the same initial data. In the inverse direction we withhold entire
 runs, experiments or spatial strips. A small prediction error can coexist
 with a poorly determined transport law.
@@ -233,12 +233,12 @@ with a poorly determined transport law.
 \clearpage
 \begin{figure}[!ht]\centering
 \input{figures/planar/workflow_live.tex}
-\caption[From a model or measurements to a testable claim]{Two ways to enter the investigation. The left route tests a reconstruction against its parent balances. The right route can stop at a predictive relation among observables. Section~\ref{sec:live} joins the routes in a controlled inverse experiment.}
+\caption[Independent evolution and observation tests]{The cubic model admits two independent time evolutions. The same group action supplies their initial data. Extra sites test the reconstruction. Measured channels enter through separate observation tests in Section~\ref{sec:live}.}
 \label{fig:workflow}
 \end{figure}
 
 \paragraph{Organization.}
-Chapter~\ref{ch:models} introduces Lie point symmetries, proves $(1+1)$D Eulerian--Lagrangian bed reconstruction, classifies parameter entry positions, and derives the real $m\ge1$ rank--nullity theorem and general-flux drift waves. Chapter~\ref{ch:continuation} formulates the idealized $(2+1)$D annular SVE model with explicit physical configuration, integral sediment balance, scale diagnostics, radial invariants, unit-Froude hydraulics, and real-analytic saddle crossings. Chapter~\ref{ch:computation} organizes the solvability tests used here, documents the reproducible Chebyshev/continuation algorithm with three-layer data separation and full Cartesian PDE checks, and tests independent time evolution, inverse sensitivity and measured observables. Chapter~\ref{ch:conclusion} separates proved benchmark results from limitations and future work. Appendices~\ref{app:proofs}--\ref{app:ml} collect prolongation and real-algebra contraction proofs, a structured catalog of all constructed Eulerian/Lagrangian/planar solution families, reproducibility receipts and the 56-tuple dataset manifest, AI assistance disclosure, and supplementary ML and real-flume~\cite{johannot2026} benchmarks.
+Chapter~\ref{ch:models} introduces Lie point symmetries, proves $(1+1)$D Eulerian--Lagrangian bed reconstruction, classifies parameter entry positions, and derives the real $m\ge1$ rank--nullity theorem and general-flux drift waves. Chapter~\ref{ch:continuation} formulates the idealized $(2+1)$D annular SVE model with explicit physical configuration, integral sediment balance, scale diagnostics, radial invariants, unit-Froude hydraulics, and real-analytic saddle crossings. Chapter~\ref{ch:computation} organizes the solvability tests used here, documents the reproducible Chebyshev/continuation algorithm with three-layer data separation and full Cartesian PDE checks, and tests mesh-free evolution, inverse sensitivity and measured observables. Chapter~\ref{ch:conclusion} separates proved benchmark results from limitations and future work. Appendices~\ref{app:proofs}--\ref{app:ml} collect prolongation and real-algebra contraction proofs, a structured catalog of all constructed Eulerian/Lagrangian/planar solution families, reproducibility receipts and the 56-tuple dataset manifest, AI assistance disclosure, and supplementary ML and real-flume~\cite{johannot2026} benchmarks.
 \FloatBarrier
 
 \chapter{Lie Symmetry Foundations and \texorpdfstring{$(1+1)$D}{(1+1)D} SVE Models}\label{ch:models}
@@ -867,7 +867,7 @@ Downslope bed diffusion & Mobilized linear slope term $-G|\mathbf w|^{m-1}\nabla
 Hydrodynamic drag \& turbulence & Inviscid, frictionless hydrostatic flow (optional Coriolis $f\mathcal J\mathbf w$) & Manning/Ch\'ezy bed shear stress, eddy viscosity, secondary helical bend currents\\
 Sediment exchange & Bedload only, constant porosity, no suspended load & Coupled bedload, suspended-load advection--diffusion, active-layer grain sorting\\
 Domain \& boundaries & Annulus with open radial boundaries and nonzero water discharge ($C_1\neq0$) & Impermeable inner/outer channel banks, prescribed upstream hydrograph \& downstream stage\\
-Analytical role & Admits exact $\langle R,T_c\rangle$ ODE quotient, Briot--Bouquet theorem \& benchmark receipts & Requires 2D finite-volume/finite-element discretization; no exact crossing closed form\\\bottomrule
+Analytical role & Admits exact $\langle R,T_c\rangle$ ODE quotient, Briot--Bouquet theorem \& benchmark receipts & Needs an independent spatial approximation and a check of the physical closure\\\bottomrule
 \end{tabularx}
 \caption[Comparison of idealized planar $\mathcal E_2$ with realistic sediment-transport models]{Explicit comparison between the idealized $(2+1)$D analytical model $\mathcal E_2$ studied in this dissertation and operational morphodynamic engineering models.}
 \label{tab:realistic-comparison}
@@ -1939,6 +1939,63 @@ not interval enclosures between evaluations.
 
 
 \clearpage
+\subsection{Equivariant differentiation on random points}\label{sec:cloud-live}
+
+Write $s=\log r$. Sample uniformly on the periodic rectangle of widths
+$L=0.9$ and $2\pi$ in $(s,\theta)$. Accept proposals in order, excluding
+points closer than $0.6\ell$ to those already accepted, where
+$\ell=(2\pi L/N)^{1/2}$ for $N$ sites. Each site carries four free
+Cartesian conserved variables $(h,hu,hv,B)$, divided by $r^k$ with
+respective weights $k=2,3,3,2$. The PDE update never projects them onto
+the invariant family.
+
+\paragraph{Local derivatives.}
+Use generalized moving least squares~\cite{mirzaei2012}. At a query, take
+the $24$ nearest sites in periodic chart distance $d$. Let $\rho$ be the
+largest such distance. In the local radial and tangential frame, the
+Cartesian offsets in units of the query radius are
+\[
+ a=e^{\Delta s}\cos\Delta\theta-1,\qquad
+ b=e^{\Delta s}\sin\Delta\theta ,
+\]
+using shortest periodic differences. Multiply each normalized input of
+weight $k$ by $e^{k\Delta s}$ before fitting. Fit all monomials of degree
+at most three in $(a,b)/\rho$ by SVD, multiplying each residual by
+$e^{-2(d/\rho)^2}$. The intercept gives the value map $A_k$. Divide the
+linear coefficients by $\rho$ and rotate back to obtain normalized Cartesian
+derivatives of weight $k-1$. We differentiate the bed this way, then the
+fluxes of weights $3,4,4,3$. Free-jet expansion recovers the two momentum
+rows by combining the velocity balances with continuity.
+
+\paragraph{Evolution.}
+Let $R_k=I-A_k$ on the cloud and put $H=h/r^2$, $S=|\mathbf w|/r$.
+At each stage subtract $0.6\,\nu R_k^\top R_k$ applied to each normalized
+component of weight $k$, where
+\[
+ \nu=\max_i\left\{\frac{S_i+\sqrt{g(H_i+3KS_i^2)}}{\ell}
+                     +\frac{4GS_i^2}{\ell^2}\right\}.
+\]
+A three-stage SSP Runge--Kutta step uses $0.35/\nu$ at the start of the
+step, truncated at the requested time. The damping is negative semidefinite
+at fixed state. This step rule has no general stability guarantee.
+
+\begin{proposition}[Discrete equivariance]\label{prop:cloud-live}
+On admissible stencils of full rank with unambiguous neighbours and
+images, the update commutes in exact arithmetic with rotation and dilation
+of both the sites and data, and with any reordering of the sites.
+\end{proposition}
+\begin{proof}
+The two actions translate chart coordinates and preserve differences,
+fit weights and the normalizing radius ratios. Normalized scalars stay
+fixed. Both momentum components use the same fit and rotate as a vector.
+The local frame rotates with the query, so gradients, tensor fluxes and
+their divergences transform accordingly. Relabelling conjugates every
+site matrix by a permutation, including the transpose product.
+The scalar $\nu$ is unchanged. Each stage therefore commutes with these
+actions whenever both computations remain admissible.
+\end{proof}
+
+\clearpage
 \subsection{Testing the two time evolutions}\label{sec:live-refinement}
 
 A Latin hypercube with seed $\LiveSeed$ supplies $\LiveCount$ initial-value problems.
@@ -1949,35 +2006,41 @@ $[0.58,1]$, $[0.12,0.26]$, $[0.14,0.29]$, $[-0.15,0.13]$.
 The radial test adds $m\in[1.5,3.5]$, $|c|\le0.06$ and initial bed slope
 of magnitude at most $0.2$. It advances from $r=1$ to $1.04$.
 
-The time comparison uses $m=3$ throughout. The group action supplies the
-same initial data to both paths. One integrates the quotient with DOP853
-and lifts its state. The other advances water mass, both momentum components
-and bed elevation on a two-dimensional polar grid. We use limited linear
-reconstruction, local Lax--Friedrichs dissipation, centered bed gradients
-and a three-stage strong-stability-preserving Runge--Kutta step.
-A tile of width $0.9$ in $\log r$ exchanges fluxes with its scaled neighbours.
-It never reads a later quotient state. The largest one-step water or bed
-budget discrepancy, including net radial influx, was $\LiveBudget$.
+At $m=3$ the point action supplies common initial data. The quotient
+uses DOP853, while the cloud advances only the Cartesian PDE. At $t=0.32$
+we query the PDE at $\LiveProbes$ independent uniform chart locations per
+draw, fixed across refinements. Neither solver uses these sites in its
+evolution. We compare the interpolated fields with the lift at the same
+locations. Weights proportional to $r^2$ account for physical area.
+
+The maximum local fit condition number was $\LiveCondition$ and the
+largest scaled polynomial reproduction defect was $\LiveMoment$.
+The cloud scheme does not enforce exact integral conservation.
+For water and bed we checked the change of the normalized sample mean
+against the Runge--Kutta integral of $-4$ times the mean normalized radial
+flux. The factor comes from polar divergence for a flux of weight three.
+The largest absolute residual on the finest clouds was $\LiveBalance$.
 
 \begin{figure}[!ht]\centering
 \input{figures/planar/refinement_live.tex}
 \caption[Independent refinement checks]{Three diagnostics on separate scales.
-The first compares the four primitive fields at $t=0.32$ using an area-weighted
-RMS on $8^2,16^2,32^2$ cells. The second takes the largest Cartesian balance
-defect at eight off-grid points per draw with centered space and time increments
-$0.01,0.005,0.0025$. The third compares the final quotient state from $4,8,16$
-classical RK4 steps with DOP853 in Euclidean norm. Each line connects medians.}
+The first compares the four primitive fields by area-weighted RMS on
+withheld sites for $256,1024,4096$ cloud points. The second measures the
+largest Cartesian balance defect of the lifted ODE at eight other sites per
+draw with centred space and time increments $0.01,0.005,0.0025$. The third
+compares $4,8,16$ classical RK4 steps with DOP853 in Euclidean norm.
+Each line connects medians.}
 \label{fig:live-refine}
 \end{figure}
 
-All $\LiveCount$ field discrepancies decreased at both refinements, from a
-median $\LiveCoarse$ to $\LiveFine$. The median last-pair order was
-$\LiveFineOrder$. The minimum monitored finite-volume margin was
-$\LiveMinGap$. These are sampled results on short, smooth trajectories.
-The comparison gives no accuracy guarantee near a hydraulic crossing.
+All $\LiveCount$ discrepancies decreased twice. The medians were
+$\LiveCoarse$, $\LiveMiddle$ and $\LiveFine$. The median final log-ratio
+to base two was $\LiveFineOrder$ for a halving of $\ell$. The smallest
+monitored cloud margin was $\LiveMinGap$. These short, symmetric trials
+do not establish an order for general data or accuracy near a crossing.
 
 \clearpage
-\subsection{Stability checks and the inverse experiment}\label{sec:live-inverse}
+\subsection{Perturbations and changes of frame}\label{sec:live-stability}
 
 \paragraph{What changes when the data change?}
 DOP853 and Radau were run independently on both quotients. Over $17$
@@ -1988,18 +2051,83 @@ $\LiveRadialSingular$. Radial water flux varied by at most $\LiveRadialDrift$.
 A random initial perturbation of norm $10^{-6}$ gave maximum sampled
 amplifications $\LiveTimeGain$ and $\LiveRadiusGain$, respectively.
 
-As a negative control we perturbed only the finite-volume data, removing
-the angular mean of each noise field. On the first eight draws, halving
-the perturbation from RMS $10^{-5}$ gave median response ratio
-$\LivePerturbRatio$. Angular variation persisted outside the invariant
-class. On this fixed $20\times32$ grid, successive halvings of the Courant
-factor from $0.34$ gave median ratio $\LiveStepRatio$ between successive
-time-step differences. Neither solver agreement nor a perturbation ratio
-proves uniqueness. Theorem~\ref{thm:wet-live} addresses that question locally.
+For the first eight draws, we disturbed the bed in both spatial directions.
+The quotient cannot represent these data. We instead compare consecutive
+cloud sizes at the same withheld sites. Median differences at $t=0.32$
+fell from $\LiveOffCoarse$ to $\LiveOffFine$. The median of the paired
+ratios was $\LiveOffRatio$. On $1024$ points halving the Courant factor twice from
+$0.35$ gave a median time-step difference ratio of $\LiveStepRatio$.
+Halving an additional four-field perturbation from RMS $10^{-5}$ gave
+a median response ratio of $\LivePerturbRatio$ and the maximum sampled
+gain at the larger amplitude was $\LiveOffGain$.
+
+\paragraph{Does the point action commute with the update?}
+Let $X$ be a cloud of $1024$ sites, $U$ its perturbed physical state and
+$S_X$ the numerical evolution to $t=0.08$. We test
+Proposition~\ref{prop:cloud-live} with the extra flux in
+Section~\ref{sec:transverse-live}. Each trial uses a fresh permutation,
+an angle in $[0.6,2.8]$ radians and a shift in $\log r$ in $[0.15,0.5]$.
+
+\begin{figure}[!ht]\centering
+\input{figures/planar/covariance_live.tex}
+\caption[Testing the action on an irregular cloud]{Two paths to the same
+physical locations. Here $g$ denotes the group action, including point
+relabelling. The lower path recomputes all spatial weights. Neither path
+calls the reduced solver.}
+\label{fig:covariance-live}
+\end{figure}
+
+\begin{table}[!ht]\centering\small
+\caption[Point-cloud equivariance tests]{Largest component discrepancy
+over eight trials. The first three tests isolate each operation.}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}cccc@{}}
+\toprule
+Rotation & Dilation & Permutation & Combined\\
+\midrule
+$\LiveRotation$ & $\LiveDilation$ & $\LivePermutation$ & $\LiveCombined$\\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+The negative control omits the rotation of velocity in both applications
+of $g$. The two paths still agree at the initial instant. By the comparison
+time, every such discrepancy was at least $\LiveBadAction$. The largest
+with the full action was $\LiveCovariance$. This test concerns covariance
+of a calculation on transformed point sets. It gives no bound on the
+error of the underlying time evolution.
+
+\clearpage
+\subsection{From observables to parameter estimates}\label{sec:live-inverse}
+
+For $\LiveInverseCount$ new draws we compare a $1024$-point cloud and
+the time quotient before fitting. At $\LiveProbes$ withheld sites we read
+depth and velocity at $t=0.32$ and bed change since $t=0$.
+
+At $64$ additional random angles on $r=1$ we multiply mean radial fluxes
+by $2\pi$ to estimate discharge. We sample at $0.04$ intervals and integrate
+sediment transport by Simpson's rule over four bins. The cloud evaluates
+bed slope from the local cubic, the quotient by centred differences at
+relative offsets $\pm10^{-5}$. Common quadrature errors are invisible.
+
+\begin{table}[!ht]\centering\small
+\caption[Channel discrepancies before fitting]{Median dimensionless
+RMS discrepancies between the two evolutions under each observation operator.}
+\label{tab:sensors-live}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}llr@{}}
+\toprule
+Observable & Comparison set & Median RMS\\
+\midrule
+Depth & $64$ sites & $\LiveSensorDepth$\\
+Velocity & $128$ components & $\LiveSensorVelocity$\\
+Bed increment & $64$ sites & $\LiveSensorBedIncrement$\\
+Water discharge & $9$ instants & $\LiveSensorWaterDischarge$\\
+Sediment transport & $4$ intervals & $\LiveSensorSedimentBins$\\
+\bottomrule
+\end{tabular*}
+\end{table}
 
 \paragraph{Can a small forecast error identify the law?}
-For $\LiveInverseCount$ new draws with the same design bounds we use a
-$33\times12$ finite-volume grid to generate a gauge at $r=1$. Its full
+We sample the cloud at another gauge, $r=1$, $\theta=0$. Its full
 initial state and $g$ are known. We estimate $(K,G,f)$ with the time
 quotient alone, using six observations spaced by $0.04$ up to $t=0.24$.
 The two later times are withheld. Each instrument is tested without noise
@@ -2023,11 +2151,9 @@ Instrument & Noise & Parameter & Future & Sensitivity & At bound\\
 \end{tabular*}
 \end{table}
 
-The Jacobian had numerical rank three in every fit, yet the weakest
-direction was much less visible through radial flux. Noise often pushed
-an estimate to the edge of the box while the state forecast remained
-accurate. The rank check is local to this gauge protocol and known family.
-It cannot determine the form of an unknown constitutive law.
+Every Jacobian had numerical rank three. Yet radial flux barely resolved
+the weakest direction. Noise often moved an estimate to a bound with
+little forecast error. Rank alone cannot identify an unknown law.
 
 \clearpage
 \subsection{A transport law invisible on the orbit}\label{sec:transverse-live}
@@ -2055,45 +2181,44 @@ drops out of the balances before either ODE is solved.
 \end{proof}
 
 \paragraph{An independent test away from the orbit.}
-For the first $\LiveContrastPairs$ draws we advance two finite-volume models
-with $\chi=0$ and $\chi=\LiveContrastStrength$ at common time steps. On each
-face we multiply the mean depth by a signed bed increment along the face.
-The endpoints use the four adjacent cells. We compare identical initial
-data within each pair, first with rotation symmetry and then after adding
-random angular modes $1$--$3$ to the bed with RMS $\LiveContrastWave$ times
-local depth. The phases are shared across grid levels.
+For the first $\LiveContrastPairs$ draws we advance two cloud models
+with $\chi=0$ and $\chi=\LiveContrastStrength$ to the same final time.
+Within each pair they start at identical sites with identical data.
+We repeat the test after adding six random periodic modes to the bed,
+with angular frequencies $1$--$3$ and up to two cycles in $\log r$.
+The RMS perturbation relative to depth is $\LiveContrastWave$ in the
+uniform chart measure. The same perturbation is sampled at each resolution.
 
 \begin{figure}[!ht]\centering
 \input{figures/planar/contrast_live.tex}
 \caption[Separating transport laws by perturbing the bed]{The area-weighted
-bed difference at $t=\LiveContrastTime$ is zero for symmetric data.
-At left, arrows represent depth (teal) and bed (ochre) gradients.
-At right, open circles give the symmetric control. Bars span the sample
-after perturbation and filled dots give medians.}
+bed difference at $t=\LiveContrastTime$ for each cloud size.
+At left, the arrows denote depth (teal) and bed (ochre) gradients.
+At right, ranges and medians compare symmetric inputs (open circles)
+with perturbed inputs (filled dots). The horizontal scale is logarithmic.}
 \label{fig:live-contrast}
 \end{figure}
 
-On the finest grid the perturbed differences range from
-$\LiveContrastMin$ to $\LiveContrastMax$. A useful observation design
-therefore samples sites with nonparallel depth and bed gradients.
-This condition exposes the additional term. It gives no guarantee that
-other unknown terms can be separated.
+On the finest clouds, the symmetric median was $\LiveLeakage$. The
+continuous cancellation need not hold under discrete differentiation.
+Perturbed differences ranged from $\LiveContrastMin$ to $\LiveContrastMax$.
+The symmetric discrepancy was at most $\LiveLeakRatio$ times its paired
+response. Sampling nonparallel gradients can expose this particular term.
+Other unknown fluxes may remain indistinguishable.
 
 \clearpage
 \subsection{What can the instruments resolve?}\label{sec:observed-live}
 
-We first test which point directions the sensors miss. On measured
-channels we fit ridge regression with up to $64$ Gaussian features
-centred on training examples. Hourly mass instead uses nonnegative
-least squares on integrated features. All scaling and fitting are
-repeated inside each training fold.
+The ideal readouts in Table~\ref{tab:sensors-live} motivate the channels
+below. For each training fold we rescale the inputs and fit ridge regression
+with up to $64$ Gaussian features. Hourly mass uses nonnegative least
+squares on integrated features.
 
 \paragraph{Gravel-bed flume.}
 The corrected QM4ZOO join~\cite{johannot2026} pairs $24$ runs with
-$\LiveMeterSamples$ active inlet readings. Only $\LiveDistinct$ distinct
-clip-mean discharges occur. Grouping identical values gives a lower bound
-$\LiveFloor$ on in-sample log-RMSE for \emph{any} single-valued map of that
-mean alone. Even a local water-flux vector would miss the point direction
+$\LiveMeterSamples$ active inlet readings. Only $\LiveDistinct$ clip-mean
+discharges occur. Grouping ties gives an in-sample log-RMSE floor of
+$\LiveFloor$ for any function of that mean alone. Even a local water-flux vector would miss the point direction
 $h\partial_h-u\partial_u-v\partial_v$. Its prolongation leaves the flux
 unchanged but varies the storage term in continuity, which need not vanish
 on shell. Thus the observation kernel supplies no new PDE generator.
@@ -2147,7 +2272,7 @@ The transport exponent changes the symmetry algebra at isolated values. The orbi
  \item \emph{Numerical continuation and reference consistency:} All $\NumTotalTuples$ sampled anchored $\ell_+$ continuations reached $r=0.85$ and $r=2.0$ without a reported event on those windows. Inward probes recorded $\NumAuditSonicMonitorCount$ near-sonic thresholds. Table~\ref{tab:ref-consistency} reports sampled reference consistency and refinement, and Figure~\ref{fig:recon-conservation} reports a showcase Cartesian residual audit. None is a continuous error or existence enclosure.
  \item \emph{Forward Chebyshev vs.\ \texttt{LNN-PINN}:} Chebyshev has smaller median sampled discrepancies to DOP853 on the held-out grids ($\NumChebDiffMed$ vs.\ $\NumLNNHMed$ in depth); no exact-profile accuracy ratio is inferred.
  \item \emph{Synthetic inverse estimation and equivariance:} Appendix~\ref{sec:backward-exp} distinguishes historical fitted-gauge scores from observation-only fits scored at withheld midpoints; neither identifies a PDE outside the prescribed model. Radial coordinates preserve $SO(2)$ invariance to $\NumEqQuotMax$ vs.\ $\NumEqCartMax$ in the sampled comparison.
- \item \emph{Independent time evolution.} On the wet cubic chart the two solvers agree more closely at each mesh refinement in all $\LiveCount$ sampled trials. The local result in Theorem~\ref{thm:wet-live} applies to regular scale-periodic data. The samples give no uniform lower bound on the existence time.
+ \item \emph{Independent time evolution.} On the wet cubic chart the two solvers agree more closely as the point cloud is refined in all $\LiveCount$ sampled trials. The local result in Theorem~\ref{thm:wet-live} applies to regular scale-periodic data. The samples give no uniform lower bound on the existence time.
  \item \emph{What the measurements support.} Run-level outlet totals, successive bed maps and spatial surveys allow different tests (Section~\ref{sec:live}). The grouped comparisons favour different estimators by channel. None supplies enough local information to select a unique sediment law.
 \end{itemize}
 
@@ -2274,6 +2399,12 @@ Feng Rong. The Briot--Bouquet systems and the center families for holomorphic dy
 
 \bibitem[Hairer et~al.(1993)Hairer, N{\o}rsett, and Wanner]{hairer1993}
 Ernst Hairer, Syvert P. N{\o}rsett, and Gerhard Wanner. \emph{Solving Ordinary Differential Equations I: Nonstiff Problems}. Springer, 2nd edition, 1993. \doi{10.1007/978-3-540-78862-1}.
+
+\bibitem[Mirzaei et al.(2012)]{mirzaei2012}
+Davoud Mirzaei, Robert Schaback and Mehdi Dehghan.
+On generalized moving least squares and diffuse derivatives.
+\emph{IMA Journal of Numerical Analysis}, 32(3), 983--1000, 2012.
+\href{https://doi.org/10.1093/imanum/drr030}{doi: 10.1093/imanum/drr030}.
 
 \bibitem[Teschl(2012)]{teschl2012}
 Gerald Teschl. \emph{Ordinary Differential Equations and Dynamical Systems}, GSM 140. American Mathematical Society, 2012. \href{https://www.mat.univie.ac.at/~gerald/ftp/book-ode/}{Author's book page and PDF}.
@@ -2853,8 +2984,8 @@ fields in memory.
 python -m pip install -r delivery/requirements-live.txt
 python delivery/reproduce.py audit
 python delivery/reproduce.py coverage
-python delivery/reproduce.py evolution --samples 512
-python delivery/reproduce.py inverse --samples 64
+python delivery/reproduce.py evolution --samples 512 --workers 4
+python delivery/reproduce.py inverse --samples 64 --workers 2
 bash delivery/build_pdfs.sh --compact-only
 python delivery/reproduce.py demo --offline
 \end{verbatim}
@@ -2874,7 +3005,7 @@ $(1+1)$D Lagrangian compatibility ($\mathcal E_P$ vs.\ $\mathcal E_L$) & ChatGPT
 $(2+1)$D model declaration, potential lift, $\det\mathbf J_*$ & ChatGPT & Assisted in formulating $\mathcal E_2$, checking potential equivalence~\eqref{eq:potential-pde}, and deriving $\det\mathbf J_*$~\eqref{eq:bend-det} & Re-derived by hand; all $42$ symbolic identities independently verified in \code{verify_planar.py}\\
 Cubic Laurent tail bound~\eqref{eq:laurent-bound} & Claude Opus~5.5 & Suggested a contraction and tail estimate; the archived suggestion used a sup-norm ball & The analytic proof uses the weighted coefficient norm $\|v\|_{1/4}\le1/4$; rational bounds checked separately\\
 \texttt{SymPy} Lie reducer, numerical \& ML scripts & Claude Opus~5.5; Gemini; Grok & Implemented \code{delivery/lie_reduce/} and \code{planar_ode_experiments.py} (consolidating figure macro export and backward discovery); Grok independently audited Python code & Author specified scope, verified all symbolic assertions, inspected fair baseline scaling, and re-ran deterministic CPU receipts\\
-Time evolution and data validation & OpenAI Codex & Implemented both numerical paths and holdouts. Drafted the energy estimate and the transverse flux test. & Symbolic block checks and repeatable tests accompany the argument. The proof requires author review.\\
+Time evolution and data validation & OpenAI Codex & Implemented point-cloud and quotient solvers and holdouts. Drafted the energy and covariance arguments. & Symbolic block checks and repeatable tests accompany the argument. The proof requires author review.\\
 Prose and vector figures & Gemini, Claude, OpenAI Codex & Edited the exposition, TikZ diagrams and comparisons of measured data. & Numerical labels and plotted values checked against archived results. Final editorial review remains with the author.\\ \bottomrule
 \end{tabularx}
 \caption[Step-by-step AI assistance disclosure]{Exact attribution of AI assistance across mathematical derivations, software implementation, auditing, and manuscript preparation.}

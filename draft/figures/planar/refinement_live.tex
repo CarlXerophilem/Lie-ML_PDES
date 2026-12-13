@@ -11,9 +11,9 @@
  legend style={at={(.5,1.03)},anchor=south,legend columns=3,draw=none,
    font=\small,column sep=9pt,fill=none},legend cell align=left,
  every axis plot/.append style={line width=1.15pt,mark size=2.7pt}]
-\addplot[teal,mark=*,mark options={solid}] coordinates {\LiveMeshPoints};
-\addlegendentry{PDE vs.\ lift}
-\addplot[ink,mark=square*,dashed,mark options={solid}] coordinates {\LiveStencilPoints};
+\addplot[teal,mark=*,mark options={solid}] coordinates {\LiveCloudPoints};
+\addlegendentry{Cloud vs.\ lift}
+\addplot[ink,mark=square,dashed,mark options={solid,mark size=3.6pt}] coordinates {\LiveStencilPoints};
 \addlegendentry{Cartesian residual}
 \addplot[warm,mark=triangle*,dotted,mark options={solid,mark size=3.4pt}]
  coordinates {\LiveStepsPoints};

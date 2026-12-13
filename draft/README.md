@@ -6,7 +6,7 @@ The [compact dissertation](dissertation_wku_compact.pdf) is the manuscript of re
 
 ## Section 4.4 figures
 
-The [workflow diagram](figures/planar/workflow_live.tex), [three refinement checks](figures/planar/refinement_live.tex), [transverse flux comparison](figures/planar/contrast_live.tex) and [measured holdouts](figures/planar/observations_live.tex) are editable TikZ sources. Run `bash delivery/build_pdfs.sh --compact-only` from the repository root. The build reads [checked diagnostic labels](figures/planar/numbers_live.tex). It selects the named submission only when the compact source is absent. The [local viewer](../delivery/evolution/README.md) computes the fields in memory.
+The [workflow diagram](figures/planar/workflow_live.tex), [three refinement checks](figures/planar/refinement_live.tex), [cloud covariance test](figures/planar/covariance_live.tex), [transverse flux comparison](figures/planar/contrast_live.tex) and [measured holdouts](figures/planar/observations_live.tex) are editable TikZ sources. Run `bash delivery/build_pdfs.sh --compact-only` from the repository root. The build reads [checked diagnostic labels](figures/planar/numbers_live.tex). It selects the named submission only when the compact source is absent. The [local viewer](../delivery/evolution/README.md) computes the fields in memory.
 
 ## From model to claim
 

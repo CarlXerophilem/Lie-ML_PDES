@@ -1,31 +1,48 @@
-% Read across each row, then down each column. Only methods and tests appear here.
-\begin{tikzpicture}[font=\small,
- box/.style={rounded corners=2.5pt,inner sep=6pt,minimum height=2.44cm,
-             text width=5.94cm,align=left,execute at begin node={\hyphenpenalty=10000\relax}},
- given/.style={box,draw=teal!62,fill=teal!4},
- observed/.style={box,draw=warm!63,fill=warm!4},
- down/.style={-{Latex[length=2mm]},line width=.8pt}]
-\node[box,anchor=north west,fill=teal,text=white,minimum height=.68cm] at (0,0)
-  {\sffamily\bfseries A\quad A specified equation};
-\node[box,anchor=north west,fill=warm,text=white,minimum height=.68cm] at (6.99,0)
-  {\sffamily\bfseries B\quad Measured channels};
-\node[given,anchor=north west] (a) at (0,-1.14)
-  {\textbf{Find the common symmetries}\\Fix a parameter range. Test point fields on the regular PDE chart.};
-\node[observed,anchor=north west] (b) at (6.99,-1.14)
-  {\textbf{Map the measurements}\\Match run keys, times and sites. Keep only measured quantities.};
-\node[given,anchor=north west] (c) at (0,-4.19)
-  {\textbf{Check the orbit}\\Verify rank and transversality. Check the pullback on a regular chart.};
-\node[observed,anchor=north west] (d) at (6.99,-4.19)
-  {\textbf{Check each candidate}\\Check what the sensors cannot see. Require tangency to the balances.};
-\node[given,anchor=north west] (e) at (0,-7.24)
-  {\textbf{Advance and reconstruct}\\Evolve both descriptions in time or follow a radial branch in $r$.};
-\node[observed,anchor=north west] (f) at (6.99,-7.24)
-  {\textbf{Test the prediction}\\Hold out entire groups. Compare errors with simple controls.};
-\foreach \p/\q/\c in {a/c/teal,c/e/teal,b/d/warm,d/f/warm}
-  \draw[down,\c] (\p.south)--(\q.north);
-\node[inner sep=7pt,rounded corners=2.5pt,text width=12.88cm,align=center,fill=ink,text=white,
-      anchor=north west] (out) at (0,-10.29)
-  {\textbf{What does the evidence support?}\quad State the domain of each theorem, the error of each numerical test and any remaining ambiguity in the inverse problem.};
-\draw[down,teal] (e.south)--(e.south|-out.north);
-\draw[down,warm] (f.south)--(f.south|-out.north);
+% The point and clock symbols depict sampling, never a solution.
+\begin{tikzpicture}[font=\small,text=ink,
+   panel/.style={rounded corners=3pt,line width=.65pt},
+   route/.style={line width=.86pt,-{Latex[length=2mm]}},
+   title/.style={font=\sffamily\bfseries\small},
+   line/.style={align=center,text width=5.84cm}]
+\path[panel,fill=ink] (0,0) rectangle (13.28,-1.92);
+\node[title,text=white] at (6.64,-.49) {Lie point symmetries of the cubic model};
+\node[align=center,text=white] at (6.64,-1.23)
+ {Verify rotation and dilation on the wet chart.\\Check rank two and transversality. Draw one initial section.};
+\foreach \x/\c in {3.16/teal,10.12/warm} {
+  \draw[route,\c] (\x,-1.92)--(\x,-2.53);
+  \path[panel,draw=\c!65,fill=\c!4] (\x-3.16,-2.56) rectangle (\x+3.16,-6.94);
+  \draw[route,\c] (\x,-6.94)--(\x,-7.56);
+}
+\node[title,teal] at (3.16,-3.06) {Mesh-free PDE};
+\node[title,warm] at (10.12,-3.06) {Reduced ODE};
+\begin{scope}[shift={(3.16,-4.25)}]
+  \foreach \a/\r in {4/1.28,18/.91,33/1.46,44/1.06,56/1.38,74/.87,82/1.46,101/1.26,
+    118/.82,133/1.32,152/1.12,158/1.56,175/.8,191/1.24,204/1.54,216/.88,230/1.26,
+    247/1.51,258/.95,274/1.32,289/.85,301/1.51,318/1.06,329/1.45,344/.77,351/1.11}{
+    \fill[teal] ({\r*cos(\a)},{.50*\r*sin(\a)}) circle (1.6pt);}
+  \draw[teal!70,dashed] (1.13,.11) circle (.58);
+  \draw[teal,line width=1pt] (1.13,.11) circle (2.7pt);
+\end{scope}
+\begin{scope}[shift={(10.12,-4.37)}]
+  \draw[route,warm] (-1.93,0)--(2.02,0) node[right] {$t$};
+  \foreach \x in {-1.83,-1.15,-.74,-.44,-.07,.45,1.19,1.69}
+    \filldraw[draw=warm,fill=white,line width=.8pt] (\x,0) circle (2.3pt);
+  \draw[warm!80,line width=.7pt] (-1.83,.21)--(-1.83,.36)--(-1.15,.36)--(-1.15,.21);
+  \node[text=warm,font=\scriptsize] at (-1.49,.58) {$\Delta t$};
+  \node[font=\footnotesize] at (0,-.42) {adaptive steps};
+\end{scope}
+\node[line] at (3.16,-5.95)
+{Differentiate Cartesian fluxes on random sites. Advance all four balances with SSPRK3.};
+\node[line] at (10.12,-5.95)
+{Integrate with DOP853 on the section. Reconstruct at the requested locations.};
+\path[panel,fill=ink!5,draw=ink!40] (0,-7.59) rectangle (13.28,-9.59);
+\node[title] at (6.64,-8.07) {Independent validation};
+\node[align=center] at (6.64,-8.91)
+ {Compare at withheld sites and refine the cloud. Move the sites and data\\together to test covariance. Perturb the bed to leave the orbit.};
+\draw[route,ink] (6.64,-9.59)--(6.64,-10.16);
+\path[panel,draw=ink!40] (0,-10.2) rectangle (13.28,-12.03);
+\node[title] at (6.64,-10.68) {Observation operators and held-out groups};
+\foreach \x/\src/\obs in {2.2/QM4ZOO/Outlet mass,6.64/Kinect/Bed change,11.08/Fishway/Depth and velocity}{
+  \node[align=center,font=\footnotesize] at (\x,-11.48) {\textbf{\src}\\\obs};}
+\foreach \x in {4.42,8.86} \draw[ink!24] (\x,-11.02)--(\x,-11.84);
 \end{tikzpicture}
