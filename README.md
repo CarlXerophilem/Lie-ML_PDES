@@ -38,6 +38,17 @@ Python computes both time evolutions locally. The HTML5 viewer advances the two-
 
 **Scope.** The planar symmetry calculation is restricted to a shared affine class, and the radial throughflow tests use an open annulus. The follow-up treats selected local non-saddle regimes and a stationary jump under a stated weak formulation. General initial–boundary value problems, global jump selection, and spatial field calibration remain open.
 
+## Novelty & Scientific Credibility
+
+Every mathematical claim is separated by proof tier, machine-checked by [`CompactArithmetic.lean`](delivery/formal/CompactArithmetic.lean) (Lean 4.33.0, zero `sorryAx`) and [`check_global_local_validity.py`](delivery/check_global_local_validity.py), and gated continuously in [`.github/workflows/verify.yml`](.github/workflows/verify.yml):
+
+| Verified Novel Contribution | Explicit Non-Claims & Credibility Guardrails |
+|---|---|
+| **Lagrangian Source Repair ($\mathcal E_L$ vs $\mathcal E_P$ & Gate 0):** Uncovered omitted bed advection $-D_s((\phi_t/\phi_s)\mathcal A)$ in prior scalar model $P$ ([`symbolic_sve2026.py`](delivery/symbolic_sve2026.py)); [`lagrangian_gate.py`](delivery/lie_reduce/lagrangian_gate.py) collapses arbitrary $(1+1)$D $C^2$ fluxes $Q(h,u,B_x)$ to scalar form ($30 \to 12$) and certifies the $(2+1)$D relabelling obstruction. | Direct continuation between printed source $\mathcal E_P$ and compatible $\mathcal E_L$ is explicitly deferred; singular boundary/dry-bed charts are excluded. |
+| **Complete $m\ge 1$ Classification & $m=5$ Uniform Rows:** Proved smooth-to-affine strata across $\mathcal E_1,\mathcal E_P,\mathcal E_L$ with collision-free uniform jet elimination ([`scalar_certificate.py`](delivery/lie_reduce/scalar_certificate.py)). | $(2+1)$D classification covers shared affine generators (rank $50/56$ at $m=3$, dimension $5$ across exponents), not unrestricted smooth point fields. |
+| **Annular Briot–Bouquet Saddle & Contraction Bounds:** Two local analytic crossings ($\Delta_c=N=0$, $\det\mathbf J_*<0$), rotating sediment bowl, and $\ell^1$ Laurent contraction kernel-checked in Lean 4. | Neural surrogates (`LNN-PINN`) do *not* beat classical 1D Chebyshev accuracy on matched radial budgets; local existence guarantees no global continuum radius. |
+| **Two-Gate Unknown-Flux Closure & 6-Column Ledger:** Unspecified-flux quotient compiler (`det M_G=r^6`, `det A_r`), observation-kernel rejection ($Y=h\partial_h-u\partial_u-v\partial_v$), off-orbit weak separation of $\chi h\mathcal Jp$, and matrix slope coercivity $-\operatorname{sym}(D_p\Phi)\succeq \nu I_2$ ([`closed_loop.py`](delivery/evolution/closed_loop.py), [`ISSUES.md`](delivery/ISSUES.md)). | Public experimental datasets (`QM4ZOO`, `Kinect`, `A Coruña` fishway) remain strictly `observable_only`; zero raw trajectories/fields/weights are persisted, and AI assistance is disclosed in the manuscript's AI Assistance Disclosure appendix. |
+
 **Keywords.** Parameter-dependent Lie symmetries, jet bundles, invariant reduction, Saint–Venant–Exner system, material reconstruction, transcritical Briot–Bouquet branches, Laurent series, Chebyshev collocation, structure-constrained neural approximation.
 
 ## Quick start

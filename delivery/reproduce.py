@@ -26,17 +26,21 @@ PROFILES = {
     "numerics": "Check critical points, wet flow, resonances and the shared kernel.",
     "maps": "Evaluate bed and prior-surface forecasts from cached Kinect data.",
     "ml": "Run the optional CPU training, figure export and discovery suite.",
+    "closed_loop": "Run the Two-Gate unknown-flux MovingFrameFluxNet closed loop & zero-leakage summary.",
+    "validity": "Run 5-tier global, local, Lean 4 kernel, and novelty/credibility audit.",
 }
 
 
 def dependencies(profile):
     """Symbolic checks work without the numerical and training packages."""
     packages = ["sympy", "mpmath"]
-    if profile not in ("smoke", "symbolic", "points", "audit"):
+    if profile not in ("smoke", "symbolic", "points", "audit", "validity"):
+        packages.extend(["numpy", "scipy"])
+    if profile == "validity":
         packages.extend(["numpy", "scipy"])
     if profile in ("maps", "inverse", "demo"):
         packages.append("h5py")
-    if profile == "ml":
+    if profile in ("ml", "closed_loop"):
         packages.append("torch")
     versions = {}
     for name in packages:
@@ -144,9 +148,14 @@ def replay(profile, out, options):
         run("delivery/check_thesis_scalar_resonances.py", "--repo-m5")
         run("delivery/emit_compact_receipt_macros.py", "--check")
         run("delivery/check_evolution_report.py")
-        report("delivery/check_mathematics_quality")
+        report("delivery/check_global_local_validity")
+    elif profile == "validity":
+        report("delivery/check_global_local_validity")
+    elif profile == "closed_loop":
+        run("-B", "delivery/evolution/closed_loop.py")
     elif profile == "tests":
         run("-m", "unittest", "discover", "-s", FOLLOW_UP, "-v")
+        run("-m", "unittest", "-v", "delivery/evolution/test_acceptance.py")
     elif profile == "flume":
         run(f"{FOLLOW_UP}/flume.py", "--output", out / "flume.json")
     elif profile == "inlet":

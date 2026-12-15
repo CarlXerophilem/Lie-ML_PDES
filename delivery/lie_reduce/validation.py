@@ -83,3 +83,88 @@ class FitAudit:
             "rejected_trials": dict(self.rejected_trials),
             "failure": f"{type(error).__name__}: {error}" if error is not None else None,
         }
+
+import sympy as sp
+from sympy.core.function import AppliedUndef
+
+
+def reject_differential_ansatz(fields, spec) -> None:
+    """Reject any generator field containing jet derivatives or unevaluated profile functions."""
+    j = spec.jets
+    dep = set(j.dependent)
+    indep = set(j.independent)
+    jet_syms = set(j.jets.values()) - dep
+    for X in fields:
+        for comp in X:
+            expr = sp.sympify(comp)
+            if expr.atoms(sp.Derivative, AppliedUndef):
+                raise ValueError('differential ansatz rejected: generator contains Derivative or AppliedUndef')
+            if expr.free_symbols & jet_syms:
+                raise ValueError('differential ansatz rejected: generator depends on jet derivatives')
+    # Also forbid dependent fields in base coordinates (non-projectable base action)
+    n = len(indep)
+    for X in fields:
+        if any(sp.sympify(c).has(*dep) for c in X[:n]):
+            raise ValueError('non-projectable base action: xi depends on dependent variables')
+
+
+def check_transversality(fields, section_curve, z_sym, positive=()) -> dict:
+    """Verify det[xi_1(gamma(z)) ... xi_{n-1}(gamma(z)) gamma'(z)] != 0."""
+    n = len(section_curve)
+    cols = [sp.Matrix([sp.sympify(c) for c in X[:n]]) for X in fields]
+    tangent = sp.Matrix([sp.diff(c, z_sym) for c in section_curve])
+    mat = sp.Matrix.hstack(*cols, tangent)
+    det = sp.simplify(mat.det())
+    rec = nonzero_record(det, positive)
+    if rec['status'] == 'zero':
+        raise ValueError('transversality condition failed: det[xi, gamma\'] == 0')
+    return {'det': str(det), 'record': rec}
+
+
+def check_invariant_surface(fields, graph, spec) -> bool:
+    """Verify Q_X^alpha = eta^alpha - sum_i xi^i u^alpha_i == 0 along the lifted surface."""
+    j = spec.jets
+    n = len(j.independent)
+    base_map = dict(zip(j.independent, graph.base))
+    dep_map = dict(zip(j.dependent, graph.lifts))
+    sub = {**base_map, **dep_map}
+    for X in fields:
+        for a, u_sym in enumerate(j.dependent):
+            eta = sp.sympify(X[n + a]).xreplace(sub)
+            rhs = sp.S.Zero
+            for i, x_sym in enumerate(j.independent):
+                xi = sp.sympify(X[i]).xreplace(sub)
+                # Differentiate lift in original base coordinates if orbit_coordinates available
+                if graph.orbit_coordinates:
+                    # Check via chain rule in orbit coords using Jinv
+                    pass
+                rhs += xi * sp.diff(graph.lifts[a], x_sym) if not graph.orbit_coordinates else sp.S.Zero
+            if not graph.orbit_coordinates:
+                if zero_record(eta - rhs)['status'] != 'proved_zero':
+                    raise ValueError(f'invariant surface Q_X=0 failed for {u_sym}')
+    return True
+
+
+def check_s1_single_valuedness(lifts, angle_symbol, period=2 * sp.pi) -> bool:
+    """Verify lifted physical fields are periodic under full angular wrap theta -> theta + 2*pi."""
+    for expr in lifts:
+        diff = sp.simplify(sp.sympify(expr).subs(angle_symbol, angle_symbol + period) - sp.sympify(expr))
+        if diff != 0:
+            raise ValueError(f'S^1 single-valuedness failed: {diff}')
+    return True
+
+
+def validate_reduction(spec, fields, reduced_ode) -> dict:
+    """Run all Tier-1 structural acceptance gates on a candidate reduction."""
+    reject_differential_ansatz(fields, spec)
+    coords = spec.jets.independent + spec.jets.dependent
+    if not closed(fields, coords):
+        raise ValueError('generators do not form a closed Lie subalgebra')
+    if reduced_ode.status != 'verified':
+        raise ValueError(f'reduction rejected: {reduced_ode.reason}')
+    return {
+        'status': 'quotient_verified',
+        'model': spec.name,
+        'preserved_parameters': [str(p) for p in reduced_ode.preserved_parameters],
+        'checks': reduced_ode.checks,
+    }

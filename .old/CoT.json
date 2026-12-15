@@ -3,7 +3,7 @@
   "title": "Selected public research milestones and compact archive index",
   "date_range": {
     "from": "2026-07-26",
-    "to": "2026-11-27",
+    "to": "2026-12-14",
     "first_verified_repository_date": "2026-08-20"
   },
   "scope": "Public academic decision summaries, not verbatim chat transcripts or hidden AI reasoning. Dates are from known conversation dates or repository author dates. No July record was available; no events have been invented for that period.",
@@ -111,6 +111,40 @@
       "topic": "Deep script cleanup and thesis-basis-v1 freeze",
       "decision_summary": "Pruned 51 redundant/legacy Python scripts (79 -> 28 total, retaining bin/verify_klausen.py and consolidating figure_data.py + data_discovery_benchmark.py into delivery/planar_ode_experiments.py), removed duplicate theorem-evidence scripts/archives already pinned at commit dc9a445, flattened ref/ per AGENTS.md, aligned notation/figures/citations (including Otto et al. 2025), and froze thesis-basis-v1.",
       "source": "Repository cleanup & Phase 0 freeze (anchored to dc9a445 and badd273)"
+    },
+    {
+      "date": "2026-12-14",
+      "topic": "Peer-review repository simplification and historical log pruning",
+      "decision_summary": "Pruned unreferenced configs, redundant draft docs, duplicate PDF binary, raw grid trajectory dump, and superseded static log dumps from the working tree while preserving all 8 frozen dissertation receipts. All removed files remain addressable at pinned commit 1b1a8a7.",
+      "source": "https://github.com/CarlXerophilem/Lie-ML_PDES/tree/1b1a8a7",
+      "pinned_commit": "703afff",
+      "pruned_paths": [
+        "configs/lieml-live.service",
+        "configs/sa9.8xlarge64.json",
+        "delivery/annular-transcritical-theorem-20261101/pdf/local-continuation.pdf",
+        "delivery/check_mathematics_quality.py",
+        "delivery/logs/bed_Q_u__.json",
+        "delivery/logs/bed_kappa_u__3_.json",
+        "delivery/logs/check_multid.json",
+        "delivery/logs/experiment_lie_E1.json",
+        "delivery/logs/experiment_lie_E2.json",
+        "delivery/logs/experiment_lie_M.json",
+        "delivery/logs/experiment_lie_P.json",
+        "delivery/logs/experiment_ml_E1.json",
+        "delivery/logs/experiment_ml_Eexch.json",
+        "delivery/logs/experiment_ml_M.json",
+        "delivery/logs/experiment_ml_P.json",
+        "delivery/logs/planar_ml/planar_ode_grids.json",
+        "delivery/logs/public_release_verification.json",
+        "delivery/logs/reduce_E1.json",
+        "delivery/logs/reduce_E2.json",
+        "delivery/logs/repository_audit.txt",
+        "delivery/mathematics_quality_review.md",
+        "delivery/mathematics_quality_review_contract.json",
+        "delivery/thesis_math_audit_ledger.md",
+        "docs/Lie_SVE_workflow_architecture.md",
+        "docs/Lie_reduction_en.md"
+      ]
     }
   ],
   "commit_index": [

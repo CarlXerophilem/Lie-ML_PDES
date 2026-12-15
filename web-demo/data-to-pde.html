@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="An offline forward and inverse LNN-PINN workflow for the dissertation's anchored Saint–Venant–Exner annulus.">
+  <meta name="color-scheme" content="light">
+  <meta http-equiv="Cache-Control" content="no-store">
+  <title>Data to PDE · Flow &amp; Symmetry</title>
+  <link rel="icon" href="annulus.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="workflow.css">
+  <script defer src="math.js"></script>
+  <script defer src="lnn-weights.js"></script>
+  <script defer src="workflow.js"></script>
+  <script defer src="workflow-ui.js"></script>
+</head>
+<body>
+  <a href="#workflow" class="skip">Skip to the workflow</a>
+  <header class="mast">
+    <div class="wrap topbar">
+      <a class="brand" href="index.html"><span class="logo" aria-hidden="true">≋</span> Flow &amp; Symmetry</a>
+      <nav aria-label="Main navigation"><a href="index.html#lab">Experiments</a><a href="data-to-pde.html" aria-current="page">Data to PDE</a><a class="paper-link" href="../draft/dissertation_wku_compact.pdf#page=54">Dissertation PDF</a></nav>
+    </div>
+    <div class="wrap workflow-hero">
+      <div><p class="kicker">Bidirectional LNN-PINN</p><h1>Data to <em>PDE.</em></h1><p class="intro">Predict depth and bed elevation from a PDE, or work backward from radial gauges to estimate the parameters of the paper’s annular model.</p></div>
+      <dl class="hero-facts">
+        <div><dt>Model</dt><dd>Anchored E₂ · outward H₊ branch</dd></div>
+        <div><dt>Radial domain</dt><dd>0.85 ≤ r ≤ 2.0</dd></div>
+        <div><dt>Neural checkpoint</dt><dd>Frozen dissertation weights · no retraining</dd></div>
+      </dl>
+    </div>
+  </header>
+  <main id="workflow" class="wrap workflow-main">
+    <noscript><p>The browser workflow requires JavaScript. The dissertation remains available from the link above.</p></noscript>
+    <div class="scope-note"><strong>Known PDE family, unknown parameters.</strong> The module fits <var>m</var>, <var>k</var>, and <var>δ</var> in a fixed dimensionless model. It does not discover arbitrary PDE terms or infer symmetry from raw field data.</div>
+    <div class="tabs" role="tablist" aria-label="Workflow direction">
+      <button type="button" role="tab" id="fwd-tab" aria-controls="fwd" aria-selected="true">Forward · PDE to profiles</button>
+      <button type="button" role="tab" id="inv-tab" aria-controls="inv" aria-selected="false" tabindex="-1">Backward · Gauges to PDE</button>
+    </div>
+    <section id="fwd" role="tabpanel" aria-labelledby="fwd-tab" class="workbench">
+      <form class="controls" id="forward-form">
+        <p class="kicker">Forward inputs</p>
+        <h2>Predict a profile</h2>
+        <p>Choose the three closure and crossing parameters. The network predicts the remainder after imposing the exact crossing depth and slope.</p>
+        <div class="workflow-inputs">
+          <label>Flux exponent <var>m</var><input type="number" id="wm" min="1.5" max="3.5" step="any" value="2.35" required></label>
+          <label>Transport ratio <var>k</var> = <var>K/G</var><input type="number" id="wk" min="2" max="10" step="any" value="5.3" required></label>
+          <label>Saddle margin <var>δ</var><input type="number" id="wd" min="1" max="3" step="any" value="2.25" required></label>
+        </div>
+        <button class="primary workflow-button" type="submit">Run forward prediction</button>
+        <details><summary>Model and numerical choices</summary>
+          <p>The network gives <var>H</var> = 1 + ℓ₊<var>ρ</var> + <var>ρ</var>²<var>R</var><sub>θ</sub>, where <var>ρ</var> = <var>r</var> − 1. Composite Simpson quadrature reconstructs the bed from <var>Z</var>′. The independent browser curve uses two-sided Taylor-seeded RK4 rather than the dissertation’s Chebyshev refinement.</p>
+        </details>
+      </form>
+      <div class="visual" id="forward-visual">
+        <div class="visual-head"><div><p class="kicker">Live solve</p><h2>Network vs. classical</h2></div>
+          <label>Plot <select id="forward-field"><option value="H">Water depth</option><option value="Z">Bed elevation</option></select></label></div>
+        <p class="notice" id="forward-status" role="status">Preparing the default forward prediction…</p>
+        <div class="chart" id="forward-chart"></div>
+        <div class="legend" id="forward-legend"></div>
+        <dl class="workflow-metrics" id="forward-metrics"></dl>
+      </div>
+    </section>
+    <section id="inv" role="tabpanel" aria-labelledby="inv-tab" class="workbench" hidden>
+      <form class="controls" id="inverse-form">
+        <p class="kicker">Backward inputs</p>
+        <h2>Fit radial gauges</h2>
+        <p>Load a synthetic test or supply your own dimensionless <var>r,H,Z</var> gauges. Use the model’s datum <var>Z</var>(1) = 0. Uploaded data stay in this browser.</p>
+        <div class="workflow-inputs">
+          <label>Assumed relative noise (%)<input type="number" id="noise" min="0" max="10" step="any" value="0" required></label>
+          <button class="secondary" type="button" id="make-synthetic">Load synthetic gauges</button>
+          <label>Import a CSV file<input id="csv-file" type="file" accept=".csv,text/csv,text/plain"></label>
+          <label for="gauges">Gauge CSV <small>10–200 rows · header r,H,Z</small></label>
+          <textarea id="gauges" spellcheck="false" rows="7" required></textarea>
+        </div>
+        <p id="input-source" class="input-source" role="status"></p>
+        <button class="primary workflow-button" type="submit" id="fit-button">Run inverse fit</button>
+        <details><summary>How the candidate is tested</summary>
+          <p>The LNN supplies the warm start. RK4 refinement fits four out of every five gauges (in radius order) without differentiating the observations. The remaining gauges are held out. Both sets must pass depth and bed RMSE gates, with each field scaled by its training-set RMS (bed scale floored at 0.25). The threshold is 2.5 × the declared relative noise, with a 5 × 10<sup>−7</sup> numerical floor. A step-size screen and a local sensitivity check flag numerical or identification limits. These are screening rules, not confidence intervals.</p>
+        </details>
+      </form>
+      <div class="visual" id="inverse-visual">
+        <div class="visual-head"><div><p class="kicker">Fit and validation</p><h2>Gauges vs. fitted profile</h2></div>
+          <label>Plot <select id="inverse-field"><option value="H">Water depth</option><option value="Z">Bed elevation</option></select></label></div>
+        <p class="notice" id="inverse-status" role="status">Run the fit to score the held-out gauges and test whether to emit a PDE candidate.</p>
+        <div class="chart" id="inverse-chart"></div>
+        <div class="legend" id="inverse-legend"></div>
+        <dl class="workflow-metrics" id="inverse-metrics"></dl>
+        <section id="candidate" class="candidate" hidden aria-labelledby="candidate-title">
+          <div class="candidate-head"><h3 id="candidate-title">Calibrated candidate</h3><div class="candidate-actions"><button class="secondary" type="button" id="use-candidate">Inspect in forward view</button><button class="secondary" type="button" id="save-candidate">Download JSON</button></div></div>
+          <pre id="pde"></pre>
+        </section>
+      </div>
+    </section>
+    <section class="workbench ledger-panel" id="evidence-ledger-panel" aria-labelledby="ledger-heading" style="margin-top:20px">
+      <div class="controls">
+        <p class="kicker">Unknown-Flux Audit (P2.2)</p>
+        <h2 id="ledger-heading">6-Column Evidence Ledger</h2>
+        <p>Unknown-flux parent closure is gated independently from reduced-orbit rollout and empirical channel fit.</p>
+        <div class="workflow-inputs">
+          <label for="ledger-regime">Evidence Regime
+            <select id="ledger-regime">
+              <option value="transverse_parent_verified">Transverse off-orbit + weak balance</option>
+              <option value="radial_quotient_only">Radial / time quotient only</option>
+              <option value="chi_equivalence_class">Collinear orbit chi equivalence class</option>
+              <option value="field_observable_only">Public flume / dam-break / fishway</option>
+            </select>
+          </label>
+        </div>
+        <button class="secondary" type="button" id="export-parent-ledger">Export parent PDE status</button>
+      </div>
+      <div class="visual">
+        <p class="notice" id="ledger-gate-notice" role="status"></p>
+        <dl class="workflow-metrics" id="ledger-columns"></dl>
+      </div>
+    </section>
+    <div class="workflow-foot">
+      <p>The network is the paper’s exported checkpoint. The browser implementation reuses its weights but uses different bed quadrature and classical solvers; it does not reproduce the appendix’s training runs or timings.</p>
+      <a class="source-link" href="../draft/dissertation_wku_compact.pdf#page=54">Read the paper’s bidirectional workflow</a>
+    </div>
+  </main>
+  <footer><div class="wrap footer"><div><strong>Flow &amp; Symmetry</strong><p>Saint–Venant–Exner dissertation companion.</p></div><a href="index.html">Back to the lab</a></div></footer>
+</body>
+</html>

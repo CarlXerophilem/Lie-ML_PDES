@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Explore symmetry jumps, exact bed drift, and hydraulic crossings in Yihong Xiao's Saint–Venant–Exner dissertation.">
+  <meta name="color-scheme" content="light">
+  <title>Flow &amp; Symmetry · Saint–Venant–Exner Lab</title>
+  <link rel="icon" href="annulus.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="style.css">
+  <script defer src="math.js"></script>
+  <script defer src="app.js"></script>
+</head>
+<body>
+  <a href="#lab" class="skip">Skip to the experiments</a>
+  <header class="mast">
+    <div class="wrap topbar">
+      <a class="brand" href="#"><span class="logo" aria-hidden="true">≋</span> Flow &amp; Symmetry</a>
+      <nav aria-label="Main navigation"><a href="#lab">Experiments</a><a href="data-to-pde.html">Data to PDE</a><a href="#evidence">Results</a><a class="paper-link" href="../draft/dissertation_wku_compact.pdf">Dissertation PDF</a></nav>
+    </div>
+    <div class="wrap hero">
+      <div class="hero-copy">
+        <p class="kicker">Interactive dissertation companion</p>
+        <h1>Where flow<br>turns <em>critical.</em></h1>
+        <p class="intro">Water moves sediment. The bed reshapes the flow. Explore how symmetry turns that coupled system into profiles you can inspect.</p>
+        <div class="hero-actions"><a class="primary" href="#lab">Explore the experiments</a><span>Yihong Xiao · Wenzhou-Kean University</span></div>
+      </div>
+      <figure class="hero-figure">
+        <img src="annulus.svg" alt="Projected view of a full open annulus. Concentric circles are rotation orbits, the orange dashed circle has radial Froude number one, and the radial cut crosses it.">
+        <figcaption><span>Saint–Venant–Exner</span><span>Annular model · E₂</span></figcaption>
+      </figure>
+    </div>
+  </header>
+  <main id="lab" class="wrap">
+    <noscript><p>This companion needs JavaScript for the live plots. The results table and dissertation links remain available below.</p></noscript>
+    <section class="lab" aria-labelledby="lab-title">
+      <div class="section-heading">
+        <div><p class="kicker">The interactive lab</p><h2 id="lab-title">From symmetry to solutions</h2></div>
+        <p>Start with the crossing, then see a closed-form solution and the parameter values where new symmetries appear.</p>
+      </div>
+      <div class="tabs" role="tablist" aria-label="Choose an experiment">
+        <button role="tab" aria-controls="crossing" aria-selected="true" id="tab-crossing"><span class="tab-icon" aria-hidden="true">∿</span> Hydraulic crossing</button>
+        <button role="tab" aria-controls="drift" aria-selected="false" tabindex="-1" id="tab-drift"><span class="tab-icon" aria-hidden="true">≋</span> Bed drift</button>
+        <button role="tab" aria-controls="strata" aria-selected="false" tabindex="-1" id="tab-strata"><span class="tab-icon" aria-hidden="true">⊕</span> Symmetry jumps</button>
+      </div>
+      <section id="crossing" role="tabpanel" aria-labelledby="tab-crossing">
+        <div class="workbench">
+          <aside class="controls" aria-label="Annular experiment controls">
+            <p class="kicker">E₂ · Radial quotient</p><h3>Two ways through the saddle</h3>
+            <p>Rotation removes the angle. Steady profiles with uniform bed drift remove explicit time. Only radius <var>r</var> remains.</p>
+            <div class="inputs">
+              <div class="input-line"><label for="am">Flux exponent <var>m</var></label><output id="am-val" for="am"></output><input id="am" type="range" min="1.5" max="3.5" value="2.5" step=".05"></div>
+              <div class="input-line"><label for="ak">Transport ratio <var>k</var></label><output id="ak-val" for="ak"></output><input id="ak" type="range" min="2" max="10" value="6" step=".1"></div>
+              <div class="input-line"><label for="ad">Saddle margin <var>δ</var></label><output id="ad-val" for="ad"></output><input id="ad" type="range" min="-2" max="4" value="2" step=".25"></div>
+            </div>
+            <div class="presets" aria-label="Annular parameter presets"><button type="button" data-delta="2">Saddle</button><button type="button" data-delta="0">Threshold</button><button type="button" data-delta="-2">Node example</button></div>
+            <details><summary>Equations and assumptions</summary>
+              <p>Anchored slice: <var>f</var> = 0, <var>g</var> = <var>G</var> = <var>C</var>₁ = <var>C</var>₂ = 1, with <var>k</var> = <var>K</var>/<var>G</var> and <var>δ</var> = <var>γ</var><sub>*</sub> − <var>γ</var>. Sediment flux is chosen so that Δ<sub>c</sub> = <var>N</var> = 0 at (<var>r</var>, <var>H</var>) = (1, 1).</p>
+              <p>Δ<sub>c</sub> <var>H</var>′ = <var>N</var>; Δ<sub>c</sub> = <var>H</var> − <var>V</var>², <var>N</var> = <var>H</var>(<var>S</var>/<var>r</var> − <var>Z</var>′), with <var>V</var> = 1/(<var>rH</var>), <var>W</var> = 1/<var>r</var>, and <var>S</var> = <var>V</var>² + <var>W</var>². See the <a href="../draft/dissertation_wku_compact.pdf#page=29">crossing theorem</a>.</p>
+            </details>
+          </aside>
+          <div class="visual">
+            <div class="visual-head"><div><p class="kicker">Local profiles · computed live</p><h3 id="annular-title">Depth across the critical radius</h3></div>
+              <label for="metric">Plot <select id="metric"><option value="H">Depth</option><option value="Fr">Radial Froude</option><option value="Z">Bed elevation</option></select></label>
+            </div>
+            <div id="annular-graph" class="chart"></div>
+            <div class="legend" id="annular-legend"></div>
+            <p id="annular-state" class="notice" role="status"></p>
+            <div class="readings">
+              <div><span>det <var>J</var><sub>*</sub></span><strong id="det"></strong></div>
+              <div><span><var>H</var>′<sub>+</sub>(1)</span><strong id="plus-slope"></strong></div>
+              <div><span><var>H</var>′<sub>−</sub>(1)</span><strong id="minus-slope"></strong></div>
+              <div><span>Drift <var>γ</var> = <var>c</var>/<var>G</var></span><strong id="gamma"></strong></div>
+            </div>
+          </div>
+        </div>
+        <p class="caption">The radial Froude number Fr<sub>r</sub> = |<var>V</var>|/√(<var>gH</var>) compares the flow speed with the speed of surface waves on a frozen bed. Near <var>r</var> = 1 it falls through 1 on <var>H</var><sub>+</sub> and rises through 1 on <var>H</var><sub>−</sub>. This is not the wave-speed criterion of the full mobile-bed PDE.</p>
+      </section>
+      <section id="drift" role="tabpanel" aria-labelledby="tab-drift" hidden>
+        <div class="workbench">
+          <aside class="controls" aria-label="Bed drift controls">
+            <p class="kicker">E₁ · Exact profile</p><h3>A moving bed, a steady shape</h3>
+            <p>Water depth and velocity are steady. The bed and free surface shift vertically together at the uniform rate <var>α</var>.</p>
+            <div class="inputs">
+              <div class="input-line"><label for="dm">Flux exponent <var>m</var></label><output id="dm-val" for="dm"></output><input id="dm" type="range" min="1" max="4" value="2" step=".1"></div>
+              <div class="input-line"><label for="da">Bed drift <var>α</var></label><output id="da-val" for="da"></output><input id="da" type="range" min="-1.5" max="1.5" value=".5" step=".05"></div>
+              <div class="input-line"><label for="dt">Time <var>t</var></label><output id="dt-val" for="dt"></output><input id="dt" type="range" min="0" max="2" value="0" step=".05"></div>
+            </div>
+            <div class="presets"><button id="play" type="button">Play time</button><button id="reset-time" type="button">Reset time</button></div>
+            <details><summary>Exact formulas</summary><p>With <var>g</var> = <var>κ</var> = <var>U</var>₀ = <var>H</var>₀ = 1 and <var>x</var>₀ = <var>Z</var>₀ = 0, <var>U</var> = (1 − <var>αx</var>)<sup>1/<var>m</var></sup>, <var>H</var> = 1/<var>U</var>, and <var>B</var> = 3/2 − <var>H</var> − <var>U</var>²/2 + <var>αt</var>. See the <a href="../draft/dissertation_wku_compact.pdf#page=21">bed-drift theorem</a>.</p></details>
+          </aside>
+          <div class="visual">
+            <div class="visual-head"><div><p class="kicker">Closed form · computed live</p><h3>Water and bed elevation</h3></div></div>
+            <div id="drift-graph" class="chart"></div>
+            <div class="legend"><span><i class="plus"></i> Free surface <var>B</var> + <var>H</var></span><span><i class="minus"></i> Bed <var>B</var></span></div>
+            <p id="drift-state" class="notice"></p>
+            <div class="readings"><div><span>Water flux <var>HU</var></span><strong>1</strong></div><div><span>Flux gradient d<var>Q</var>(<var>U</var>)/d<var>x</var></span><strong id="qx"></strong></div><div><span>Bed shift <var>αt</var></span><strong id="shift"></strong></div></div>
+          </div>
+        </div>
+        <p class="caption">Try changing time without changing <var>α</var>: the vertical separation is the water depth, and it does not change. The hatched region, when present, lies outside the positive branch.</p>
+      </section>
+      <section id="strata" role="tabpanel" aria-labelledby="tab-strata" hidden>
+        <div class="workbench">
+          <aside class="controls" aria-label="Symmetry classification controls">
+            <p class="kicker">E₁, M, P · Positive charts</p><h3>One exponent, different symmetries</h3>
+            <p><var>m</var> controls how strongly sediment transport scales with speed. At isolated exact values, an extra transformation preserves the equation.</p>
+            <div class="inputs"><div class="input-line"><label for="sm">Flux exponent <var>m</var></label><output id="sm-val" for="sm"></output><input id="sm" type="range" min="1" max="4" step=".01" value="3"></div></div>
+            <div class="presets" aria-label="Symmetry exponent presets"><button data-m="1">m = 1</button><button data-m="2">m = 2</button><button data-m="3">m = 3</button><button data-m="3.01">m = 3.01</button></div>
+            <p>Compare 3 with 3.01. The additional symmetry belongs to an exact stratum, not an interval.</p>
+            <a class="source-link" href="../draft/dissertation_wku_compact.pdf#page=18">Classification table in the PDF</a>
+          </aside>
+          <div class="visual">
+            <div class="visual-head"><div><p class="kicker">Unrestricted smooth point classification · 1+1D</p><h3>Dimension of the point-symmetry algebra</h3></div></div>
+            <div class="ranks" id="ranks"></div>
+            <div class="sym-figure">
+              <div id="sym-graph" class="chart"></div>
+              <div class="input-line orbit-control"><label for="se">Move along the orbit <var>ε</var></label><output id="se-val" for="se"></output><input id="se" type="range" min="-.5" max=".5" value="0" step=".01"></div>
+              <p id="sym-caption"></p>
+            </div>
+          </div>
+        </div>
+        <p class="caption">The compatible material model <var>M</var> (E<sub>L</sub>) reconstructs E₁ under the paper’s hypotheses; the printed scalar model <var>P</var> (E<sub>P</sub>) is separate. A shared dimension does not make their equations equivalent.</p>
+      </section>
+    </section>
+    <section id="evidence" class="evidence" aria-labelledby="evidence-title">
+      <div class="section-heading">
+        <div><p class="kicker">Results from the dissertation</p><h2 id="evidence-title">Chebyshev wins on accuracy</h2></div>
+        <p>Forward prediction on eight held-out annular profiles, compared with a DOP853 numerical reference on <var>r</var> ∈ [0.85, 2.0]. These are reported CPU results, not browser timings.</p>
+      </div>
+      <div class="table-wrap" tabindex="0" role="region" aria-label="Forward benchmark comparison">
+        <table><caption class="sr-only">Forward benchmark, dissertation Table E.1</caption>
+          <thead><tr><th scope="col">Method</th><th scope="col">Median depth error</th><th scope="col">Median bed error</th><th scope="col">Training</th><th scope="col">Solve / query</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">1D Chebyshev</th><td>3.70 × 10<sup>−11</sup></td><td>3.01 × 10<sup>−13</sup></td><td>0 s</td><td>69.9 ms</td></tr>
+            <tr><th scope="row">Forward LNN-PINN</th><td>2.11 × 10<sup>−3</sup></td><td>3.83 × 10<sup>−4</sup></td><td>43.1 s</td><td>2.45 ms</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="evidence-note"><p>The trained network queried faster, but it did not demonstrate an overall forward advantage: its errors were much larger and it required offline training. This comparison does not settle inverse estimation or other PDEs.</p><a class="source-link" href="../draft/dissertation_wku_compact.pdf#page=53">Table E.1 in the PDF</a></div>
+      <a class="source-link" href="data-to-pde.html">Run the LNN-PINN forward and backward workflow</a>
+    </section>
+  </main>
+  <footer><div class="wrap footer"><div><strong>Flow &amp; Symmetry</strong><p>Companion to <cite>Parameter-Dependent Lie Symmetries and Semi-Analytical Solutions of Nonlinear PDEs</cite>.</p></div><a href="../draft/dissertation_wku_compact.tex">LaTeX source</a></div></footer>
+</body>
+</html>

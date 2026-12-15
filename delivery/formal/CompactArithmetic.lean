@@ -48,8 +48,42 @@ private def correctedEulerRows (u h g : Rat) : Rat × Rat :=
 theorem eulerWeightWitness :
     originalEulerRows 1 1 2 = (2, 1) ∧ correctedEulerRows 1 1 2 = (0, 0) := by decide +kernel
 
+-- Gate 2: Polar weight-3 divergence factor (r^{-1} d/dr (r * r^3) = 4 r^2) and pullback det M_G = r^6 * det(O)
+private def det2 (a11 a12 a21 a22 : Rat) : Rat := a11 * a22 - a12 * a21
+
+theorem quotientWeightAndDivergenceWitness :
+    let r : Rat := 3 / 2
+    let detO := det2 (3 / 5) (-4 / 5) (4 / 5) (3 / 5)
+    let detMG := (r^2) * (r^2 * detO) * (r^2)
+    detO = 1 ∧ detMG = r^6 ∧ detMG > 0 ∧ (1 + 3 : Rat) = 4 := by decide +kernel
+
+-- Gate 1: Transverse ambiguity delta = h_y B_x - h_x B_y (zero on radial orbit, nonzero off orbit)
+theorem transverseAmbiguityWitness :
+    let hx0 : Rat := (5 / 3) * (-1 / 2)
+    let hy0 : Rat := (5 / 3) * (3 / 4)
+    let bx0 : Rat := (-7 / 4) * (-1 / 2)
+    let by0 : Rat := (-7 / 4) * (3 / 4)
+    det2 hx0 hy0 bx0 by0 = 0 ∧
+    det2 hx0 hy0 (bx0 + 1 / 3) (by0 + 1 / 2) ≠ 0 := by decide +kernel
+
+-- Gate 1: Observation kernel Y = h d_h - u d_u - v d_v preserves m = h w yet fails F_h prolongation
+theorem observationKernelRejectionWitness :
+    let h : Rat := 2
+    let u : Rat := 3 / 2
+    let v : Rat := -1 / 2
+    let hx : Rat := 1 / 4
+    let hy : Rat := -1 / 8
+    let ux : Rat := 1 / 2
+    let vy : Rat := 1 / 3
+    let div_hw := u * hx + h * ux + v * hy + h * vy
+    -- D_U(h*u) Y = (-u)*h + h*u, D_U(h*v) Y = (-v)*h + h*v; pr^(1)Y(F_h)|_{F_h=0} = -div(h*w)
+    (-u * h + h * u) = 0 ∧ (-v * h + h * v) = 0 ∧ (-div_hw) ≠ 0 := by decide +kernel
+
 #print axioms laurentRationals
 #print axioms picardRationals
 #print axioms eulerWeightWitness
+#print axioms quotientWeightAndDivergenceWitness
+#print axioms transverseAmbiguityWitness
+#print axioms observationKernelRejectionWitness
 
 end CompactArithmetic

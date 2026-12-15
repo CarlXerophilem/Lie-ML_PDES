@@ -1,0 +1,59 @@
+name: Verify Symbolic, Lean 4 & Credibility
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  lean4-kernel:
+    name: Lean 4 Kernel Arithmetic
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Lean 4.33.0 via elan
+        run: |
+          TOOLCHAIN="$(tr -d '\r\n' < delivery/formal/lean-toolchain)"
+          curl https://elan.lean-lang.org/elan-init.sh -sSf | sh -s -- -y --default-toolchain "$TOOLCHAIN"
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+      - name: Kernel-check CompactArithmetic.lean (zero sorryAx)
+        run: |
+          TOOLCHAIN="$(tr -d '\r\n' < delivery/formal/lean-toolchain)"
+          elan run "$TOOLCHAIN" lean delivery/formal/CompactArithmetic.lean | tee lean_out.txt
+          if grep -q "sorryAx" lean_out.txt; then
+            echo "ERROR: sorryAx detected in Lean 4 output" >&2
+            exit 1
+          fi
+          for thm in laurentRationals picardRationals eulerWeightWitness quotientWeightAndDivergenceWitness transverseAmbiguityWitness observationKernelRejectionWitness; do
+            grep -q "$thm" lean_out.txt
+          done
+
+  symbolic-audit-and-credibility:
+    name: Symbolic, Audit, Acceptance & Novelty/Credibility
+    needs: lean4-kernel
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - name: Install Python dependencies
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -e .
+          python -m pip install -r delivery/requirements-live.txt
+          python -m pip install torch --index-url https://download.pytorch.org/whl/cpu
+      - name: Run symbolic, audit, point-kernel & acceptance checks
+        run: |
+          python -B delivery/reproduce.py symbolic
+          python -B delivery/reproduce.py audit
+          python -B delivery/reproduce.py points
+          python -B delivery/reproduce.py tests
+          python -B delivery/reproduce.py validity
+      - name: Run web-demo unit tests and Radau parity
+        run: |
+          node --test web-demo/math.test.cjs web-demo/workflow.test.cjs
+          python -B web-demo/check_reference.py

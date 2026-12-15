@@ -1,0 +1,190 @@
+{
+  "schema_version": 2,
+  "environment": {
+    "python": "3.14.2",
+    "numpy": "2.3.5",
+    "torch": "2.12.0+cpu"
+  },
+  "six_column_evidence_ledger": {
+    "data_support": {
+      "synthetic_controls": [
+        "ctrl_cubic_m3",
+        "ctrl_non_homog_m1",
+        "ctrl_transverse_chi",
+        "ctrl_rot_violating"
+      ],
+      "real_datasets": {
+        "qm4zoo": {
+          "status": "observable_only",
+          "source": "qm4zoo"
+        },
+        "kinect": {
+          "status": "observable_only",
+          "source": "kinect"
+        },
+        "fishway": {
+          "status": "observable_only",
+          "source": "fishway"
+        }
+      }
+    },
+    "symmetry_origin": {
+      "1d_lagrangian_collapse": {
+        "1d_collapse_status": "collapsed_to_compatible_scalar",
+        "1d_affine_dim_before": 30,
+        "1d_affine_dim_after": 12,
+        "2d_action": "route_to_eulerian_moving_frames"
+      },
+      "2d_shared_affine_kernel": {
+        "unknowns_full_affine": 56,
+        "rank_m3": 50,
+        "dim_m3": 6,
+        "rank_m1": 51,
+        "dim_m1": 5,
+        "rank_m5": 51,
+        "dim_m5": 5,
+        "D_admitted_m3": true,
+        "D_rejected_m1": true,
+        "D_rejected_m5": true
+      },
+      "point_svd_route_a": {
+        "rank": 50,
+        "null_dim": 6,
+        "provenance_tag": "sampled_only"
+      },
+      "obs_kernel_rejected": true
+    },
+    "quotient_status": {
+      "p11_time_status": "quotient_verified",
+      "p11_non_cubic_revoked": true,
+      "p11_faults_rejected": {
+        "missing_factor_4": "rejected",
+        "unrotated_velocity": "rejected",
+        "flipped_coriolis": "rejected",
+        "angular_flux": "rejected"
+      },
+      "p11_diff_ansatz_rejected": true
+    },
+    "identifiability_status": {
+      "transverse_groups": {
+        "symmetric_orbit": {
+          "status": "equivalence_class",
+          "reason": "radial_gradients_delta_zero",
+          "max_abs_delta": 1.734723475976807e-18,
+          "identifies_chi": false
+        },
+        "off_orbit_excited": {
+          "status": "identifiable_chi",
+          "chi_hat": 0.45000000000000007,
+          "se_chi": 0.0,
+          "info_dTd": 1.39122080245228e-07,
+          "identifies_chi": true
+        },
+        "off_orbit_low_snr": {
+          "status": "insufficient_excitation",
+          "chi_hat": -295.3404835017677,
+          "se_chi": 670.2579551292482,
+          "info_dTd": 1.39122080245228e-07,
+          "identifies_chi": false
+        },
+        "free_network_redundant": {
+          "status": "equivalence_class",
+          "reason": "free_flux_network_can_absorb_chi_hJp",
+          "info_dTd": 1.39122080245228e-07,
+          "identifies_chi": false
+        }
+      },
+      "projected_info_full_rank": true,
+      "pre_unblinding_separable": true
+    },
+    "evolution_validity": {
+      "moving_frame_closure": {
+        "parent_flux": {
+          "candidate_id": "moving_frame_parent",
+          "converged": true,
+          "can_export_parent_pde": true,
+          "rollout_rmse": 4.693723580424548e-05
+        },
+        "quotient_only": {
+          "candidate_id": "quotient_scalar_only",
+          "converged": true,
+          "can_export_parent_pde": false,
+          "rollout_rmse": 0.00027192062373032817
+        },
+        "learned_so2_covariant": true,
+        "learned_weight3_homogeneous": true,
+        "coercive": true,
+        "coercivity_nu_min": 0.0026712743453928536,
+        "p14_with_slope_residual": 0.0003866340988659717,
+        "p14_missing_slope_residual": 0.012661990038715371,
+        "p14_missing_slope_exposed": true
+      }
+    },
+    "baseline_comparison": {
+      "flume_outlet_holdout": null,
+      "kinect_bed_holdout": {
+        "doi": "10.5281/zenodo.17777387",
+        "manifest_sha256": "0b377ca851ee482af5abc9e46c0e2c18c324436f4e2e643e76fbb26ef53163a7",
+        "maps": 11,
+        "cases": 6,
+        "sites": 26295,
+        "omitted": "O4 event 2 to 3 lacks the prior water frame",
+        "map_mean_rmse_mm": {
+          "persistence": 4.336662593045284,
+          "bed": 4.384904781883356,
+          "prior_surface": 4.174247225194493
+        },
+        "held_out": {
+          "central_pier": {
+            "persistence": 4.90259951544183,
+            "bed": 4.762914163594943,
+            "prior_surface": 4.320465981221121
+          },
+          "rectangular_lateral": {
+            "persistence": 3.7357739658716946,
+            "bed": 3.986950991180639,
+            "prior_surface": 3.953240335491337
+          },
+          "rounded_lateral": {
+            "persistence": 4.383264866081339,
+            "bed": 4.411497327204859,
+            "prior_surface": 4.273964736763197
+          }
+        },
+        "identified_pde": null,
+        "limitation": "No matched velocity. The forecasts advance one event."
+      },
+      "fishway_holdout": {
+        "doi": "10.5281/zenodo.16787119",
+        "sha256": "91af48b42b88f440d1d8b361169281c03ca80dc69b515fdc8c1d349f4879cc74",
+        "distance_tolerance": 1e-06,
+        "coincident": 0,
+        "median_separation": 0.05000999900019992,
+        "depth": {
+          "sites": 89,
+          "slabs": 5,
+          "frame_defect": 2.6645352591003757e-15,
+          "component_rmse": {
+            "mean": 0.02412597396931694,
+            "nearest": 0.020308288637038832,
+            "kernel": 0.01785913347919271
+          }
+        },
+        "velocity": {
+          "sites": 101,
+          "slabs": 5,
+          "frame_defect": 4.524158825347513e-14,
+          "component_rmse": {
+            "mean": 0.259705657289689,
+            "nearest": 0.15219287453022234,
+            "kernel": 0.2511746973106684,
+            "orbit_restriction": 0.266496957713467
+          }
+        },
+        "identified_pde": null,
+        "limitation": "Unpaired spatial channels. No depth-average or time record assumed."
+      }
+    }
+  },
+  "wall_seconds": 39.52
+}

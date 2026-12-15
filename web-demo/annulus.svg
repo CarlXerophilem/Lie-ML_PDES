@@ -1,0 +1,62 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 608 390">
+ <defs>
+  <linearGradient id="water" x1="0" y1="1" x2="1" y2="0" gradientUnits="objectBoundingBox">
+   <stop stop-color="#113750"/><stop offset=".5" stop-color="#1d6773"/><stop offset="1" stop-color="#247186"/>
+  </linearGradient>
+  <pattern id="grid" width="25" height="25" patternUnits="userSpaceOnUse"><path d="M25 0H0V25" fill="none" stroke="#729eaa" stroke-opacity=".17"/></pattern>
+  <radialGradient id="fade"><stop offset=".6" stop-color="white"/><stop offset="1" stop-color="black"/></radialGradient>
+  <mask id="gridFade"><rect width="608" height="390" fill="url(#fade)"/></mask>
+  <marker id="arrow" orient="auto" markerWidth="8" markerHeight="8" refX="7" refY="4" markerUnits="userSpaceOnUse"><path d="M0 1 7 4 0 7" fill="none" stroke="#a5e3dd" stroke-width="1.2"/></marker>
+ </defs>
+ <style>
+ .contour{fill:none;stroke:#98e1dd;stroke-opacity:.28}
+ .boundary{fill:none;stroke:#b8f3ec;stroke-opacity:.82;stroke-dasharray:4 5;stroke-width:1.5}
+ .sonic{fill:none;stroke:#ffb078;stroke-width:2;stroke-dasharray:5 5}
+ .vector{fill:none;stroke:#a5e3dd;stroke-width:1.5;marker-end:url(#arrow)}
+ .guide{fill:none;stroke:#afc7d2;stroke-opacity:.82;stroke-width:1}
+ text{font:13px Consolas,monospace;fill:#d1e7ed;letter-spacing:.03em}
+ </style>
+ <rect width="608" height="390" fill="url(#grid)" mask="url(#gridFade)"/>
+ <g transform="rotate(-17 302 199)">
+  <path d="M104 199a198 128.7 0 1 0 396 0a198 128.7 0 1 0-396 0 M237 199a65 42.25 0 1 0 130 0a65 42.25 0 1 0-130 0" fill="url(#water)" fill-rule="evenodd"/>
++  <ellipse cx="302" cy="199" rx="65.0" ry="42.3" class="boundary"/>
+  <ellipse cx="302" cy="199" rx="72.4" ry="47.1" class="contour"/>
+  <ellipse cx="302" cy="199" rx="79.8" ry="51.9" class="contour"/>
+  <ellipse cx="302" cy="199" rx="87.2" ry="56.7" class="contour"/>
+  <ellipse cx="302" cy="199" rx="94.6" ry="61.5" class="contour"/>
+  <ellipse cx="302" cy="199" rx="102.0" ry="66.3" class="contour"/>
+  <ellipse cx="302" cy="199" rx="109.4" ry="71.1" class="contour"/>
+  <ellipse cx="302" cy="199" rx="116.8" ry="75.9" class="contour"/>
+  <ellipse cx="302" cy="199" rx="124.2" ry="80.7" class="sonic"/>
+  <ellipse cx="302" cy="199" rx="131.6" ry="85.5" class="contour"/>
+  <ellipse cx="302" cy="199" rx="139.0" ry="90.4" class="contour"/>
+  <ellipse cx="302" cy="199" rx="146.4" ry="95.2" class="contour"/>
+  <ellipse cx="302" cy="199" rx="153.8" ry="100.0" class="contour"/>
+  <ellipse cx="302" cy="199" rx="161.2" ry="104.8" class="contour"/>
+  <ellipse cx="302" cy="199" rx="168.6" ry="109.6" class="contour"/>
+  <ellipse cx="302" cy="199" rx="176.0" ry="114.4" class="contour"/>
+  <ellipse cx="302" cy="199" rx="183.4" ry="119.2" class="contour"/>
+  <ellipse cx="302" cy="199" rx="190.8" ry="124.0" class="contour"/>
+  <ellipse cx="302" cy="199" rx="198.2" ry="128.8" class="boundary"/>
++  <path d="M452.78 204.35 Q469.99 211.01 480.25 219.43" class="vector"/>
+  <path d="M428.46 252.64 Q438.24 264.00 440.65 274.62" class="vector"/>
+  <path d="M370.26 286.55 Q369.99 299.57 363.91 309.55" class="vector"/>
+  <path d="M293.77 297.00 Q283.53 308.19 270.57 314.86" class="vector"/>
+  <path d="M219.48 281.20 Q202.01 287.56 185.66 289.13" class="vector"/>
+  <path d="M167.31 243.37 Q147.28 243.20 131.92 239.24" class="vector"/>
+  <path d="M151.22 193.65 Q134.01 186.99 123.75 178.57" class="vector"/>
+  <path d="M175.54 145.36 Q165.76 134.00 163.35 123.38" class="vector"/>
+  <path d="M233.74 111.45 Q234.01 98.43 240.09 88.45" class="vector"/>
+  <path d="M310.23 101.00 Q320.47 89.81 333.43 83.14" class="vector"/>
+  <path d="M384.52 116.80 Q401.99 110.44 418.34 108.87" class="vector"/>
+  <path d="M436.69 154.63 Q456.72 154.80 472.08 158.76" class="vector"/>
+  <path d="M302 199h219" stroke="#c6e8ed" stroke-opacity=".65" stroke-dasharray="3 5"/>
+  <path d="M367 199h133" stroke="#fbaf7b" stroke-width="2"/>
+  <circle cx="426.2" cy="199" r="4.5" fill="#ffc49c"/>
+  <circle cx="302" cy="199" r="2.5" fill="#c6e8ed"/>
+ </g>
+ <path class="guide" d="M421 163 471 86h72M166 285l-33 34H64"/>
+ <text x="546" y="82" text-anchor="end" style="fill:#ffbd91">Frᵣ = 1</text>
+ <text x="64" y="340">OPEN BOUNDARY</text>
+ <text x="497" y="209">RADIAL SECTION</text>
+</svg>

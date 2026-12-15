@@ -1,14 +1,11 @@
 # Repairs to the compact dissertation
 
-The three findings in the [quality review](mathematics_quality_review.md)
-are addressed in the [manuscript of record](../draft/dissertation_wku_compact.tex).
-The review describes the pre-repair manuscript. Its negative controls and
-its historical input hashes, along with the earlier numerical receipts, are
-retained.
+The three historical quality findings are addressed in the [manuscript of record](../draft/dissertation_wku_compact.tex).
+The negative controls and historical input hashes, along with the earlier numerical receipts, are retained.
 
 | Finding | Repair in the manuscript | Check and scope |
 |---|---|---|
-| General rank lemma used exponent collisions in the original PDE. | Hypothesize a finite real-power expansion **on the equation**, after prolongation and elimination on a common regular chart. Collect collisions there. Prove lower semicontinuity by a finite residual-evaluation minor at the candidate, not by comparing merged and unmerged ranks at a single point. | The [exact counterexample](check_mathematics_quality.py) still refutes the old statement. The specialized 1D model certificates are separate. |
+| General rank lemma used exponent collisions in the original PDE. | Hypothesize a finite real-power expansion **on the equation**, after prolongation and elimination on a common regular chart. Collect collisions there. Prove lower semicontinuity by a finite residual-evaluation minor at the candidate, not by comparing merged and unmerged ranks at a single point. | The [exact counterexample](check_global_local_validity.py) still refutes the old statement. The specialized 1D model certificates are separate. |
 | Saddle proof inferred a coefficient bound from real pointwise estimates. | Derive the integral equation using the positive punctured-side coordinate. Prove uniqueness among continuous remainders separately in the supremum norm. Prove existence using the absolute Taylor majorant and a common complex parameter neighborhood, then recover $C^1$ depth graphs and fix the bed datum. | The pointwise counterexample still refutes the old implication. The corrected proof does not assert numerical values for the saddle radius. |
 | Sampled numerical evidence was labeled certified or observation-only. | Retain analytic defect and tail inequalities, but distinguish them from the old non-validated numerical diagnostics. Label the inverse comparison as historical, report its clean-reference scales and fitted-gauge metric, and remove the causal speed and identifiability-ridge claims. Add an observation-only fit tested at withheld midpoints. | [New replay](check_inverse_protocol.py) and [receipt](logs/data_discovery/observation_only.json). No measured-data calibration, full-domain error certificate, or timing claim is made. |
 
@@ -23,7 +20,7 @@ replays the azimuthal identity and the specialized radial and bed balances.
 ```powershell
 $env:OPENBLAS_NUM_THREADS='1'
 $env:OMP_NUM_THREADS='1'
-python delivery/check_mathematics_quality.py
+python delivery/check_global_local_validity.py
 python delivery/symbolic_sv2022.py
 python delivery/symbolic_sve2026.py
 python delivery/verify_planar.py

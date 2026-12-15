@@ -2,6 +2,15 @@
 
 # Reproduce the SVE experiments
 
+### Simple `delivery/` Layout & Entry Points
+
+| Role | Files / Packages | Purpose |
+|---|---|---|
+| **Primary Runners** | [`reproduce.py`](reproduce.py), [`reduce_pde.py`](reduce_pde.py), [`build_pdfs.sh`](build_pdfs.sh) | Unified replay profiles (`symbolic`, `audit`, `points`, `tests`, `coverage`, `evolution`, `inverse`, `closed_loop`, `validity`), `lie-reduce` CLI, and 4-pass PDF compilation |
+| **Core Libraries** | [`lie_reduce/`](lie_reduce/), [`planar/`](planar/), [`evolution/`](evolution/), [`formal/`](formal/), [`future_work/`](future_work/) | Jet-space SymPy reducer & Lagrangian Gate 0, Briot–Bouquet Chebyshev/DOP853 solvers, Two-Gate moving-frame Lie-NN & observation checks, Lean 4.33.0 proofs |
+| **Symbolic & Audit Scripts** | `symbolic_*.py`, `reproduce_sve2026.py`, `verify_planar.py`, `check_thesis_*.py`, `check_global_local_validity.py`, `check_evolution_report.py`, `emit_compact_receipt_macros.py` | Reproduce exact symbolic claims, uniform $m=5$ rows, 42 planar identities, 5-tier global/local/credibility checks, and read-only receipt validation |
+| **Dossiers & Frozen Receipts** | [`VERIFICATION.md`](VERIFICATION.md), [`TODO.md`](TODO.md), [`ISSUES.md`](ISSUES.md), [`lie_backbone_guide.md`](lie_backbone_guide.md), [`logs/`](logs/) | Verification contract, P0.1–P2.2 closure ledger, open scientific boundaries, and zero-leakage JSON receipts |
+
 Start at the repository root with Python 3.12. Create a fresh environment with
 `python -m venv .venv`. Activate it with `.\.venv\Scripts\Activate.ps1` in
 PowerShell or `source .venv/bin/activate` in Bash. If PowerShell blocks

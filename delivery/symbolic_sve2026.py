@@ -1,5 +1,4 @@
 """Deterministic complete-JetSpace Lie classification and scaling integral for scalar P and M."""
-
 import json
 import sympy as sp
 
@@ -23,21 +22,15 @@ def classify(model):
 
     strata_data = smooth['strata_classification']
     coords = spec.jets.independent + spec.jets.dependent
-    # Rename dependent coordinate phi -> u only for compatibility with reproduce_sve2026 symbol u
-    u_legacy = sp.Symbol('u', real=True)
-    phi_sym = spec.jets.dependent[0]
 
     def _norm_basis(raw_basis):
         canon = canonical_basis_dict(raw_basis, coords, prefix='Y')
-        return [tuple(c.subs(phi_sym, u_legacy) for c in vec) for vec in canon.values()]
+        return [tuple(vec) for vec in canon.values()]
 
-    roots = tuple(
-        sorted(
-            int(row['value'])
-            for row in strata_data['strata']
-            if row.get('jump') and row['value'].is_Integer and int(row['value']) >= 1
-        )
-    )
+    roots = tuple(sorted(
+        int(row['value']) for row in strata_data['strata']
+        if row.get('jump') and row['value'].is_Integer and int(row['value']) >= 1
+    ))
     bases = {'m': _norm_basis(strata_data['generic_basis'])}
     for r_val in roots:
         row = next(r for r in strata_data['strata'] if r['value'] == r_val)
@@ -54,23 +47,32 @@ def classify(model):
     }
 
 
+def _select_scaling_subalgebra(subalgebras, coords):
+    """Select the homogeneous scaling generator vanishing at origin without hardcoded label IDs."""
+    origin = dict.fromkeys(coords, 0)
+    for sub in subalgebras:
+        gen = sub['generators'][0]
+        if all(c.subs(origin) == 0 for c in gen) and all(c != 0 for c in gen):
+            return sub
+    raise LookupError('scaling subalgebra not found in discovered symmetries')
+
+
 def material_scaling(generator=None):
     """Derive the scaling quotient and exact first integral of M purely via lie_reduce."""
     m = sp.Symbol('m', real=True)
     spec, basis, subalgebras = discover_and_enumerate(scalar_spec('M', m), degree=1, exponent=m)
+    coords = spec.jets.independent + spec.jets.dependent
     phi_sym = spec.jets.dependent[0]
     u_legacy = sp.Symbol('u', real=True)
     if generator is None:
-        sub = next(s for s in subalgebras if s['id'] == 'Y4')
+        sub = _select_scaling_subalgebra(subalgebras, coords)
         gen = sub['generators'][0]
     else:
         gen = tuple(sp.sympify(c).subs(u_legacy, phi_sym) for c in generator)
     red = reduce(spec, (gen,))
     _require(red.status == 'verified', 'M scaling reduction verified on complete JetSpace')
-    _require(
-        len(red.first_integrals) >= 1 and red.integrated_ode is not None,
-        'M scaling constructive variational first integral',
-    )
+    _require(len(red.first_integrals) >= 1 and red.integrated_ode is not None,
+             'M scaling constructive variational first integral')
     flux = red.first_integrals[0]['flux']
     z = red.graph.z
     F0 = red.graph.profiles[0]

@@ -184,7 +184,7 @@ python -B delivery/check_thesis_math_audit.py
 python -B delivery/check_thesis_scalar_resonances.py --repo-m5
 ```
 
-These are read-only witness checks. The standard symbolic entries (Eulerian, scalar, planar/exchange, `verify_planar.py`, and the order-6 source reproduction) were also run separately with writes confined to an ignored build subfolder; all exited successfully, including 42 planar checks. The 12 follow-up regression tests also passed. Their success does not remove the displayed errors or certify global numerical experiments. The [evidence ledger](thesis_math_audit_ledger.md) records scope, independent review, and replays.
+These are read-only witness checks. The standard symbolic entries (Eulerian, scalar, planar/exchange, `verify_planar.py`, and the order-6 source reproduction) were also run separately with writes confined to an ignored build subfolder; all exited successfully, including 42 planar checks. The follow-up regression tests and [five-tier validity audit](check_global_local_validity.py) also passed. Their success does not remove the displayed errors or certify global numerical experiments.
 
 
 ## Correction disposition

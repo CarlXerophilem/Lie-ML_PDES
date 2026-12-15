@@ -83,20 +83,23 @@ figures, compact dissertation and Madrid defense; `--compact-only` leaves the
 other snapshots in place. The sources require pdfLaTeX, PGF/TikZ and Latin
 Modern (plus Standalone and Beamer for the full build).
 
-### Lean arithmetic subset
+### Lean arithmetic subset & CI workflow
 
-With the installed Lean 4.33.0 toolchain:
+With the installed Lean 4.33.0 toolchain (pinned in [`formal/lean-toolchain`](formal/lean-toolchain) and gated continuously in [`.github/workflows/verify.yml`](../.github/workflows/verify.yml)):
 
 ```sh
 elan run leanprover/lean4:v4.33.0 lean delivery/formal/CompactArithmetic.lean
 ```
 
-The file kernel-checks three rational statements: the Laurent self-map and
-Lipschitz bounds, the regular Picard example's rational inequalities and radius,
-and the Eulerian row-weight counterexample. Its declarations use
-`decide +kernel`, not native decision or custom axioms, and print their axiom
-dependencies. This does not check the prolonged residual generator, a real
-analytic existence theorem or any floating-point continuation.
+The file kernel-checks six rational statements using `decide +kernel` with zero `sorryAx` and zero custom axioms:
+- `laurentRationals`: Laurent self-map and Lipschitz contraction bounds (`8611/54000 < 1/4`, `33547/236250 < 1`).
+- `picardRationals`: regular Picard example inequalities and certified radius `1/64`.
+- `eulerWeightWitness`: Eulerian row-weight commutator counterexample (`(2, 1)` vs `(0, 0)`).
+- `quotientWeightAndDivergenceWitness`: polar weight-3 divergence factor and pullback `det M_G = r^6`.
+- `transverseAmbiguityWitness`: collinear-orbit zero determinant vs off-orbit non-parallel separation of `chi h J p`.
+- `observationKernelRejectionWitness`: sensor kernel `Y = h d_h - u d_u - v d_v` preserving `h w` while violating `pr^(1) Y(F_h) = 0`.
+
+This does not check the prolonged residual generator, analytic PDE existence theorems, or floating-point continuations.
 
 The [annular proof and native replay package](annular-transcritical-theorem-20261101/README.md) carries the full derivation of the annular reduction used in the dissertation. The [research path](research_path.md) records older runs and methods.
 

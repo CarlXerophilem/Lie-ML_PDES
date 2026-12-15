@@ -1,5 +1,4 @@
 """Deterministic complete-JetSpace Lie classification and quotient for 1+1 Eulerian Grass SVE E1."""
-
 import json
 import sympy as sp
 
@@ -14,6 +13,18 @@ def _require(condition, stage):
         raise ArithmeticError(stage)
 
 
+def _select_bed_drift_subalgebra(subalgebras, coords):
+    """Select the parametric (t, B)-shift 1D subalgebra algebraically without string IDs."""
+    a1 = sp.Symbol('alpha_1', real=True)
+    for sub in subalgebras:
+        gen = sub['generators'][0]
+        # Constant translation family with nonzero t-shift, zero x/h/u-shift, and parametric B-shift
+        if (all(sp.diff(comp, c) == 0 for comp in gen for c in coords)
+                and gen[0] != 0 and gen[1] == 0 and gen[2] == 0 and gen[3] == 0 and gen[4].has(a1)):
+            return sub
+    raise LookupError('bed-drift subalgebra not found in discovered symmetries')
+
+
 def discover_reduction(exponent=None):
     """Discover point algebra on complete JetSpace, enumerate combinations, and reduce bed-drift."""
     m = sp.Symbol('m', real=True) if exponent is None else sp.sympify(exponent)
@@ -22,7 +33,7 @@ def discover_reduction(exponent=None):
     _, basis, subalgebras = discover_and_enumerate(spec, degree=1, exponent=exp_sym)
     slope = sp.Symbol('b', real=True)
     alpha_1 = sp.Symbol('alpha_1', real=True)
-    target_sub = next(s for s in subalgebras if s['id'] == 'X1 + alpha_1*X3')
+    target_sub = _select_bed_drift_subalgebra(subalgebras, spec.jets.independent + spec.jets.dependent)
     gen = tuple(sp.sympify(c).subs(alpha_1, slope) for c in target_sub['generators'][0])
     red = reduce(spec, (gen,))
     _require(red.status == 'verified', 'E1 bed-drift reduction verified')
