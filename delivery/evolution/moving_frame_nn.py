@@ -1,283 +1,233 @@
-"""Batch P1.2: Moving-frame Lie-NN flux parameterization, quotient scalar net, and multiple shooting."""
+"""Fixed-feature neural fluxes and bounded multiple shooting for the synthetic check."""
+
 from __future__ import annotations
 
 import numpy as np
-import torch
-import torch.nn as nn
-
-from .weak_balance import weak_exner_residual_torch
-
-torch.set_default_dtype(torch.float64)
 
 
-def moving_frame_invariants(
-    h: torch.Tensor,
-    u: torch.Tensor,
-    v: torch.Tensor,
-    bx: torch.Tensor,
-    by: torch.Tensor,
-) -> tuple[torch.Tensor, torch.Tensor, torch.Tensor]:
-    """Compute Cartan/Fels-Olver <R, D> moving-frame invariants (s, alpha, beta) on h>0, |w|>0."""
-    h_safe = torch.clamp(h, min=1e-7)
-    s2 = u * u + v * v
-    s_inv = s2 / h_safe
-    alpha = (u * bx + v * by) / h_safe
-    # Jw = (-v, u) -> Jw . p = -v*bx + u*by
-    beta = (-v * bx + u * by) / h_safe
-    return s_inv, alpha, beta
+class FeatureFlux:
+    """Restricted moving-frame network with fixed tanh features and linear skip.
 
-
-class MovingFrameFluxNet(nn.Module):
-    """SO(2) + weight-3 dilation equivariant flux network:
-
-    Phi_theta(h, w, p) = h * [ A_theta(s, alpha, beta) * w + C_theta(s, alpha, beta) * J w ].
+    A, D, C multiply h*w, -h*p, h*Jp respectively. The slope Jacobian
+    has symmetric part -h*D*I. Coercivity is checked at evaluation sites.
     """
 
-    def __init__(self, hidden: int = 24):
-        super().__init__()
-        self.net = nn.Sequential(
-            nn.Linear(3, hidden),
-            nn.Tanh(),
-            nn.Linear(hidden, hidden),
-            nn.Tanh(),
-            nn.Linear(hidden, 2),
-        )
+    scale_periodic = True
 
-    def coeff_AC(self, s_inv: torch.Tensor, alpha: torch.Tensor, beta: torch.Tensor) -> tuple[torch.Tensor, torch.Tensor]:
-        x = torch.stack([s_inv, alpha, beta], dim=-1)
-        out = self.net(x)
-        return out[..., 0], out[..., 1]
+    def __init__(self, weights):
+        self.weights = np.array(weights, copy=True)
+        self.weights.setflags(write=False)
+        self.min_nu = np.inf
 
-    def forward(
-        self,
-        h: torch.Tensor,
-        u: torch.Tensor,
-        v: torch.Tensor,
-        bx: torch.Tensor,
-        by: torch.Tensor,
-    ) -> tuple[torch.Tensor, torch.Tensor]:
-        s_inv, alpha, beta = moving_frame_invariants(h, u, v, bx, by)
-        A, C = self.coeff_AC(s_inv, alpha, beta)
-        # w = (u, v), Jw = (-v, u)
-        phi_x = h * (A * u - C * v)
-        phi_y = h * (A * v + C * u)
-        return phi_x, phi_y
+    def coefficients(self, s):
+        a, b, c, d, e, k, l = self.weights
+        t = np.tanh(4 * s)
+        return a + b * s + c * t, d + e * s, k + l * t
 
-    def section_quotient_q(self, H: torch.Tensor, V: torch.Tensor, W: torch.Tensor, Z: torch.Tensor) -> torch.Tensor:
-        """Induced radial section readout q_theta(H, V, W, Z) = H*(V*A - W*C) at r=1, phi=0."""
-        H_safe = torch.clamp(H, min=1e-7)
-        s_inv = (V * V + W * W) / H_safe
-        alpha = (2.0 * Z * V) / H_safe
-        beta = (-2.0 * Z * W) / H_safe
-        A, C = self.coeff_AC(s_inv, alpha, beta)
-        return H_safe * (V * A - W * C)
+    def __call__(self, h, u, v, bx, by):
+        A, D, C = self.coefficients((u * u + v * v) / h)
+        return h * (A * u - D * bx - C * by), h * (A * v - D * by + C * bx)
+
+    def section_quotient_q(self, H, V, W, Z):
+        return self(H, V, W, 2 * Z, 0.0)[0]
+
+    def cloud_terms(self, h, u, v, bx, by, g):
+        """Local Jacobian row-sum step estimate. No stability theorem is assumed."""
+        s = (u * u + v * v) / h
+        A, D, C = self.coefficients(s)
+        nu = h * D
+        if not np.isfinite(nu).all() or np.any(nu <= 0):
+            raise ValueError("noncoercive learned bed flux")
+        self.min_nu = min(self.min_nu, float(np.min(nu)))
+        _, b, c, _, e, _, l = self.weights
+        dt = 4 * (1 - np.tanh(4 * s) ** 2)
+        # Bound the first-order bed row in primitive variables for any unit normal.
+        speed, slope = np.hypot(u, v), np.hypot(bx, by)
+        linear = np.abs(A) * speed + np.hypot(D, C) * slope
+        ds = np.abs(b + c * dt) * speed + np.hypot(e, l * dt) * slope
+        bed = linear + s * ds + np.sqrt(2) * (h * np.abs(A) + 2 * speed * ds)
+        adv = np.maximum(bed, speed + np.maximum(np.sqrt(2) * h, 2 * g))
+        return *self(h, u, v, bx, by), adv, h * np.hypot(D, C)
 
 
-class SO2OnlyFluxNet(nn.Module):
-    """SO(2)-covariant without weight-3 dilation invariance: includes h explicitly as 4th invariant."""
+class SectionFeatures:
+    """A separate scalar network, with no extension to off-orbit slopes."""
 
-    def __init__(self, hidden: int = 24):
-        super().__init__()
-        self.net = nn.Sequential(
-            nn.Linear(4, hidden),
-            nn.Tanh(),
-            nn.Linear(hidden, hidden),
-            nn.Tanh(),
-            nn.Linear(hidden, 2),
-        )
+    def __init__(self, weights):
+        self.weights = weights.copy()
 
-    def forward(
-        self,
-        h: torch.Tensor,
-        u: torch.Tensor,
-        v: torch.Tensor,
-        bx: torch.Tensor,
-        by: torch.Tensor,
-    ) -> tuple[torch.Tensor, torch.Tensor]:
-        s_inv, alpha, beta = moving_frame_invariants(h, u, v, bx, by)
-        x = torch.stack([torch.clamp(h, min=1e-7), s_inv, alpha, beta], dim=-1)
-        out = self.net(x)
-        A, C = out[..., 0], out[..., 1]
-        return h * (A * u - C * v), h * (A * v + C * u)
+    def section_quotient_q(self, H, V, W, Z):
+        x = np.stack([H, V, W, Z], axis=-1)
+        return self.weights[0] + x @ self.weights[1:5] + np.tanh(4 * x) @ self.weights[5:]
 
 
-class UnstructuredFluxNet(nn.Module):
-    """Unconstrained 2-output baseline Phi_theta(h, u, v, bx, by) -> (phi_x, phi_y)."""
+def weak_design(window):
+    """Differentiate the weak moments exactly in the seven linear readouts."""
+    h, u, v, bx, by, B = (window[k] for k in ("h", "u", "v", "bx", "by", "B"))
+    basis = window["basis"]
+    w = basis["vol_weight"]
 
-    def __init__(self, hidden: int = 24):
-        super().__init__()
-        self.net = nn.Sequential(
-            nn.Linear(5, hidden),
-            nn.Tanh(),
-            nn.Linear(hidden, hidden),
-            nn.Tanh(),
-            nn.Linear(hidden, 2),
-        )
+    def moment(value):
+        return (value * w).sum(axis=(1, 2, 3)) / w.sum()
 
-    def forward(
-        self,
-        h: torch.Tensor,
-        u: torch.Tensor,
-        v: torch.Tensor,
-        bx: torch.Tensor,
-        by: torch.Tensor,
-    ) -> tuple[torch.Tensor, torch.Tensor]:
-        x = torch.stack([h, u, v, bx, by], dim=-1)
-        out = self.net(x)
-        return out[..., 0], out[..., 1]
-
-
-class QuotientScalarNet(nn.Module):
-    """Quotient-only smooth scalar flux network q_theta(H, V, W, Z) (cannot uniquely recover 2D Phi)."""
-
-    def __init__(self, hidden: int = 24):
-        super().__init__()
-        self.net = nn.Sequential(
-            nn.Linear(4, hidden),
-            nn.Tanh(),
-            nn.Linear(hidden, hidden),
-            nn.Tanh(),
-            nn.Linear(hidden, 1),
-        )
-
-    def section_quotient_q(self, H: torch.Tensor, V: torch.Tensor, W: torch.Tensor, Z: torch.Tensor) -> torch.Tensor:
-        x = torch.stack([H, V, W, Z], dim=-1)
-        return self.net(x).squeeze(-1)
-
-
-def integrate_quotient_rk4_torch(
-    a0: torch.Tensor,
-    dt: float,
-    n_steps: int,
-    g: float,
-    f: float,
-    q_model,
-) -> torch.Tensor:
-    """Differentiable RK4 rollout of the compiled 4-state quotient ODE R_Phi(a, dot a) = 0."""
-    def rhs(state: torch.Tensor) -> torch.Tensor:
-        H, V, W, Z = state[..., 0], state[..., 1], state[..., 2], state[..., 3]
-        q_val = q_model.section_quotient_q(H, V, W, Z)
-        dH = -4.0 * H * V
-        dV = -(V * V - W * W + 2.0 * g * (H + Z) - f * W)
-        dW = -(2.0 * V * W + f * V)
-        dZ = -4.0 * q_val
-        return torch.stack([dH, dV, dW, dZ], dim=-1)
-
-    traj = [a0]
-    y = a0
-    for _ in range(n_steps):
-        k1 = rhs(y)
-        k2 = rhs(y + 0.5 * dt * k1)
-        k3 = rhs(y + 0.5 * dt * k2)
-        k4 = rhs(y + dt * k3)
-        y = y + (dt / 6.0) * (k1 + 2.0 * k2 + 2.0 * k3 + k4)
-        traj.append(y)
-    return torch.stack(traj, dim=-2)  # (..., n_steps+1, 4)
+    columns = []
+    for unit in np.eye(7):
+        fx, fy = FeatureFlux(unit)(h, u, v, bx, by)
+        columns.append(moment(basis["psi_x"] * fx + basis["psi_y"] * fy))
+    return np.column_stack(columns), -moment(basis["psi_t"] * B)
 
 
 def train_moving_frame_multiple_shooting(
-    train_segments: list[dict],
-    weak_windows: list[dict] | None,
-    g: float,
-    f: float,
-    dt: float,
-    steps_per_seg: int,
-    seed: int = 1308225,
-    max_iters: int = 160,
-    lambda_cont: float = 20.0,
-    lambda_weak: float = 5.0,
-    lambda_reg: float = 1e-6,
-    mode: str = 'parent_flux',
-) -> dict:
-    """Train MovingFrameFluxNet (or QuotientScalarNet) via multiple shooting + weak balance.
+    train_segments,
+    weak_windows,
+    g,
+    f,
+    dt,
+    steps_per_seg,
+    seed=1308225,
+    max_iters=160,
+    lambda_cont=20.0,
+    lambda_weak=5.0,
+    lambda_reg=1e-8,
+    mode="parent_flux",
+):
+    """Estimate a fixed-feature neural readout and segment starts jointly.
 
-    Enforces explicit convergence checking; rejects non-convergent runs.
+    No optimizer outcome authorizes PDE export. A converged model is a candidate
+    for in-memory validation only. The fixed feature map needs no random seed.
     """
-    torch.manual_seed(seed)
-    model: nn.Module = MovingFrameFluxNet(hidden=20) if mode == 'parent_flux' else QuotientScalarNet(hidden=20)
+    from scipy.optimize import least_squares
+    from .identifiability import nuisance_projected_information
 
-    # Shooting initial states a_{e, j} as trainable parameters initialized from noisy segment starts
-    shoot_params = nn.ParameterList([
-        nn.Parameter(torch.tensor(seg['a0_init'], dtype=torch.float64))
-        for seg in train_segments
-    ])
-    params = list(model.parameters()) + list(shoot_params.parameters())
-    opt = torch.optim.LBFGS(params, lr=0.5, max_iter=20, history_size=20, line_search_fn='strong_wolfe')
+    def reject(reason):
+        return dict(
+            status="rejected",
+            reason=reason,
+            converged=False,
+            model=None,
+            can_export_parent_pde=False,
+        )
 
-    t_weak = None
-    if mode == 'parent_flux' and weak_windows:
-        t_weak = [
-            {
-                'h': torch.tensor(w['h'], dtype=torch.float64),
-                'u': torch.tensor(w['u'], dtype=torch.float64),
-                'v': torch.tensor(w['v'], dtype=torch.float64),
-                'bx': torch.tensor(w['bx'], dtype=torch.float64),
-                'by': torch.tensor(w['by'], dtype=torch.float64),
-                'B': torch.tensor(w['B'], dtype=torch.float64),
-                'basis': {k: torch.tensor(v, dtype=torch.float64) for k, v in w['basis'].items()},
-            }
-            for w in weak_windows
-        ]
+    if dt <= 0 or steps_per_seg < 1 or lambda_reg < 0 or lambda_cont < 0:
+        return reject("invalid_training_request")
+    if not train_segments or mode not in ("parent_flux", "quotient_only") or max_iters < 1:
+        return reject("invalid_training_request")
+    parent = mode == "parent_flux"
+    n, network = (7, FeatureFlux) if parent else (9, SectionFeatures)
+    evidence = {}
+    if parent:
+        if not weak_windows or lambda_weak <= 0:
+            return reject("missing_weak_observations")
+        designs = [weak_design(win) for win in weak_windows]
+        X, y = (np.concatenate(items) for items in zip(*designs))
+        if not np.isfinite(X).all() or not np.isfinite(y).all():
+            return reject("nonfinite_weak_design")
+        info = nuisance_projected_information(X, rcond=1e-9)
+        # Independent variation of h and B is necessary. Quadrature on a
+        # radial field alone can give a spuriously nonzero weak column.
+        cross = max(transverse_signal(win) for win in weak_windows)
+        if not np.isfinite(cross) or cross <= 1e-8 or not info["full_col_rank"]:
+            return reject("insufficient_excitation")
+        evidence = dict(
+            weak_rank=info["effective_rank"],
+            weak_columns=n,
+            min_singular_value=info["min_singular_value"],
+            cross_rms=cross,
+        )
 
-    t_segs = [
-        {
-            'y_obs': torch.tensor(seg['y_obs'], dtype=torch.float64),
-            'L_scale': float(seg.get('L_scale', 1.0)),
-            'group_id': seg['group_id'],
-            'seg_idx': seg['seg_idx'],
-        }
-        for seg in train_segments
-    ]
+    starts = np.stack([s["a0_init"] for s in train_segments])
+    observed = np.stack([s["y_obs"] for s in train_segments])
+    scale = np.array([s.get("L_scale", 1.0) for s in train_segments])[:, None, None]
+    ids = {(s["group_id"], s["seg_idx"]): i for i, s in enumerate(train_segments)}
+    pairs = [(i, ids[g0, j + 1]) for (g0, j), i in ids.items() if (g0, j + 1) in ids]
+    if (
+        len(ids) != len(starts)
+        or observed.shape != (len(starts), steps_per_seg + 1, 4)
+        or not np.isfinite(observed).all()
+        or not np.all(scale > 0)
+    ):
+        return reject("invalid_observations")
 
-    last_loss = float('inf')
-    converged = False
-    for epoch in range(max(1, max_iters // 20)):
-        def closure():
-            opt.zero_grad()
-            loss_obs = torch.tensor(0.0, dtype=torch.float64)
-            loss_cont = torch.tensor(0.0, dtype=torch.float64)
-            end_states = {}
-            for s_idx, seg in enumerate(t_segs):
-                a0 = shoot_params[s_idx]
-                pred_traj = integrate_quotient_rk4_torch(a0, dt, steps_per_seg, g, f, model)
-                diff = (pred_traj - seg['y_obs']) * seg['L_scale']
-                loss_obs = loss_obs + torch.sum(diff * diff)
-                end_states[(seg['group_id'], seg['seg_idx'])] = (a0, pred_traj[-1])
-            for (gid, j_idx), (_a0, a_end) in end_states.items():
-                nxt = (gid, j_idx + 1)
-                if nxt in end_states:
-                    gap = end_states[nxt][0] - a_end
-                    loss_cont = loss_cont + torch.sum(gap * gap)
+    def residual(p, penalize=True):
+        net = network(p[:n])
+        initial = p[n:].reshape(-1, 4)
+        trajectory = section_steps(initial, dt, steps_per_seg, g, f, net)
+        rows = [((trajectory - observed) * scale).ravel()]
+        for i, j in pairs:
+            rows.append(np.sqrt(lambda_cont) * (trajectory[i, -1] - initial[j]))
+        if parent:
+            rows.append(np.sqrt(lambda_weak) * (X @ p[:n] - y))
+        if penalize:
+            rows.append(np.sqrt(lambda_reg) * p[:n])
+        return np.concatenate(rows)
 
-            loss_w = torch.tensor(0.0, dtype=torch.float64)
-            if t_weak is not None:
-                for win in t_weak:
-                    px, py = model(win['h'], win['u'], win['v'], win['bx'], win['by'])
-                    res_w = weak_exner_residual_torch(win['B'], px, py, win['basis'])
-                    loss_w = loss_w + torch.sum(res_w * res_w)
+    x0 = np.r_[np.zeros(n), starts.ravel()]
+    lower = np.full_like(x0, -np.inf)
+    lower[n::4] = 1e-7
+    if parent:
+        lower[3:5] = 0.0  # nonnegative diffusivity coefficients
+    try:
+        result = least_squares(
+            residual,
+            x0,
+            bounds=(lower, np.inf),
+            max_nfev=max_iters,
+            ftol=1e-11,
+            xtol=1e-11,
+            gtol=1e-10,
+        )
+        if not result.success or not np.isfinite(result.x).all():
+            return reject("optimizer_budget_or_failure")
+        raw = residual(result.x, penalize=False)
+        if not np.isfinite(raw).all() or np.max(np.abs(raw)) > 0.01:
+            return reject("unacceptable_unpenalized_residual")
+        if not np.isfinite(result.optimality) or result.optimality > 1e-6:
+            return reject("nonstationary_fit")
+        from .domain import check_wet
 
-            reg = sum(torch.sum(p * p) for p in model.parameters())
-            total = loss_obs + lambda_cont * loss_cont + lambda_weak * loss_w + lambda_reg * reg
-            total.backward()
-            return total
+        model = network(result.x[:n])
+        fitted = section_steps(result.x[n:].reshape(-1, 4), dt, steps_per_seg, g, f, model)
+        check_wet(fitted.transpose(2, 0, 1), g)
+        if parent:
+            for win in weak_windows:
+                check_wet([win[k] for k in ("h", "u", "v", "B")], g)
+                model.cloud_terms(*(win[k] for k in ("h", "u", "v", "bx", "by")), g)
+    except (ValueError, ArithmeticError, np.linalg.LinAlgError) as exc:
+        return reject(f"{type(exc).__name__}: {exc}")
+    return dict(
+        status="accepted",
+        reason="candidate_for_validation",
+        converged=True,
+        final_loss=float(raw @ raw),
+        mode=mode,
+        model=model,
+        evidence=evidence,
+        can_export_parent_pde=False,
+    )
 
-        cur = float(opt.step(closure).item())
-        if not np.isfinite(cur):
-            return {'status': 'rejected', 'reason': 'non_finite_loss', 'converged': False, 'model': None}
-        if abs(last_loss - cur) < 1e-10 and cur < 1e-3:
-            converged = True
-            last_loss = cur
-            break
-        last_loss = cur
 
-    if np.isfinite(last_loss) and last_loss < 5e-2:
-        converged = True
-    return {
-        'status': 'accepted' if converged else 'rejected',
-        'reason': 'converged' if converged else 'optimizer_budget_without_convergence',
-        'converged': converged,
-        'final_loss': last_loss,
-        'mode': mode,
-        'model': model,
-        'can_export_parent_pde': bool(mode == 'parent_flux' and bool(weak_windows)),
-    }
+def transverse_signal(win):
+    bx, by = win["bx"], win["by"]
+    if "hx" not in win or "hy" not in win:
+        return 0.0
+    det = win["hy"] * bx - win["hx"] * by
+    return float(np.sqrt(np.mean(det**2)))
+
+
+def section_steps(initial, dt, steps, g, f, net):
+    def rhs(a):
+        H, V, W, Z = a.T
+        q = net.section_quotient_q(H, V, W, Z)
+        return np.column_stack(
+            (-4 * H * V, -V * V + W * W - 2 * g * (H + Z) + f * W, -2 * V * W - f * V, -4 * q)
+        )
+
+    values = [initial]
+    for _ in range(steps):
+        a = values[-1]
+        k1 = rhs(a)
+        k2 = rhs(a + dt * k1 / 2)
+        k3 = rhs(a + dt * k2 / 2)
+        k4 = rhs(a + dt * k3)
+        values.append(a + dt * (k1 + 2 * k2 + 2 * k3 + k4) / 6)
+    return np.stack(values, axis=1)

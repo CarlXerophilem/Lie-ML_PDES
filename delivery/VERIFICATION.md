@@ -2,6 +2,40 @@
 
 # Verification and reproducibility
 
+## Restricted flux replay and thesis table
+
+From the repository root, use Python 3.12 with `delivery/requirements.txt`.
+
+~~~sh
+python -B delivery/reproduce.py closed_loop
+python -B delivery/reproduce.py tests
+python -B delivery/reproduce.py audit
+~~~
+
+The [runner](evolution/closed_loop.py) writes `summary.json` and `numbers_closed_loop.tex` under `build/reproduction/closed_loop/`. It leaves the [published summary](logs/evolution/summary.json) and thesis inputs unchanged. Compare the generated macros with [the table inputs](../draft/figures/planar/numbers_closed_loop.tex). The audit checks the archived summary against the macros and three original observation records. CI also regenerates the summary and compares seven diagnostic errors with relative tolerance 0.005 and absolute tolerance $10^{-9}$. The review of [prior work](lie_backbone_guide.md) is separate.
+
+### Which information reaches each fit?
+
+The conditional fit uses two section histories from the same synthetic law. Each contains five samples from $0$ to $0.16$, with independent Gaussian perturbations of standard deviation $0.0002$ and two overlapping shooting intervals. The flux fit also receives two 1,024-site perturbed cloud histories sampled on a $23\times25\times13$ log-radius, angle and time grid. Slopes and depth gradients come from the sampled fields at each time. Neither the truth coefficients nor test targets enter the optimizer. The entire pipeline runs in one process. This is a controlled prediction check with a correctly specified family.
+
+The [seven-feature model](evolution/moving_frame_nn.py) uses fixed tanh units with linear skip terms. With $s=|\mathbf w|^2/h$ the flux is $h(A\mathbf w-Dp+CJp)$, where $p=\nabla B$. The feature groups for $A,D,C$ are respectively $(1,s,\tanh(4s))$, $(1,s)$ and $(1,\tanh(4s))$. The reference law lies inside this span. The fit constrains the diffusion coefficients to be nonnegative. An independent scalar comparator uses affine and tanh features of the four section variables and receives no spatial windows. Different inputs and model classes preclude interpreting the score ratio as the effect of symmetry alone.
+
+Each training window contributes 24 weak bed moments. The reported rank uses the actual unregularized design at fixed measured fields. It gives no noise-calibrated confidence interval. The code rejects missing windows, vanishing cross-gradients, deficient rank, failed termination, excessive unpenalized residual, nonstationarity and nonpositive sampled diffusion. Rejected fits return no model. Passing fits permit in-memory evaluation only. The synthetic scalar controls in `scalar_unit_controls` check the logic of a separately specified contrast. They supply no observations to this fit.
+
+### What is scored?
+
+| Test | Protocol |
+|---|---|
+| Section | DOP853 from a new initial section. Score four variables at four positive times. The fitted flux and scalar network each use their own section readout. |
+| Weak ablation | Refit by least squares on the training windows alone with seven columns or only the three velocity columns. Compare normalized moments on a third window. The joint shooting fit is recorded separately. |
+| Symmetric cloud | The fitted law supplies a free 1,024-site Cartesian cloud and an independent adaptive section solve. Compare lifted physical fields at 64 held-out points at time $0.08$. |
+| Off-orbit cloud | Perturb depth and bed independently. Compare the fitted 8,192-site cloud and a fixed alternative with $C$ shifted by $0.1$ to a 16,384-site reference, using the same continuous initial state and probes. Score physical bed elevation. The ODE supplies no off-orbit targets. |
+| Resolution | Repeat at 4,096 fitted sites and 8,192 reference sites. Halve the fitted Courant factor from 0.24 to 0.12 on the same fine sites. Differences estimate resolution sensitivity. No certified bound or statistical significance is inferred. |
+
+The seed is 1308225. Each cloud comparison reports the median of three draws with seed offsets 0, 100 and 200. All share one fitted model. The spatial solver uses a local first-order Jacobian row estimate and the slope Jacobian norm for stepping. The minimum symmetric diffusion eigenvalue is sampled in normalized coordinates. The local existence theorem in Appendix A.4 remains restricted to its original law and regularity conditions.
+
+The previous [prototype and its records](https://github.com/CarlXerophilem/Lie-ML_PDES/tree/eba64648ec9538c1680a3000a7616dcefee323cf/delivery/evolution) are pinned for historical comparisons. Its dense Torch models and demonstration export flags do not drive the current fit.
+
 ## Time evolution, observation checks and failure handling
 
 See the [Section 4.4 protocol](evolution/README.md) and [diagnostic records](logs/evolution/). Run `python delivery/reproduce.py coverage` for the symbolic search and `python delivery/reproduce.py tests` for offline regression checks. The new experiment uses local Cauchy problems. The original bounded-domain prototype remains a separate historical control.

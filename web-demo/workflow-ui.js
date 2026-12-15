@@ -272,22 +272,15 @@
   });
 
   function renderLedger() {
-    const sel = $("ledger-regime"), notice = $("ledger-gate-notice"), btn = $("export-parent-ledger");
-    if (!sel || !notice || !btn || !W.evaluateEvidenceLedger) return;
+    const sel = $("ledger-regime"), notice = $("ledger-gate-notice");
+    if (!sel || !notice || !W.evaluateEvidenceLedger) return;
     const ledger = W.evaluateEvidenceLedger(sel.value);
     notice.textContent = ledger.gateReason;
     notice.dataset.tone = ledger.canExportParentPde ? "ok" : "warn";
-    btn.disabled = !ledger.canExportParentPde;
     metricRows("ledger-columns", Object.entries(ledger.columns));
   }
   if ($("ledger-regime")) {
     $("ledger-regime").addEventListener("change", renderLedger);
-    $("export-parent-ledger")?.addEventListener("click", () => {
-      const sel = $("ledger-regime");
-      const ledger = W.evaluateEvidenceLedger(sel.value);
-      if (!ledger.canExportParentPde) return;
-      $("ledger-gate-notice").textContent = "Parent PDE closure status verified and ready for local inspection.";
-    });
     renderLedger();
   }
 

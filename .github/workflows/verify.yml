@@ -29,7 +29,7 @@ jobs:
           done
 
   symbolic-audit-and-credibility:
-    name: Symbolic, Audit, Acceptance & Novelty/Credibility
+    name: Symbolic checks, numerical replay and evidence audit
     needs: lean4-kernel
     runs-on: ubuntu-latest
     steps:
@@ -53,6 +53,26 @@ jobs:
           python -B delivery/reproduce.py points
           python -B delivery/reproduce.py tests
           python -B delivery/reproduce.py validity
+      - name: Recompute restricted fit and off-orbit scores
+        run: |
+          python -B delivery/reproduce.py closed_loop
+          python -B - <<'PY'
+          import json, sys
+          from pathlib import Path
+          sys.path.insert(0, "delivery")
+          from check_global_local_validity import validate_ledger
+          root = Path("build/reproduction/closed_loop")
+          import numpy as np
+          def metrics(path):
+              data = json.loads(path.read_text())
+              validate_ledger(data)
+              fit = data["six_column_evidence_ledger"]["evolution_validity"]["moving_frame_closure"]
+              return [fit[mode]["rollout_rmse"] for mode in ("parent_flux", "quotient_only")] + [
+                  fit["independent"][key] for key in ("off_orbit_bed_rmse", "on_orbit_cloud_ode_rmse",
+                  "off_orbit_alternative_rmse", "off_orbit_persistence_rmse", "heldout_weak_rms")]
+          np.testing.assert_allclose(metrics(root / "summary.json"),
+              metrics(Path("delivery/logs/evolution/summary.json")), rtol=.005, atol=1e-9)
+          PY
       - name: Run web-demo unit tests and Radau parity
         run: |
           node --test web-demo/math.test.cjs web-demo/workflow.test.cjs

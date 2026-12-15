@@ -328,15 +328,15 @@
       errors, cautions, sigma, tolerance, scale, sensitivity: sens, source: weights.source, sourceSHA256: weights.sha256 };
   }
 
-  function evaluateEvidenceLedger(regime = "transverse_parent_verified") {
+  function evaluateEvidenceLedger(regime = "transverse_demo") {
     const presets = {
-      transverse_parent_verified: {
-        data_support: "synthetic_transverse_window (h, hu, hv, B, grad B)",
-        symmetry_origin: "symbolically_verified (Gate 0-1: SO(2) + weight-3, obs Y rejected)",
-        quotient_status: "quotient_verified (det M_G = r^6, det A_r != 0)",
-        identifiability_status: "local_full_rank (I_eff > 0, delta = h_y B_x - h_x B_y != 0)",
-        evolution_validity: "verified (-sym(D_p Phi) >= nu I_2, dual cloud/DOP853, Gronwall)",
-        baseline_comparison: "passes_holdout_and_weak_residual (parent PDE exported)",
+      transverse_demo: {
+        data_support: "Synthetic cloud observations and reduced sections",
+        symmetry_origin: "Rotation and weight-three dilation imposed",
+        quotient_status: "Time reduction conditional on the group action",
+        identifiability_status: "Restricted seven-feature design only",
+        evolution_validity: "Separate cloud and ODE checks on a wet chart",
+        baseline_comparison: "See the recorded bed and persistence comparison",
       },
       radial_quotient_only: {
         data_support: "radial_section_only (4 states a=(H,V,W,Z), no transverse B_x,B_y)",
@@ -363,16 +363,11 @@
         baseline_comparison: "group_holdout_scored_in_native_units",
       },
     };
-    const columns = presets[regime] || presets.radial_quotient_only;
-    const blockQuotient = columns.quotient_status === "quotient_only" || columns.quotient_status === "rejected";
-    const blockIdent = columns.identifiability_status.startsWith("equivalence_class") ||
-      columns.identifiability_status.startsWith("insufficient_excitation");
-    const blockData = columns.data_support === "observable_only";
-    const canExportParentPde = !(blockQuotient || blockIdent || blockData);
-    const gateReason = canExportParentPde
-      ? "Parent PDE export permitted: full rank off-orbit weak support and coercivity verified."
-      : "Parent closure underdetermined on current orbit support; parent-PDE export disabled.";
-    return { regime, columns, canExportParentPde, gateReason };
+    const columns = Object.hasOwn(presets, regime) ? presets[regime] : presets.radial_quotient_only;
+    return {
+      regime, columns, canExportParentPde: false,
+      gateReason: "Scope illustration only. Parent PDE export is disabled. These controls cannot establish a unique transport law.",
+    };
   }
 
   const api = { predict, forward, backward, parseCSV, synthetic, evaluateEvidenceLedger, BOX, RMIN, RMAX, sourceSHA256: weights.sha256 };

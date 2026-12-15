@@ -1,24 +1,32 @@
 # Lie Symmetry as a Mathematical Backbone for Unknown Nonlinear PDEs
 
-This note positions the dissertation's two-gate semi-analytical pipeline relative to [arXiv:2011.00871](https://arxiv.org/pdf/2011.00871) and major open-source Lie-ML repositories.
+# What the SVE experiment adds
 
-## Why `arXiv:2011.00871` Is Only Static Algebra Classification
+**Review date** 16 December 2026. This is a focused comparison of the work in Section 4.4, based on the linked primary papers and abstracts. The repository's source checks verify arithmetic examples, paths and numerical records. They cannot establish priority.
 
-[Chen, He, Lal, and Majumder (arXiv:2011.00871)](https://arxiv.org/pdf/2011.00871) apply machine learning to finite-dimensional Lie-algebra tables (Cartan matrices, root weights, and tensor-product branching rules). That setting has **no independent variables, no jet bundles $J^n(E)$, no total derivatives $D_i$, no prolonged tangency $\operatorname{pr}^{(n)}X(\Delta)|_{\Delta=0}=0$, and no quotient reductions of PDEs**.
+## Prior work
 
-## Comparison Against Modern Lie-ML & Weak-Discovery Repositories
-
-| Framework / Repo | Core Mechanism | Where Our SVE Backbone Goes Further |
+| Question | Relevant evidence | Limit on our claim |
 |---|---|---|
-| [`brandstetter-johannes/LPSDA`](https://github.com/brandstetter-johannes/LPSDA) (`brandstetter2022lpsda`) & [`facebookresearch/SSLForPDEs`](https://github.com/facebookresearch/SSLForPDEs) | Augments trajectories / self-supervised losses using **pre-known** Lie point groups | Does not *discover* when a parameter jump ($m=3$ vs $m\ne 3$) breaks scaling $D$, nor guarantee exact equivariance of learned vector fluxes without residual drift |
-| [`oduwancheekee/liesolver`](https://github.com/oduwancheekee/liesolver) (`klausen2026`, audited in `bin/verify_klausen.py`) | Superposes symmetry-transformed basis solutions ("bricks") | Restricted to **linear homogeneous** PDEs; breaks on quasilinear SVE hydrodynamics, non-power sediment closures, and transcritical Froude crossings ($\Delta_c=N=0$) |
-| [`nzolman/unified-symmetry-ml`](https://github.com/nzolman/unified-symmetry-ml) (`otto2025`) & [`KevinMoonLab/SymmetryML`](https://github.com/KevinMoonLab/SymmetryML) | Learns infinitesimal Lie generators by minimizing Lie-derivative operator residuals / nuclear-norm penalties | Operates on static functions or latent dictionaries without PDE **on-shell jet elimination**, invertible quotient pullbacks ($F_\Phi = M_G \mathcal{R}_\Phi$), or orbit-invisibility identifiability proofs |
-| [`MathBioCU/WSINDy_PDE`](https://github.com/MathBioCU/WSINDy_PDE) | Weak-form sparse regression against a fixed polynomial PDE library | Symmetry-blind: vulnerable to constant-flux and $A_i(B)$-vs-$A_i'(B)p_i$ flux/source redundancies, sensor-kernel illusions, and missing bed-slope diffusion |
-| **This Dissertation (`lie_reduce/` + `evolution/`)** | **Gate 0 (1-form simplicity) $\to$ Gate 1 (prolongation + identifiability) $\to$ Gate 2 (quotient compiler) $\to$ Gate 3 (moving-frame Lie-NN)** | Collapses $(1+1)$D via exact closed 1-forms ($30 \to 12$ unknowns), rejects bogus sensor symmetries ($h\partial_h-u\partial_u-v\partial_v$) via $\operatorname{pr}^{(1)}Y(F_h)\ne 0$, parameterizes any $SO(2)+D$ flux in 3 moving-frame invariants $(s,\alpha,\beta)$, and *proves* orbit-invisible classes ($\chi hJp$) before fitting |
+| Does the transport exponent change the Lie algebra? | [Paliathanasis (2022)](https://www.mdpi.com/2073-8994/14/8/1679) classifies one-dimensional Saint–Venant–Exner symmetries by power index. [Paliathanasis, Leon and Leach (2026)](https://www.mdpi.com/2227-7390/14/3/433) report an extra symmetry at $m=3$ for their Lagrange equation. | Neither exponent dependence nor a special cubic case establishes priority. Keep the printed equation and the compatible Eulerian pullback distinct. |
+| Can known symmetries guide a neural solver? | [Brandstetter, Welling and Worrall](https://arxiv.org/abs/2202.07643) transform training trajectories. [Akhound-Sadegh et al.](https://proceedings.neurips.cc/paper_files/paper/2023/hash/8493c860bec41705f7743d5764301b94-Abstract-Conference.html) incorporate point symmetries in a PINN loss. [Villar et al.](https://arxiv.org/abs/2106.06610) explain how invariant scalars enter equivariant maps. | We impose a rotation and dilation representation. Our seven-feature model is a restricted choice within it. |
+| Can a weak formulation estimate a PDE from samples? | [Messenger and Bortz](https://arxiv.org/abs/2007.02848) formulate weak sparse PDE identification. [Morphodynamic data assimilation](https://doi.org/10.1002/qj.1944) already treats estimation of uncertain physical parameters. | The fit uses known water equations, a specified state and a small flux dictionary. It tests prediction conditional on these choices. |
+| Can point symmetries be recovered from data? | [Gurcan, Ustun and Cinbis, preprint v2](https://arxiv.org/abs/2611.08421v2) study sampled determining operators on jet data. | The SVD in this repository starts from a known cubic equation. It checks sampled ranks for that equation. No measurement-only symmetry discovery is claimed. |
 
-## Four-Step Principle ("Do Not Hesitate for Simplicity; Do Not Hurry Reduction")
+## Narrow contribution to evaluate
 
-1. **Gate 0 — Lagrangian & 1-Form Pre-Check (`lie_reduce/lagrangian_gate.py`):** In $(1+1)$D, exact water continuity $\mathrm{d}(h\,\mathrm{d}x - hu\,\mathrm{d}t)=0$ collapses any $C^2$ flux $Q(h,u,B_x)$ to a compatible scalar PDE $\mathcal{E}_{L,Q}[\phi]=0$ ($30 \to 12$ unknowns). In $(2+1)$D, it certifies the Jacobian cofactor + infinite-dimensional relabelling gauge obstruction (`dorodnitsyn2023`) and routes to Eulerian coordinates.
-2. **Gate 1 — Prolongation & Identifiability Filter (`determining.py`, `point_discovery.py`, `identifiability.py`, `transverse.py`):** Separates observation-only kernels from true PDE symmetries, computes nuisance-projected information $I_{\mathrm{eff}} = S_\perp^\top S_\perp$, and isolates orbit-invisible terms $\chi hJp$ ($\delta = h_y B_x - h_x B_y = 0$ on radial orbits).
-3. **Gate 2 — Unspecified-Flux Quotient Compiler (`lie_reduce/unknown_flux.py`):** Derives $\mathcal{R}_\Phi(a,\dot a)=0$ with $\det M_G = r^6 > 0$ (revoking $D$ when weight-3 fails) and radial $A_r$ with $\det A_r = V(V^2-gH)\partial_{p_r}\phi_r$.
-4. **Gate 3 — Moving-Frame Lie-NN & Decoupled Dual Validation (`moving_frame_nn.py`, `cloud.py`):** Represents $\Phi_\theta = h[A_\theta(s,\alpha,\beta)\mathbf{w} + C_\theta(s,\alpha,\beta)J\mathbf{w}]$, trains with multiple shooting + weak balances $(\mathcal{W}_h,\mathcal{W}_m,\mathcal{W}_B)$, and cross-checks against an independent GMLS random-cloud PDE solver.
+The experiment ties a specific obstruction in a planar Exner inverse problem to a test that can expose it. Let $J(a,b)=(-b,a)$ and let $\chi$ be constant. For smooth $h,B$,
+
+$$
+\nabla\cdot(\chi hJ\nabla B)=\chi(h_yB_x-h_xB_y).
+$$
+
+The mixed derivatives cancel. The remaining determinant vanishes for concentric radial fields. The added flux is tangent to each circle, and its slope Jacobian is skew. Consequently **state readings on the symmetric orbit, normal flux through concentric circles and the symmetric diffusion test all miss the same direction**. On independent nonparallel gradients this term can alter bed evolution. A transverse direction that vanishes for all tested data may still change the parent equation.
+
+[The algebraic check](evolution/transverse.py) can be inspected independently of learning. [The numerical comparison](evolution/closed_loop.py) holds the radial readout fixed, perturbs just this transverse direction and compares each candidate with an independently sampled reference. [The verification protocol](VERIFICATION.md) gives the assumptions and numerical limitations. The proposed contribution is this model-specific combination of obstruction, diagnostic and controlled comparison. It does not establish a new general symmetry algorithm, a unique flux or experimental recovery.
+
+## Search scope and outstanding questions
+
+Searches paired “Saint-Venant–Exner” with “Lie symmetry”, “dilation”, “rotation” and “bedload identifiability”, then paired “equivariant flux” and “weak PDE discovery” with “moving frames”, “nonuniqueness” and “divergence-free”. The sources above did not establish priority for this precise paired test. Related results may use other names in inverse conservation laws and morphodynamics. A systematic review of those literatures, prior versions and citation chains would be needed for a first-in-literature claim. The identity alone follows by differentiation.
+
+A further claim would require independent off-orbit measurements, calibrated errors and competing laws outside the training dictionary. Neither a full column rank in the restricted weak design nor successful numerical refinement supplies those measurements.

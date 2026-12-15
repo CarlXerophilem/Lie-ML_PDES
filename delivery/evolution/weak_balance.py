@@ -2,7 +2,6 @@
 from __future__ import annotations
 
 import numpy as np
-import torch
 
 
 def build_interior_test_basis(
@@ -82,18 +81,6 @@ def build_interior_test_basis(
     }
 
 
-def weak_exner_residual_torch(
-    B: torch.Tensor,
-    phi_x: torch.Tensor,
-    phi_y: torch.Tensor,
-    basis: dict[str, torch.Tensor],
-) -> torch.Tensor:
-    """Compute W_B = int (B * psi_t + Phi . grad(psi)) r^2 dxi dtheta dt across k modes."""
-    w = basis['vol_weight']
-    integrand = B.unsqueeze(0) * basis['psi_t'] + phi_x.unsqueeze(0) * basis['psi_x'] + phi_y.unsqueeze(0) * basis['psi_y']
-    return torch.sum(w.unsqueeze(0) * integrand, dim=(1, 2, 3))
-
-
 def weak_hydrodynamic_residuals_np(
     h: np.ndarray,
     u: np.ndarray,
@@ -114,9 +101,6 @@ def weak_hydrodynamic_residuals_np(
     fxy = h * u * v
     fyy = h * v * v + p_hyd
     # W_mx using zeta = (psi_k, 0); W_my using zeta = (0, psi_k)
-    src_x = -(g * h * bx + f * h * (-v))  # - (g h B_x + f h (-v)) -> note f J w = f(-v, u), check sign: +f J w => -f h (-v) = +f h v in mom_x?
-    # Recall E2 momentum: w_t + (w.grad)w + g grad(h+B) - f v = 0 (u-row), + f u = 0 (v-row)
-    # In weak form (TODO.md §5.4): int [ h u psi_t - (g h B_x - f h v) psi + fxx psi_x + fxy psi_y ] = 0
     src_x = -(g * h * bx - f * hv)
     src_y = -(g * h * by + f * hu)
     W_mx = np.sum(w[None] * (hu[None] * basis['psi_t'] + src_x[None] * basis['psi'] + fxx[None] * basis['psi_x'] + fxy[None] * basis['psi_y']), axis=(1, 2, 3))

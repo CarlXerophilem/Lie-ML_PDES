@@ -57,12 +57,11 @@ test("input and continuation guards fail closed", () => {
   assert.throws(() => W.forward([3.5, 2, 1]), /continuation stopped/);
 });
 
-test("unknown-flux 6-column evidence ledger blocks parent export on quotient-only or equivalence classes", () => {
-  const ok = W.evaluateEvidenceLedger("transverse_parent_verified");
-  assert.equal(ok.canExportParentPde, true);
-  assert.equal(Object.keys(ok.columns).length, 6);
-  for (const blocked of ["radial_quotient_only", "chi_equivalence_class", "field_observable_only"]) {
-    const res = W.evaluateEvidenceLedger(blocked);
+test("scenario selection cannot authorize parent PDE export", () => {
+  for (const scenario of [undefined, "transverse_demo", "transverse_parent_verified",
+    "radial_quotient_only", "chi_equivalence_class", "field_observable_only", "__proto__"]) {
+    const res = W.evaluateEvidenceLedger(scenario);
+    assert.equal(Object.keys(res.columns).length, 6);
     assert.equal(res.canExportParentPde, false);
     assert.match(res.gateReason, /disabled/i);
   }

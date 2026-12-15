@@ -1,18 +1,6 @@
-"""Master 5-tier global, local, Lean 4, and novelty/credibility auditor for the SVE Lie-ML dissertation.
+"""Check mathematical witnesses, numerical receipts and source consistency.
 
-Tiers:
-  1. Local symbolic & PDE well-posedness: (1+1)D smooth-to-affine & Lagrangian 1-form exactness,
-     general rank lemma & pointwise-vs-majorant & Laurent & swirl witnesses, (2+1)D unspecified-flux
-     quotients (det M_G = r^6, det A_r), App. A.4 symmetric water blocks, and matrix coercive bed
-     diffusion -sym(D_p Phi) >= nu*I_2 (vs insufficient d_Z q <= -2*nu).
-  2. Lean 4 kernel arithmetic & rational witness checks (zero custom axioms, zero sorryAx).
-  3. Global chart, topology & Gronwall bounds: wet/subcritical/conditioning screens, S^1 single-
-     valuedness, closed 1-form period conditions on multiply connected domains, a posteriori
-     Gronwall trajectory error bounds, and declared non-extension boundaries.
-  4. Decoupled dual-solver & zero-leakage blind ledger audit (summary.json & 703afff receipts).
-  5. Novelty & scientific credibility audit: verifies all 4 core novelty contributions alongside
-     anti-overclaiming guards, AI/ML baseline honesty, 40-entry frozen bibliography integrity,
-     observable_only enforcement, and Appendix C reproduction command availability.
+Literature priority requires a separate review in lie_backbone_guide.md.
 """
 from __future__ import annotations
 
@@ -50,7 +38,7 @@ from lie_reduce.validation import check_s1_single_valuedness
 FORBIDDEN_LEAK_KEYS = {
     'fields', 'weights', 'solution', 'trajectory', 'trajectories',
     'predictions', 'predicted_fields', 'clean_fields', 'coefficients',
-    'state_dict', 'neural_weights',
+    'state_dict', 'neural_weights', 'chi_hat', 'se_chi', 'fitted_params',
 }
 
 
@@ -259,32 +247,60 @@ def _scan_zero_leakage(obj, path: str = '') -> None:
             raise AssertionError(f'Non-finite float at {path}: {obj}')
 
 
-def tier4_dual_and_ledger_audit() -> dict:
-    summary_path = DELIVERY_DIR / 'logs' / 'evolution' / 'summary.json'
-    if not summary_path.exists():
-        return {'status': 'pending_closed_loop_run'}
-    data = json.loads(summary_path.read_text(encoding='utf-8'))
+def validate_ledger(data):
+    """Check the restricted receipt against the three frozen observation records."""
     _scan_zero_leakage(data)
+    assert data['schema_version'] == 3
     ledger = data['six_column_evidence_ledger']
-    for col in ('data_support', 'symmetry_origin', 'quotient_status', 'identifiability_status', 'evolution_validity', 'baseline_comparison'):
-        assert col in ledger, f'Missing 6-column ledger key: {col}'
+    assert ledger['quotient_status']['p11_time_status'] == 'quotient_verified'
+    assert ledger['symmetry_origin']['known_cubic_jet_check']['provenance_tag'] == 'sampled_only'
+    design = ledger['identifiability_status']['training_weak_design']
+    assert design['weak_rank'] == design['weak_columns'] == 7
+    assert design['cross_rms'] > 1e-8 and design['min_singular_value'] > 0
     closure = ledger['evolution_validity']['moving_frame_closure']
-    assert closure['parent_flux']['converged']
-    assert closure['learned_so2_covariant'] and closure['learned_weight3_homogeneous']
-    assert not closure['quotient_only']['can_export_parent_pde']
-    assert closure['p14_missing_slope_exposed']
+    for mode in ('parent_flux','quotient_only'):
+        assert closure[mode]['converged'] is True
+        assert closure[mode]['can_export_parent_pde'] is False
+        assert closure[mode]['rollout_rmse'] >= 0
+    assert closure['symmetry_source'] == 'imposed_and_sample_checked'
+    metrics = closure['independent']
+    trials = metrics['trials']
+    assert metrics['validation_draws'] == len(trials) == 3
+    assert closure['coercive'] and closure['coercivity_nu_min'] == metrics['sampled_min_diffusion'] > 0
+    for row in trials:
+        assert row['sampled_min_diffusion'] > 0 and row['off_orbit_probes'] == 64
+        assert row['horizon'] == .08
+        assert all(row[key] >= 0 for key in ('off_orbit_bed_rmse','on_orbit_cloud_ode_rmse',
+            'off_orbit_alternative_rmse','off_orbit_persistence_rmse','spatial_difference',
+            'time_difference','reference_difference','fixed_pair_bed_rms','pair_resolution_rms'))
+    for key in trials[0]:
+        aggregate = min if key == 'sampled_min_diffusion' else np.median
+        assert metrics[key] == aggregate([r[key] for r in trials])
+    inv = json.loads((DELIVERY_DIR/'logs/evolution/inverse.json').read_text(encoding='utf-8'))
     for ds in ('qm4zoo', 'kinect', 'fishway'):
+        assert inv[ds]['identified_pde'] is None
         assert ledger['data_support']['real_datasets'][ds]['status'] == 'observable_only'
-    return {
-        'status': 'verified',
-        'parent_rollout_rmse': closure['parent_flux']['rollout_rmse'],
-        'real_datasets_observable_only': True,
-        'zero_leakage_verified': True,
+    assert ledger['baseline_comparison'] == {
+        'flume_outlet_holdout': inv['qm4zoo']['reported'],
+        'kinect_bed_holdout': inv['kinect'],
+        'fishway_holdout': inv['fishway'],
     }
+    return dict(status='verified', restricted_fit_only=True, empirical_channels_only=True)
 
 
-def tier5_novelty_and_credibility() -> dict:
-    """Verify documented novelty pillars and anti-overclaiming credibility guards."""
+def tier4_dual_and_ledger_audit():
+    path = DELIVERY_DIR/'logs/evolution/summary.json'
+    from evolution.closed_loop import paper_macros
+    data = json.loads(path.read_text(encoding='utf-8'))
+    result = validate_ledger(data)
+    closure = data['six_column_evidence_ledger']['evolution_validity']['moving_frame_closure']
+    tex = ROOT_DIR / 'draft/figures/planar/numbers_closed_loop.tex'
+    assert tex.read_text(encoding='utf-8') == paper_macros(closure), 'stale thesis metrics'
+    return result
+
+
+def tier5_source_consistency() -> dict:
+    """Verify source metadata and citations."""
     tex_path = ROOT_DIR / 'draft' / 'dissertation_wku_compact.tex'
     tex = tex_path.read_text(encoding='utf-8')
     bib_start = tex.index('\\begin{thebibliography}')
@@ -308,7 +324,7 @@ def tier5_novelty_and_credibility() -> dict:
 
     return {
         'status': 'verified',
-        'novelty_pillars': [
+        'topics_for_manual_review': [
             'jet_space_EP_vs_EL_and_gate0_1form_collapse',
             'unrestricted_1d_smooth_to_affine_strata_and_m5_uniform_rows',
             'planar_E2_briot_bouquet_saddle_and_swirl_bowl',
@@ -330,7 +346,7 @@ def main() -> None:
         'tier2_lean_kernel': tier2_lean_kernel(),
         'tier3_global_and_gronwall': tier3_global_and_gronwall(),
         'tier4_dual_and_ledger': tier4_dual_and_ledger_audit(),
-        'tier5_novelty_and_credibility': tier5_novelty_and_credibility(),
+        'tier5_source_consistency': tier5_source_consistency(),
     }
     print(json.dumps(report, indent=2))
 

@@ -96,19 +96,19 @@
     <section class="workbench ledger-panel" id="evidence-ledger-panel" aria-labelledby="ledger-heading" style="margin-top:20px">
       <div class="controls">
         <p class="kicker">Unknown-Flux Audit (P2.2)</p>
-        <h2 id="ledger-heading">6-Column Evidence Ledger</h2>
-        <p>Unknown-flux parent closure is gated independently from reduced-orbit rollout and empirical channel fit.</p>
+        <h2 id="ledger-heading">What the evidence supports</h2>
+        <p>Choose a scenario to inspect its scope. The fixed-family calculator above is separate from the synthetic flux study.</p>
         <div class="workflow-inputs">
           <label for="ledger-regime">Evidence Regime
             <select id="ledger-regime">
-              <option value="transverse_parent_verified">Transverse off-orbit + weak balance</option>
+              <option value="transverse_demo">Transverse off-orbit + weak balance</option>
               <option value="radial_quotient_only">Radial / time quotient only</option>
               <option value="chi_equivalence_class">Collinear orbit chi equivalence class</option>
               <option value="field_observable_only">Public flume / dam-break / fishway</option>
             </select>
           </label>
         </div>
-        <button class="secondary" type="button" id="export-parent-ledger">Export parent PDE status</button>
+        <a href="../delivery/logs/evolution/summary.json">View recorded diagnostics</a>
       </div>
       <div class="visual">
         <p class="notice" id="ledger-gate-notice" role="status"></p>

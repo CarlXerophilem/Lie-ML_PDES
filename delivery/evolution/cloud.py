@@ -135,11 +135,14 @@ class Sensors(Locations):
         return self.unpack(out)
 
 
-def fluxes(h, mx, my, u, v, bx, by, speed2, params, chi):
+def fluxes(h, mx, my, u, v, bx, by, speed2, params, chi, bed_flux=None):
     """Physical Cartesian flux rows and sources. Also evaluated on free symbolic jets."""
     g, K, G, f = params
-    fx = speed2 * (K * u - G * bx) - chi * h * by
-    fy = speed2 * (K * v - G * by) + chi * h * bx
+    if bed_flux is None:
+        fx = speed2 * (K * u - G * bx) - chi * h * by
+        fy = speed2 * (K * v - G * by) + chi * h * bx
+    else:
+        fx, fy = bed_flux
     pressure = g * h * h / 2
     cross = mx * v
     return (
@@ -188,14 +191,23 @@ class Cloud(Locations):
         gap = check_wet((h * r * r, u * r, v * r, bed * r * r), g)
         return u, v, gap
 
-    def rate(self, q, params, chi=0.0):
-        """Flux form of the unreduced cubic Cartesian PDE, evaluated at every site."""
+    def rate(self, q, params, chi=0.0, *, closure=None):
+        """Flux form of the unreduced Cartesian PDE, evaluated at every site."""
         g, K, G, _ = params
         h, mx, my, bed = q
         u, v, gap = self.chart(q, g)
         bx, by = self.dx2 @ bed, self.dy2 @ bed
         speed2 = u * u + v * v
-        terms = fluxes(h, mx, my, u, v, bx, by, speed2, params, chi)
+        bed_flux = None
+        if closure is not None:
+            # Normalized sites require rotation covariance and weight three.
+            if np.any(chi) or not getattr(closure, "scale_periodic", False):
+                raise OutsideChart("incompatible learned flux on dilation tile")
+            fx, fy, adv, diff = closure.cloud_terms(h, u, v, bx, by, g)
+            if not all(np.isfinite(z).all() for z in (fx, fy, adv, diff)):
+                raise OutsideChart("invalid learned flux or Jacobian")
+            bed_flux = fx, fy
+        terms = fluxes(h, mx, my, u, v, bx, by, speed2, params, chi, bed_flux)
         dx3, dx4 = (self.dx3, self.dy3), (self.dx4, self.dy4)
         rhs = np.stack(
             [
@@ -204,8 +216,10 @@ class Cloud(Locations):
             ]
         )
         fx, fy, _ = terms[3]
-        wave = np.sqrt(speed2) + np.sqrt(g * (h + 3 * K * speed2))
-        frequency = np.max((wave + 4 * G * speed2 / self.length) / self.length, axis=0)
+        if closure is None:
+            adv = np.sqrt(speed2) + np.sqrt(g * (h + 3 * K * speed2))
+            diff = G * speed2
+        frequency = np.max((adv + 4 * diff / self.length) / self.length, axis=0)
         for k, R, T in (
             (0, self.R2, self.T2),
             (1, self.R3, self.T3),
@@ -218,31 +232,36 @@ class Cloud(Locations):
         inflow = -4 * np.stack(((mx * c + my * s).mean(axis=0), (fx * c + fy * s).mean(axis=0)))
         return rhs, inflow, gap, frequency
 
-    def evolve(self, q, params, duration, *, chi=0.0, cfl=0.35):
+    def evolve(self, q, params, duration, *, chi=0.0, cfl=0.35, closure=None):
         if not 0 < cfl <= 0.45 or not np.isfinite(duration) or duration <= 0:
             raise ValueError("invalid time or Courant factor")
         params = np.asarray(params, dtype=float)
-        if params.shape != (4,):
+        if closure is not None:
+            if params.shape != (2,) or not np.isfinite(params).all() or params[0] <= 0 or params[1] < 0:
+                raise OutsideChart("learned closure requires only gravity and rotation")
+            params = (params[0], None, None, params[1])
+        elif params.shape != (4,):
             raise ValueError("four common physical coefficients required")
         g, _, _, f = params
-        if not np.isfinite(params).all() or np.min(params[:3]) <= 0 or f < 0:
+        if closure is None and (not np.isfinite(params).all() or np.min(params[:3]) <= 0 or f < 0):
             raise OutsideChart("invalid physical coefficients")
         if q.shape[:2] != (4, self.n) or q.ndim not in (2, 3) or not np.isfinite(chi).all():
             raise ValueError("invalid cloud state or flux control")
         if np.ndim(chi) and np.shape(chi) != q.shape[2:]:
             raise ValueError('one transverse coefficient per run required')
+        rate_args = {} if closure is None else {"closure": closure}
         elapsed = 0.0
         gap = 1.0
         steps = 0
         ledger = 0.0
         start = q[[0, 3]].mean(axis=1)
         while np.any(elapsed < duration):
-            a, fa, ga, limit = self.rate(q, params, chi)
+            a, fa, ga, limit = self.rate(q, params, chi, **rate_args)
             dt = np.minimum(duration - elapsed, cfl / limit)
             if np.max(dt) <= 0 or not np.isfinite(dt).all() or steps >= 20000:
                 raise OutsideChart("cloud time-step budget exhausted")
-            b, fb, gb, _ = self.rate(q + dt * a, params, chi)
-            c, fc, gc, _ = self.rate(q + 0.25 * dt * (a + b), params, chi)
+            b, fb, gb, _ = self.rate(q + dt * a, params, chi, **rate_args)
+            c, fc, gc, _ = self.rate(q + 0.25 * dt * (a + b), params, chi, **rate_args)
             q = q + (dt / 6) * (a + b + 4 * c)
             ledger = ledger + (dt / 6) * (fa + fb + 4 * fc)
             gap = min(gap, ga, gb, gc)

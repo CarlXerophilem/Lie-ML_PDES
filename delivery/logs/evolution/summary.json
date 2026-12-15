@@ -1,18 +1,13 @@
 {
-  "schema_version": 2,
+  "schema_version": 3,
   "environment": {
-    "python": "3.14.2",
+    "python": "3.12.8",
     "numpy": "2.3.5",
-    "torch": "2.12.0+cpu"
+    "scipy": "1.17.0"
   },
   "six_column_evidence_ledger": {
     "data_support": {
-      "synthetic_controls": [
-        "ctrl_cubic_m3",
-        "ctrl_non_homog_m1",
-        "ctrl_transverse_chi",
-        "ctrl_rot_violating"
-      ],
+      "synthetic_scope": "specified water rows, assumed SO(2) and weight three, restricted feature map",
       "real_datasets": {
         "qm4zoo": {
           "status": "observable_only",
@@ -47,7 +42,7 @@
         "D_rejected_m1": true,
         "D_rejected_m5": true
       },
-      "point_svd_route_a": {
+      "known_cubic_jet_check": {
         "rank": 50,
         "null_dim": 6,
         "provenance_tag": "sampled_only"
@@ -66,7 +61,7 @@
       "p11_diff_ansatz_rejected": true
     },
     "identifiability_status": {
-      "transverse_groups": {
+      "scalar_unit_controls": {
         "symmetric_orbit": {
           "status": "equivalence_class",
           "reason": "radial_gradients_delta_zero",
@@ -75,15 +70,11 @@
         },
         "off_orbit_excited": {
           "status": "identifiable_chi",
-          "chi_hat": 0.45000000000000007,
-          "se_chi": 0.0,
           "info_dTd": 1.39122080245228e-07,
           "identifies_chi": true
         },
         "off_orbit_low_snr": {
           "status": "insufficient_excitation",
-          "chi_hat": -295.3404835017677,
-          "se_chi": 670.2579551292482,
           "info_dTd": 1.39122080245228e-07,
           "identifies_chi": false
         },
@@ -94,34 +85,118 @@
           "identifies_chi": false
         }
       },
-      "projected_info_full_rank": true,
-      "pre_unblinding_separable": true
+      "training_weak_design": {
+        "weak_rank": 7,
+        "weak_columns": 7,
+        "min_singular_value": 1.4172114661722499e-05,
+        "cross_rms": 0.025702984584698624
+      }
     },
     "evolution_validity": {
       "moving_frame_closure": {
         "parent_flux": {
-          "candidate_id": "moving_frame_parent",
+          "rollout_rmse": 1.613388945590242e-05,
           "converged": true,
-          "can_export_parent_pde": true,
-          "rollout_rmse": 4.693723580424548e-05
+          "can_export_parent_pde": false
         },
         "quotient_only": {
-          "candidate_id": "quotient_scalar_only",
+          "rollout_rmse": 0.01004680182041431,
           "converged": true,
-          "can_export_parent_pde": false,
-          "rollout_rmse": 0.00027192062373032817
+          "can_export_parent_pde": false
         },
-        "learned_so2_covariant": true,
-        "learned_weight3_homogeneous": true,
+        "symmetry_source": "imposed_and_sample_checked",
         "coercive": true,
-        "coercivity_nu_min": 0.0026712743453928536,
-        "p14_with_slope_residual": 0.0003866340988659717,
-        "p14_missing_slope_residual": 0.012661990038715371,
-        "p14_missing_slope_exposed": true
+        "coercivity_nu_min": 0.006547150482979566,
+        "independent": {
+          "on_orbit_cloud_ode_rmse": 1.5460984547156737e-05,
+          "reference_difference": 6.487067319861162e-06,
+          "off_orbit_bed_rmse": 4.663659551165305e-05,
+          "off_orbit_persistence_rmse": 0.0017794161401556196,
+          "off_orbit_alternative_rmse": 0.00022110049967120148,
+          "spatial_difference": 1.5994404954925458e-05,
+          "time_difference": 1.3192755033530129e-11,
+          "off_orbit_probes": 64.0,
+          "horizon": 0.08,
+          "sampled_min_diffusion": 0.006547150482979566,
+          "fixed_pair_bed_rms": 0.00021989279933549923,
+          "pair_resolution_rms": 5.492265080527744e-05,
+          "validation_draws": 3,
+          "trials": [
+            {
+              "on_orbit_cloud_ode_rmse": 1.5680731249622106e-05,
+              "reference_difference": 6.487067319861162e-06,
+              "off_orbit_bed_rmse": 4.4392586233899435e-05,
+              "off_orbit_persistence_rmse": 0.0016841727751153652,
+              "off_orbit_alternative_rmse": 0.00022110049967120148,
+              "spatial_difference": 1.5994404954925458e-05,
+              "time_difference": 8.374703318512464e-12,
+              "off_orbit_probes": 64,
+              "horizon": 0.08,
+              "sampled_min_diffusion": 0.0067351807324575325,
+              "fixed_pair_bed_rms": 0.00021989279933549923,
+              "pair_resolution_rms": 5.492265080527744e-05
+            },
+            {
+              "on_orbit_cloud_ode_rmse": 1.5460984547156737e-05,
+              "reference_difference": 6.685554412174372e-06,
+              "off_orbit_bed_rmse": 5.2817688729901275e-05,
+              "off_orbit_persistence_rmse": 0.0019199804120715476,
+              "off_orbit_alternative_rmse": 0.00023427614771413317,
+              "spatial_difference": 1.7521465178971285e-05,
+              "time_difference": 2.8114739309087554e-11,
+              "off_orbit_probes": 64,
+              "horizon": 0.08,
+              "sampled_min_diffusion": 0.006547150482979566,
+              "fixed_pair_bed_rms": 0.00023131708249956272,
+              "pair_resolution_rms": 5.8572226752036196e-05
+            },
+            {
+              "on_orbit_cloud_ode_rmse": 1.4083332050589443e-05,
+              "reference_difference": 4.4395115133898505e-06,
+              "off_orbit_bed_rmse": 4.663659551165305e-05,
+              "off_orbit_persistence_rmse": 0.0017794161401556196,
+              "off_orbit_alternative_rmse": 0.00016773356646808453,
+              "spatial_difference": 1.2488812833057597e-05,
+              "time_difference": 1.3192755033530129e-11,
+              "off_orbit_probes": 64,
+              "horizon": 0.08,
+              "sampled_min_diffusion": 0.006672037669536612,
+              "fixed_pair_bed_rms": 0.00015589038310069106,
+              "pair_resolution_rms": 3.6294869266653926e-05
+            }
+          ],
+          "heldout_weak_rms": 1.1488082542763639e-05,
+          "point_only_weak_rms": 0.00011500750248052445,
+          "weak_only_rms": 1.804396770767173e-05
+        }
       }
     },
     "baseline_comparison": {
-      "flume_outlet_holdout": null,
+      "flume_outlet_holdout": {
+        "runs": 24,
+        "log_rmse": {
+          "constant": 0.7027058018822825,
+          "meter_linear": 0.5126001915982988,
+          "kernel": 0.5475014820209991
+        },
+        "held_out": {
+          "UC1": {
+            "constant": 0.6619711438100607,
+            "meter_linear": 0.5190976215229646,
+            "kernel": 0.5981096162806725
+          },
+          "UC2": {
+            "constant": 0.7181487429403528,
+            "meter_linear": 0.5588534290708286,
+            "kernel": 0.6650198461099891
+          },
+          "UC3": {
+            "constant": 0.7246391234371813,
+            "meter_linear": 0.4771386902952821,
+            "kernel": 0.4097315790300209
+          }
+        }
+      },
       "kinect_bed_holdout": {
         "doi": "10.5281/zenodo.17777387",
         "manifest_sha256": "0b377ca851ee482af5abc9e46c0e2c18c324436f4e2e643e76fbb26ef53163a7",
@@ -186,5 +261,5 @@
       }
     }
   },
-  "wall_seconds": 39.52
+  "wall_seconds": 154.8
 }

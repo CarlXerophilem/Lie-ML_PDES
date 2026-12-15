@@ -26,8 +26,8 @@ PROFILES = {
     "numerics": "Check critical points, wet flow, resonances and the shared kernel.",
     "maps": "Evaluate bed and prior-surface forecasts from cached Kinect data.",
     "ml": "Run the optional CPU training, figure export and discovery suite.",
-    "closed_loop": "Run the Two-Gate unknown-flux MovingFrameFluxNet closed loop & zero-leakage summary.",
-    "validity": "Run 5-tier global, local, Lean 4 kernel, and novelty/credibility audit.",
+    "closed_loop": "Replay restricted flux training and held-out cloud comparisons.",
+    "validity": "Run 5-tier global, local, Lean 4 kernel, and source consistency audit.",
 }
 
 
@@ -40,7 +40,7 @@ def dependencies(profile):
         packages.extend(["numpy", "scipy"])
     if profile in ("maps", "inverse", "demo"):
         packages.append("h5py")
-    if profile in ("ml", "closed_loop"):
+    if profile == "ml":
         packages.append("torch")
     versions = {}
     for name in packages:
@@ -152,7 +152,7 @@ def replay(profile, out, options):
     elif profile == "validity":
         report("delivery/check_global_local_validity")
     elif profile == "closed_loop":
-        run("-B", "delivery/evolution/closed_loop.py")
+        run("-B", "delivery/evolution/closed_loop.py", "--output-dir", str(out))
     elif profile == "tests":
         run("-m", "unittest", "discover", "-s", FOLLOW_UP, "-v")
         run("-m", "unittest", "-v", "delivery/evolution/test_acceptance.py")

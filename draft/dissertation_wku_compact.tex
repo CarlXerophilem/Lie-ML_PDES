@@ -2255,40 +2255,59 @@ $\LiveOrbitError$. Point velocities cannot be presumed depth averages.
 None of these tests identifies a unique spatial transport PDE.
 
 \clearpage
-\subsection{Closing the unknown-flux reduction and moving-frame loop}\label{sec:closed-loop}
+\subsection{What a fitted flux can predict}\label{sec:closed-loop}
 
-To turn the negative controls above into an algorithmic closure pipeline without losing track of equivalence classes or validity boundaries, we enforce a staged two-gate architecture recorded across the reproducibility suite (\code{delivery/reproduce.py}).
+Can an observation distinguish two fluxes that give exactly the same time quotient?
+The test below keeps the water equations, rotation covariance and weight-three
+dilation fixed. The exponent-dependent reductions in~\cite{sve2022,sve2026}
+and the use of known symmetries in learning~\cite{brandstetter2022lpsda}
+have precedents. Here we use the invisible direction of
+Proposition~\ref{prop:invisible-live} as a control in a separate bed prediction.
 
-\paragraph{Gate 0: Lagrangian simplicity check versus $(2+1)$D relabelling.}
-In $(1+1)$D with exact continuity on $h>0$, transforming to the material label $\dd s=h\,\dd x-hu\,\dd t$ collapses any smooth closure $Q(h,u,B_x)\in C^2$ via cross-differentiation of the closed bed one-form $\dd b=\omega_{\mathcal E_{L,Q}}$ into a compatible scalar equation $\mathcal E_{L,Q}[\phi]=0$ (\code{lie\_reduce/lagrangian\_gate.py}). This affords an affine prolongation search reduction from $30$ to $12$ while rejecting $\mathcal E_P$'s omitted bed-advection term (Appendix~\ref{app:audit}). In $(2+1)$D, by contrast, moving-frame Lagrange transformation introduces $2\times 2$ cofactor coupling and an infinite-dimensional area-preserving relabelling gauge~\cite{dorodnitsyn2023}; we therefore certify the obstruction symbolic-first and route $(2+1)$D unknown fluxes directly to Eulerian moving frames.
-
-\paragraph{Gates 1--2: Sensor filtering, quotient compiler, and moving-frame normal form.}
-On raw observations, prolonged continuity residuals reject sensor-only scaling $Y=h\partial_h-u\partial_u-v\partial_v$ (Section~\ref{sec:observed-live}, kernel-checked in \code{CompactArithmetic.lean}) alongside differential-ansatz inputs~\cite{olver,anderson2000}. When rotational covariance and weight-$3$ dilation hold in \code{lie\_reduce/unknown\_flux.py}, exact pullback compiles the physical-time quotient ($\det M_G=r^6$) and radial quotient ($\det A_r=V(V^2-gh)\partial_{p_r}\phi_r$), revoking the time quotient whenever dilation homogeneity fails. Any flux in this invariant class on $h>0,|\mathbf w|>0$ assumes the moving-frame normal form~\cite{arora2023,otto2025}
+\paragraph{Fit and scope.}
+For $s=|\mathbf w|^2/h$ and $p=\nabla B$, we restrict the candidate to
 \[
-\Phi_\theta(h,\mathbf w,p)=h\Big[A_\theta(s,\alpha,\beta)\mathbf w+C_\theta(s,\alpha,\beta)\mathcal J\mathbf w\Big],
-\qquad
-s=\frac{|\mathbf w|^2}{h},\ \alpha=\frac{\mathbf w\cdot p}{h},\ \beta=\frac{\mathcal J\mathbf w\cdot p}{h},
+ \Phi=h\{A(s)\mathbf w-D(s)p+C(s)\mathcal Jp\}.
 \]
-with radial section readout $q_\theta=H(VA_\theta-WC_\theta)$ and exact section kernel $(\Delta A,\Delta C)=\chi(-\beta,\alpha)/s$ mirroring Proposition~\ref{prop:invisible-live}. Multiple shooting across time windows plus compactly supported interior weak balances $(\mathcal W_h,\mathcal W_m,\mathcal W_B)$ on off-orbit gradients $\delta=h_yB_x-h_xB_y\ne0$ separate $\Phi_\theta$ from both the radial equivalence class and unclosed point-only dictionaries.
+We fit seven linear coefficients on fixed features. The features for $A$ are
+$1,s,\tanh(4s)$, for $D$ they are $1,s$, and for $C$ they are
+$1,\tanh(4s)$. The two coefficients of $D$ are constrained to be nonnegative.
+The symmetric part of $-D_p\Phi$ is $hD(s)I_2$. On the section $r=1$ the
+radial readout is $H(AV-2DZ)$, independent of $C$. In particular, adding
+a constant to $C$ leaves both this readout and the diffusion test unchanged.
 
-\paragraph{Gate 3: Slope coercivity, Gr\"onwall transfer, and six-column ledger.}
-Matrix diffusion ellipticity $-\operatorname{sym}(D_p\Phi_\theta)\succeq\nu I_2$ ($\nu>0$)~\cite{ifrim2020,adogbo2024} pairs with Gr\"onwall Lipschitz control on the quotient ODE~\cite{teschl2012} and the five-tier auditor (\code{check\_global\_local\_validity.py}). Table~\ref{tab:closed-loop} summarizes the blind unknown-flux receipts: only off-orbit transverse weak balances support parent-PDE export in the web ledger (\code{web-demo/data-to-pde.html}), whereas radial-only or public empirical channels stay flagged as \code{quotient\_only} or \code{observable\_only}.
+Two synthetic initial states provide noisy section histories for multiple
+shooting. Two independently perturbed point clouds supply interior weak
+bed balances. For each test function $\psi$ we integrate
+$B\psi_t+\Phi\cdot\nabla\psi$ over the sampled space-time window.
+The 48 resulting rows have rank seven in this feature space.
+A separate window tests the slope features by refitting with weak rows alone.
+The rank depends on the chosen dictionary and the sampled fields.
 
-\begin{table}[!ht]\centering\footnotesize
-\begin{tabularx}{\linewidth}{@{}
-  >{\raggedright\arraybackslash}p{0.27\linewidth}
-  X
-  >{\raggedleft\arraybackslash}p{0.20\linewidth}
-  >{\raggedleft\arraybackslash}p{0.22\linewidth}@{}}
+\begin{table}[!ht]\centering\small
+\begin{tabularx}{\linewidth}{@{}Xrr@{}}
 \toprule
-Gate / benchmark channel & Condition \& scope & Primary metric & Control / baseline\\\midrule
-Gate~1--3 off-orbit \texttt{MovingFrameFluxNet} & Unseen rollout ($\delta\ne0$, $SO(2)+D$) & $\LiveClosedParentRMSE$ (RMSE) & $\LiveClosedQuotientRMSE$ (\code{quotient\_only})\\
-P1.4 structural blind screen & $33^3$ grid, $56$ modes, $-|\mathbf w|^2\nabla B$ & $\LiveClosedWeakRes$ (with $p$) & $\LiveClosedNoSlopeRes$ (no slope)\\
-Matrix slope coercivity & $-\operatorname{sym}(D_p\Phi_\theta)\succeq\nu I_2$ on probe & $\nu_{\min}=\LiveCoerciveNu>0$ & $\partial_Z q<0$ insufficient in 2D\\\bottomrule
+Held-out diagnostic & Flux fit & Comparison\\\midrule
+Section states at four times & $\LiveClosedParentRMSE$ & $\LiveClosedQuotientRMSE$ (scalar fit)\\
+Weak bed moments & $\LiveClosedWeakRes$ & $\LiveClosedNoSlopeRes$ (no slope)\\
+Off-orbit bed at $t=0.08$ & $\LiveClosedOffBed$ & $\LiveClosedAlternative$ (shifted $C$)\\
+\bottomrule
 \end{tabularx}
-\caption[Closed-loop unknown-flux verification summary]{Blind unknown-flux closure and coercivity receipts (\code{delivery/logs/evolution/summary.json}). Parent-PDE export is blocked whenever transverse weak balances or matrix coercivity are absent.}
-\label{tab:closed-loop}
+\caption[Held-out synthetic flux tests]{Root mean square discrepancies in dimensionless variables. The scalar fit sees only section data. The final row gives medians over three perturbations.}\label{tab:closed-loop}
 \end{table}
+
+\paragraph{Independent evolution.}
+On symmetric data, a 1,024-site cloud and an adaptive time quotient use
+the same frozen flux. Their median four-field discrepancy at 64 probes is
+$\LiveClosedDual$. Off the orbit we instead compare an 8,192-site fitted
+cloud with a 16,384-site reference cloud on the generating law. The control
+adds $0.1$ to $C$ and leaves the other coefficients fixed. Holding the
+initial bed unchanged gives a median error of $\LiveClosedPersistence$.
+Changing the fitted and reference resolutions by a factor of two gives
+respective median differences of $\LiveClosedSpatial$ and $\LiveClosedReference$.
+These are resolution checks, not error bounds. This experiment distinguishes
+a particular pair on synthetic data. The three empirical comparisons above
+remain limited to measured channels. They do not recover a unique transport law.
 
 \chapter{Conclusion, Limitations, and Future Work}\label{ch:conclusion}
 
@@ -2790,8 +2809,13 @@ This establishes the theorem on the stated chart. It does not extend
 through degeneracy of the diffusion coefficient or formation of a shock.
 \hfill$\square$
 
-\paragraph{Matrix slope coercivity for unknown closures.}
-For a general smooth closure $\Phi(h,\mathbf w,p)$ replacing the cubic law in~\eqref{eq:planar}, local parabolic dissipation in the $H^k$ bed energy estimate requires uniform matrix coercivity $-\operatorname{sym}(D_p\Phi)\succeq\nu I_2$ ($\nu>0$) across the compact wet chart rather than a scalar radial-section bound $\partial_Z q\le -2\nu$ alone: any skew-symmetric term $\chi h\mathcal Jp$ drops out of $\operatorname{sym}(D_p\Phi)$, while an off-diagonal shear perturbation can preserve $\partial_Z q<0$ on the section yet make $-\operatorname{sym}(D_p\Phi)$ indefinite (checked pointwise by \code{check\_global\_local\_validity.py}). This remains a sampled hypothesis check when $\Phi$ is learned, not an unrestricted global nonlinear theorem.
+\paragraph{Scope of the slope check.}
+For the restricted fit in Section~\ref{sec:closed-loop}, the smallest
+sampled eigenvalue of $-\operatorname{sym}(D_p\Phi)$ was
+$\LiveCoerciveNu$ in normalized cloud coordinates. A radial derivative
+tests just one direction. Even a positive matrix at every probe does
+not supply a uniform lower bound on a whole chart or the high-order
+estimates needed to extend this theorem to a learned law.
 
 \chapter{Constructed Solution Families and Reconstruction}\label{app:catalog}
 

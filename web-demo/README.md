@@ -21,7 +21,7 @@ Open <http://127.0.0.1:8767/web-demo/>. Stop the server with Ctrl+C.
 | Hydraulic crossing | [Radial model and saddle theorem](../draft/dissertation_wku_compact.pdf#page=29), TeX labels `eq:DN`, `thm:critical`, `eq:bend-det` | Anchored, dimensionless `f=0` slice. Both saddle branches are seeded from a quadratic Taylor germ. Local RK4 continues away from the anchor with chart/sign, stability and step-budget checks. A stopped curve is truncated at its last sampled point; the guard itself is not a physical event certificate. No automatic crossing claim for `δ ≤ 0`. |
 | Bed drift | [General flux theorem](../draft/dissertation_wku_compact.pdf#page=21), `thm:general-flux`, `eq:global-drift` | Exact Grass-flux solution for the displayed normalization and positive radicand. No general time-dependent solver. |
 | Symmetry jumps | [Classification table](../draft/dissertation_wku_compact.pdf#page=18), `tab:algebras` | The plot illustrates the cubic or common-scaling orbits. Dimensions are exact classifications, not estimates from a plotted curve. The printed scalar model and the compatible model are not interchangeable. |
-| Forward comparison | [Table E.1](../draft/dissertation_wku_compact.pdf#page=53), `tab:param-results`; [numeric macros](../draft/figures/planar/numbers.tex) | Static transcription of the eight held-out results relative to DOP853. Not a rerun in JavaScript or a field validation. |
+| Forward comparison | [Table E.1](../draft/dissertation_wku_compact.pdf#page=69), `tab:param-results`; [numeric macros](../draft/figures/planar/numbers.tex) | Static transcription of the eight held-out results relative to DOP853. Not a rerun in JavaScript or a field validation. |
 
 The local browser interval is `[0.97, 1.03]`, not the dissertation’s benchmark interval `[0.85, 2.0]`. `H₊` and `H₋` refer to the positive and negative eigenvalues, not the signs of the depth slopes. For the anchored slice, `(Frᵣ²)′(1) = −λ` gives the crossing direction.
 
@@ -35,7 +35,7 @@ Open [data-to-pde.html](data-to-pde.html), also linked from the lab. No server o
 
 This identifies coefficients **within the fixed known annular family**, not arbitrary terms, units, boundary conditions, or a unique PDE from the observations. The noise and sensitivity thresholds are demo screening rules, not statistical guarantees. The full annulus is checked for each query; some inputs in the parameter box still trip the numerical chart guard. Such a stop is not a proof of nonexistence. Synthetic examples do not validate the model against physical data.
 
-The implementation follows [Appendix E, bidirectional workflow](../draft/dissertation_wku_compact.pdf#page=54). The source checkpoint is [weights_lnn_pinn.npz](../delivery/logs/planar_ml/weights_lnn_pinn.npz); `python web-demo/export_weights.py` regenerates the local asset after verifying the pinned SHA-256. No weights are trained in the browser and no repository benchmark output is overwritten.
+The implementation follows [Appendix E, bidirectional workflow](../draft/dissertation_wku_compact.pdf#page=70). The source checkpoint is [weights_lnn_pinn.npz](../delivery/logs/planar_ml/weights_lnn_pinn.npz); `python web-demo/export_weights.py` regenerates the local asset after verifying the pinned SHA-256. No weights are trained in the browser and no repository benchmark output is overwritten.
 
 ## Verify
 

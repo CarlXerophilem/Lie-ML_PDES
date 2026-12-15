@@ -1,4 +1,5 @@
 """Batch P0.2: Nuisance-projected identifiability analysis, profile sweeps, and pre-unblinding bounds."""
+
 from __future__ import annotations
 
 import numpy as np
@@ -19,29 +20,27 @@ def nuisance_projected_information(
         St = St * np.asarray(col_scales, dtype=float)[None, :]
     if S_lambda is not None and S_lambda.size > 0:
         Sl = np.asarray(S_lambda, dtype=float)
-        Q_lam, R_lam = np.linalg.qr(Sl, mode='reduced')
-        diag_r = np.abs(np.diag(R_lam))
-        keep = diag_r > rcond * max(float(np.max(diag_r)), 1.0)
-        Q_lam = Q_lam[:, keep]
+        U, singular, _ = np.linalg.svd(Sl, full_matrices=False)
+        Q_lam = U[:, singular > rcond * singular[0]]
         S_perp = St - Q_lam @ (Q_lam.T @ St)
     else:
         S_perp = St
 
     I_eff = S_perp.T @ S_perp
-    _, svals, Vt = np.linalg.svd(S_perp, full_matrices=False)
-    tol = rcond * max(S_perp.shape) * (float(svals[0]) if len(svals) else 1.0)
+    _, svals, Vt = np.linalg.svd(S_perp, full_matrices=St.shape[0] < St.shape[1])
+    tol = rcond * max(S_perp.shape) * np.linalg.norm(St, 2)
     eff_rank = int(np.sum(svals > tol))
     weak_dir = Vt[-1].tolist() if len(Vt) else []
-    min_sv = float(svals[-1]) if len(svals) else 0.0
+    min_sv = float(svals[-1]) if len(svals) == St.shape[1] else 0.0
 
     return {
-        'effective_rank': eff_rank,
-        'param_dim': St.shape[1],
-        'full_col_rank': bool(eff_rank == St.shape[1]),
-        'singular_values': [float(v) for v in svals],
-        'min_singular_value': min_sv,
-        'weak_direction': weak_dir,
-        'I_eff': I_eff.tolist(),
+        "effective_rank": eff_rank,
+        "param_dim": St.shape[1],
+        "full_col_rank": bool(eff_rank == St.shape[1]),
+        "singular_values": [float(v) for v in svals],
+        "min_singular_value": min_sv,
+        "weak_direction": weak_dir,
+        "I_eff": I_eff.tolist(),
     }
 
 
@@ -58,10 +57,10 @@ def profile_likelihood_sweep(
     vals = [float(loss_fn(th + float(a) * d)) for a in alphas]
     base = float(loss_fn(th))
     return {
-        'base_loss': base,
-        'alphas': [float(a) for a in alphas],
-        'profile_losses': vals,
-        'max_increase': float(max(vals) - base),
+        "base_loss": base,
+        "alphas": [float(a) for a in alphas],
+        "profile_losses": vals,
+        "max_increase": float(max(vals) - base),
     }
 
 
@@ -78,6 +77,8 @@ def pre_unblinding_separation(
     """
     P1 = np.atleast_2d(np.asarray(predictions_1, dtype=float))
     P2 = np.atleast_2d(np.asarray(predictions_2, dtype=float))
+    if P1.shape[1] != P2.shape[1] or min(eps_1, eps_2) < 0 or not np.isfinite(eps_1 + eps_2):
+        raise ValueError("invalid observation dimensions or budgets")
     if L_star is not None:
         P1 = P1 @ L_star.T
         P2 = P2 @ L_star.T
@@ -85,9 +86,12 @@ def pre_unblinding_separation(
     dists = np.linalg.norm(P1[:, None, :] - P2[None, :, :], axis=2)
     d_upper = float(np.min(dists))
     budget_sum = float(eps_1 + eps_2)
+    if not np.isfinite(dists).all():
+        raise ValueError("nonfinite prediction")
+    fixed = len(P1) == len(P2) == 1
     return {
-        'd_star_upper_bound': d_upper,
-        'budget_sum': budget_sum,
-        'distinguishable_by_triangle_ineq': bool(d_upper > budget_sum),
-        'evidence_note': 'finite_search_upper_bound_only',
+        "d_star_upper_bound": d_upper,
+        "budget_sum": budget_sum,
+        "distinguishable_by_triangle_ineq": bool(fixed and d_upper > budget_sum),
+        "evidence_note": "fixed_pair" if fixed else "finite_search_upper_bound_only",
     }
